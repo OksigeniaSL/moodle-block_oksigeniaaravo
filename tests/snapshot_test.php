@@ -153,6 +153,54 @@ final class snapshot_test extends \advanced_testcase {
         $this->assertTrue($context['gifts']['two']);
     }
 
+    public function test_the_register_page_goes_by_month_with_the_day_the_central_wrote(): void {
+        $this->resetAfterTest();
+        // The server in Madrid and the viewer in Bogotá: midnight in Madrid is still the day before in Bogotá.
+        $this->setTimezone('Europe/Madrid', 'Europe/Madrid');
+        $this->setUser($this->getDataGenerator()->create_user(['timezone' => 'America/Bogota']));
+        $data = $this->example();
+        $data['entries'] = [
+            ['id' => 'e-1', 'date' => '2026-11-01', 'description' => 'Added 12 users', 'minutes' => 45,
+                'type' => 'included', 'included_minutes' => 30, 'bag_minutes' => 15, 'out_of_bag_minutes' => 0],
+            ['id' => 'e-2', 'date' => '2026-10-31', 'description' => 'Weekly update', 'minutes' => 30,
+                'type' => 'maintenance', 'included_minutes' => 0, 'bag_minutes' => 0, 'out_of_bag_minutes' => 0],
+            ['id' => 'e-3', 'date' => '2026-10-30', 'description' => 'Payroll link', 'minutes' => 90,
+                'type' => 'out_of_bag', 'included_minutes' => 0, 'bag_minutes' => 0, 'out_of_bag_minutes' => 90],
+        ];
+        $data['monthly_summary'] = [
+            ['month' => '2026-11', 'interventions_allowed' => 1, 'interventions_used' => 1, 'bag_minutes' => 15,
+                'out_of_bag_minutes' => 0, 'maintenance_minutes' => 0, 'courtesy_minutes' => 0],
+            ['month' => '2026-10', 'interventions_allowed' => 1, 'interventions_used' => 0, 'bag_minutes' => 0,
+                'out_of_bag_minutes' => 90, 'maintenance_minutes' => 30, 'courtesy_minutes' => 60],
+        ];
+        $context = presenter::page(new snapshot($data), (object) ['status' => 'ok', 'fetchedat' => time()], false);
+
+        // Each month's bar counts every work of it, the included intervention too: the same total as the work log.
+        [$nov, $oct] = $context['months'];
+        $this->assertEquals("45\u{00A0}min", $nov['total']);
+        $this->assertEquals("3\u{00A0}h", $oct['total']);
+        $kinds = array_column($nov['parts'], 'share', 'kind');
+        $this->assertEquals(['included', 'bag', 'outofbag', 'maintenance'], array_keys($kinds));
+        // One scale for all the months: the longest (October, 180 min) fills its line.
+        $this->assertEquals(round(30 / 180 * 100, 2), $kinds['included']);
+        $this->assertEquals(100.0, array_sum(array_column($oct['parts'], 'share')));
+        // The courtesy is named only in the month that had one.
+        $this->assertContains('courtesy', array_column($oct['parts'], 'kind'));
+        $this->assertNotContains('courtesy', array_column($nov['parts'], 'kind'));
+        $this->assertEquals([['used' => true]], $nov['pips']);
+
+        // The work log by month, each work on the day the central wrote, wherever the viewer is.
+        $this->assertCount(2, $context['groups']);
+        [$novlog, $octlog] = $context['groups'];
+        $this->assertCount(1, $novlog['entries']);
+        $this->assertEquals('1', $novlog['entries'][0]['day']);
+        $this->assertEquals('Sun', $novlog['entries'][0]['weekday']);
+        $this->assertCount(2, $octlog['entries']);
+        $this->assertEquals('31', $octlog['entries'][0]['day']);
+        $this->assertStringContainsString("2\u{00A0}h", $octlog['total']);
+        $this->assertEquals($nov['month'], $novlog['month']);
+    }
+
     public function test_the_card_has_a_compact_summary_line(): void {
         $snap = new snapshot($this->example());
         $context = presenter::card($snap, (object) ['status' => 'ok', 'fetchedat' => time()]);

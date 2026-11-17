@@ -81,13 +81,19 @@ if (!$snap) {
 } else {
     $data = presenter::page($snap, $meta, is_siteadmin());
     if (!empty($data['hasentries'])) {
-        // The download in each format the site has on, as plain links: no select and no script (Jujol, 17 November 2026).
+        // The download as plain links, no select and no script (Jujol, 17 November 2026): CSV and Excel, the two a
+        // manager works with, when the site has them on; if it has neither, whatever formats it has on, so the
+        // download never goes missing.
         $short = ['csv' => 'CSV', 'excel' => 'Excel', 'ods' => 'ODS', 'json' => 'JSON', 'html' => 'HTML', 'pdf' => 'PDF'];
-        $data['downloads'] = [];
+        $enabled = [];
         foreach (core_plugin_manager::instance()->get_plugins_of_type('dataformat') as $name => $plugin) {
-            if (!$plugin->is_enabled()) {
-                continue;
+            if ($plugin->is_enabled()) {
+                $enabled[] = $name;
             }
+        }
+        $chosen = array_values(array_intersect(['csv', 'excel'], $enabled)) ?: $enabled;
+        $data['downloads'] = [];
+        foreach ($chosen as $name) {
             $data['downloads'][] = [
                 'url' => (new moodle_url('/blocks/oksigeniaaravo/index.php', ['dataformat' => $name]))->out(false),
                 'name' => $short[$name] ?? get_string('dataformat', 'dataformat_' . $name),

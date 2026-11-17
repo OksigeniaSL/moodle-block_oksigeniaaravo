@@ -5,6 +5,21 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-17
+
+### Changed
+- The register page speaks the card's language instead of Moodle's tables: at the top, the bag ring, this month's
+  interventions, what is included at no cost and the plan usage as the card draws them (shared templates `bag` and
+  `usage`); each month as a bar of where its time went (included interventions, bag, out of the bag, maintenance and,
+  in a month that had one, courtesy), all on one scale; and the work log grouped by month, each work with its day,
+  its whole text, its time and how it counts.
+- The download is a link for CSV and one for Excel, with no select and no script; a site with neither on gets a link
+  for each format it has on.
+
+### Fixed
+- A work's date is read as a day in the viewer's timezone: midnight in the server's timezone could show the day
+  before to a viewer west of it, in the register, the download and the included time's start date.
+
 ## [0.9.0] - 2026-11-14
 
 ### Changed

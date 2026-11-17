@@ -545,10 +545,12 @@
    ============================================================================ */
 .block-oksigeniaaravo-register {
     /* The parts of a month, in the colours of the dots of the work log. */
+    --aravo-part-included: var(--bs-success, #198754);
     --aravo-part-bag: var(--aravo-accent);
     --aravo-part-outofbag: var(--aravo-empty);
     /* Boost's «secondary» is nearly the grey of the track: the maintenance takes the card's muted grey, which reads on it. */
     --aravo-part-maintenance: var(--aravo-muted);
+    --aravo-part-courtesy: var(--bs-info, #0dcaf0);
 }
 
 .block-oksigeniaaravo-register .aravo-failed {
@@ -661,6 +663,10 @@
     border-left: 2px solid var(--aravo-soft);
 }
 
+.block-oksigeniaaravo-register .aravo-part-included {
+    --aravo-part: var(--aravo-part-included);
+}
+
 .block-oksigeniaaravo-register .aravo-part-bag {
     --aravo-part: var(--aravo-part-bag);
 }
@@ -671,6 +677,10 @@
 
 .block-oksigeniaaravo-register .aravo-part-maintenance {
     --aravo-part: var(--aravo-part-maintenance);
+}
+
+.block-oksigeniaaravo-register .aravo-part-courtesy {
+    --aravo-part: var(--aravo-part-courtesy);
 }
 
 .block-oksigeniaaravo-register .aravo-month-seg {

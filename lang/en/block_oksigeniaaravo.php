@@ -74,6 +74,7 @@ $string['summarytitle'] = 'By month';
 $string['worktitle'] = 'Work log';
 $string['downloadregister'] = 'Download the register';
 $string['monthtotal'] = '{$a} in all';
+$string['partinterventions'] = 'Interventions';
 $string['centraladmin'] = 'Open in the central registry (administrators)';
 
 // Collapsible card.

@@ -74,6 +74,7 @@ $string['summarytitle'] = 'Por mes';
 $string['worktitle'] = 'Registro de trabajos';
 $string['downloadregister'] = 'Descargar el registro';
 $string['monthtotal'] = '{$a} en total';
+$string['partinterventions'] = 'Intervenciones';
 $string['centraladmin'] = 'Abrir en el registro central (administradores)';
 
 // Tarjeta plegable.

@@ -221,7 +221,7 @@ class presenter {
         if ($gifts !== null) {
             $context['gifts'] = $gifts;
         }
-        $months = self::months($snap->monthly_summary());
+        $months = self::months($snap->monthly_summary(), $snap->entries());
         $context['hasmonths'] = !empty($months);
         if ($months) {
             $context['months'] = $months;
@@ -239,35 +239,66 @@ class presenter {
     }
 
     /**
-     * Each month as a bar of where its time went: from the bag, out of the bag, the plan's maintenance. The bars share
-     * one scale (the longest month fills its line), so the months compare at a glance; the figures say each part.
+     * Each month as a bar of where its time went: the included interventions, the bag, out of the bag, the plan's
+     * maintenance and, in a month that had one, the courtesy. The parts add up to every work of the month, the same
+     * total the work log gives it. The summary has no field for the included minutes, so they come from the entries,
+     * which cover the same window. The bars share one scale (the longest month fills its line), so the months compare
+     * at a glance; the figures say each part.
      *
      * @param array $summary The snapshot's monthly summary, newest first.
+     * @param array $entries The snapshot's entries, for the included minutes of each month.
      * @return array
      */
-    private static function months(array $summary): array {
-        $kinds = ['bag' => 'bagminutes', 'outofbag' => 'outofbagminutes', 'maintenance' => 'maintenanceminutes'];
-        $labels = ['bag' => 'colbag', 'outofbag' => 'coloutofbag', 'maintenance' => 'colmaintenance'];
+    private static function months(array $summary, array $entries): array {
+        $included = [];
+        foreach ($entries as $entry) {
+            $ts = self::day_ts((string) $entry['date']);
+            if ($ts) {
+                $key = userdate($ts, '%Y-%m');
+                $included[$key] = ($included[$key] ?? 0) + max(0, (int) $entry['included']);
+            }
+        }
+        $labels = [
+            'included' => get_string('partinterventions', 'block_oksigeniaaravo'),
+            'bag' => get_string('colbag', 'block_oksigeniaaravo'),
+            'outofbag' => get_string('coloutofbag', 'block_oksigeniaaravo'),
+            'maintenance' => get_string('colmaintenance', 'block_oksigeniaaravo'),
+            'courtesy' => get_string('courtesytitle', 'block_oksigeniaaravo'),
+        ];
+        $rows = [];
         $most = 0;
         foreach ($summary as $row) {
-            $most = max($most, (int) $row['bagminutes'] + (int) $row['outofbagminutes'] + (int) $row['maintenanceminutes']);
+            $minutes = [
+                'included' => $included[$row['month']] ?? 0,
+                'bag' => (int) $row['bagminutes'],
+                'outofbag' => (int) $row['outofbagminutes'],
+                'maintenance' => (int) $row['maintenanceminutes'],
+                'courtesy' => (int) $row['courtesyminutes'],
+            ];
+            $minutes = array_map(function (int $m): int {
+                return max(0, $m);
+            }, $minutes);
+            $rows[] = [$row, $minutes];
+            $most = max($most, array_sum($minutes));
         }
         $months = [];
-        foreach ($summary as $row) {
+        foreach ($rows as [$row, $minutes]) {
             $parts = [];
-            $total = 0;
-            foreach ($kinds as $kind => $field) {
-                $minutes = max(0, (int) $row[$field]);
-                $total += $minutes;
+            foreach ($minutes as $kind => $value) {
+                if ($kind === 'courtesy' && $value === 0) {
+                    // A courtesy is a gift now and then: a month without one does not name it.
+                    continue;
+                }
                 $parts[] = [
                     'kind' => $kind,
-                    'label' => get_string($labels[$kind], 'block_oksigeniaaravo'),
-                    'text' => minutes::format($minutes),
-                    'none' => $minutes === 0,
+                    'label' => $labels[$kind],
+                    'text' => minutes::format($value),
+                    'none' => $value === 0,
                     // The share of the longest month, for the width of this part of the bar.
-                    'share' => $most > 0 ? round($minutes / $most * 100, 2) : 0,
+                    'share' => $most > 0 ? round($value / $most * 100, 2) : 0,
                 ];
             }
+            $total = array_sum($minutes);
             $pips = [];
             for ($i = 0; $i < (int) $row['allowed']; $i++) {
                 $pips[] = ['used' => $i < (int) $row['used']];
@@ -295,8 +326,8 @@ class presenter {
     private static function log_groups(array $entries): array {
         $groups = [];
         foreach ($entries as $entry) {
-            $ts = $entry['date'] !== '' ? strtotime($entry['date']) : 0;
-            $key = $ts ? date('Y-m', $ts) : '';
+            $ts = self::day_ts((string) $entry['date']);
+            $key = $ts ? userdate($ts, '%Y-%m') : '';
             if (!isset($groups[$key])) {
                 $groups[$key] = ['month' => $key !== '' ? self::month_name($key) : '', 'minutes' => 0, 'entries' => []];
             }
@@ -324,7 +355,7 @@ class presenter {
     public static function export_rows(snapshot $snap): array {
         $rows = [];
         foreach ($snap->entries() as $entry) {
-            $ts = $entry['date'] !== '' ? strtotime($entry['date']) : 0;
+            $ts = self::day_ts((string) $entry['date']);
             $rows[] = [
                 'date' => $ts ? userdate($ts, get_string('strftimedate', 'langconfig')) : $entry['date'],
                 'description' => $entry['description'],
@@ -536,7 +567,7 @@ class presenter {
         $courtesylatest = '';
         $currentmonth = (string) $snap->interventions()['month'];
         foreach ($snap->entries() as $entry) {
-            $ts = $entry['date'] !== '' ? strtotime((string) $entry['date']) : 0;
+            $ts = self::day_ts((string) $entry['date']);
             if ($entry['type'] === 'courtesy') {
                 // Discretionary: it counts as free and never touches the bag; shown apart from the contract.
                 $courtesymin += (int) $entry['minutes'];
@@ -657,7 +688,7 @@ class presenter {
      * @return array
      */
     private static function entry_row(array $entry): array {
-        $ts = $entry['date'] !== '' ? strtotime($entry['date']) : 0;
+        $ts = self::day_ts((string) $entry['date']);
         return [
             'date' => $ts ? userdate($ts, get_string('strftimedate', 'langconfig')) : $entry['date'],
             'description' => $entry['description'],
@@ -665,6 +696,21 @@ class presenter {
             'type' => self::type_label($entry['type']),
             'typedot' => self::type_dot($entry['type']),
         ];
+    }
+
+    /**
+     * A work's day as a timestamp at midday in the viewer's timezone, so the day, the weekday and the month shown are
+     * the ones the central wrote, wherever the viewer is (midnight in the server's timezone could show the day before).
+     * Anything that is not a plain day falls back to strtotime(); 0 when empty or unreadable.
+     *
+     * @param string $date The date as the snapshot gives it (YYYY-MM-DD).
+     * @return int
+     */
+    private static function day_ts(string $date): int {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts)) {
+            return make_timestamp((int) $parts[1], (int) $parts[2], (int) $parts[3], 12);
+        }
+        return $date === '' ? 0 : (int) strtotime($date);
     }
 
     /**

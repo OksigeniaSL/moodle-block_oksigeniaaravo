@@ -180,7 +180,8 @@ final class snapshot_test extends \advanced_testcase {
         $this->assertEquals("45\u{00A0}min", $nov['total']);
         $this->assertEquals("3\u{00A0}h", $oct['total']);
         $kinds = array_column($nov['parts'], 'share', 'kind');
-        $this->assertEquals(['included', 'bag', 'outofbag', 'maintenance'], array_keys($kinds));
+        // From what costs nothing to what is charged; no courtesy named in a month without one.
+        $this->assertEquals(['maintenance', 'included', 'bag', 'outofbag'], array_keys($kinds));
         // One scale for all the months: the longest (October, 180 min) fills its line.
         $this->assertEquals(round(30 / 180 * 100, 2), $kinds['included']);
         $this->assertEquals(100.0, array_sum(array_column($oct['parts'], 'share')));

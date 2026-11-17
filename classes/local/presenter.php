@@ -241,10 +241,10 @@ class presenter {
     /**
      * Each month as a bar of where its time went: first what costs nothing (the plan's maintenance, the included
      * interventions and, in a month that had one, the courtesy), then the bag and out of the bag, so the bar reads
-     * from the free to the charged, as the card's «included at no cost» reads maintenance before interventions. The parts add up to every work of the month, the same
-     * total the work log gives it. The summary has no field for the included minutes, so they come from the entries,
-     * which cover the same window. The bars share one scale (the longest month fills its line), so the months compare
-     * at a glance; the figures say each part.
+     * from the free to the charged, as the card's «included at no cost» reads maintenance before interventions. The
+     * parts add up to every work of the month, the same total the work log gives it. The summary has no field for the
+     * included minutes, so they come from the entries, which cover the same window. The bars share one scale (the
+     * longest month fills its line), so the months compare at a glance; the figures say each part.
      *
      * @param array $summary The snapshot's monthly summary, newest first.
      * @param array $entries The snapshot's entries, for the included minutes of each month.

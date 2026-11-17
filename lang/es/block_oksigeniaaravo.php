@@ -72,6 +72,8 @@ $string['nodatayetsetup'] = 'Para empezar, falta la dirección del registro cent
 $string['registertitle'] = 'Horas de soporte';
 $string['summarytitle'] = 'Por mes';
 $string['worktitle'] = 'Registro de trabajos';
+$string['downloadregister'] = 'Descargar el registro';
+$string['monthtotal'] = '{$a} en total';
 $string['centraladmin'] = 'Abrir en el registro central (administradores)';
 
 // Tarjeta plegable.

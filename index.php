@@ -81,10 +81,18 @@ if (!$snap) {
 } else {
     $data = presenter::page($snap, $meta, is_siteadmin());
     if (!empty($data['hasentries'])) {
-        $data['downloadform'] = $OUTPUT->download_dataformat_selector(
-            get_string('download'),
-            (new moodle_url('/blocks/oksigeniaaravo/index.php'))->out(false)
-        );
+        // The download in each format the site has on, as plain links: no select and no script (Jujol, 17 November 2026).
+        $short = ['csv' => 'CSV', 'excel' => 'Excel', 'ods' => 'ODS', 'json' => 'JSON', 'html' => 'HTML', 'pdf' => 'PDF'];
+        $data['downloads'] = [];
+        foreach (core_plugin_manager::instance()->get_plugins_of_type('dataformat') as $name => $plugin) {
+            if (!$plugin->is_enabled()) {
+                continue;
+            }
+            $data['downloads'][] = [
+                'url' => (new moodle_url('/blocks/oksigeniaaravo/index.php', ['dataformat' => $name]))->out(false),
+                'name' => $short[$name] ?? get_string('dataformat', 'dataformat_' . $name),
+            ];
+        }
     }
     echo $OUTPUT->render_from_template('block_oksigeniaaravo/register', $data);
 }

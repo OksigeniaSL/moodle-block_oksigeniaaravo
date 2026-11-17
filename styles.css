@@ -536,150 +536,337 @@
 }
 
 /* ============================================================================
-   Register page: the full log, kept in its earlier visual language (bars,
-   segments and stacked tables on small screens).
+   Register page (Jujol, 17 November 2026): the card's own language, wider.
+   The bag and the usage are the card's partials (bag.mustache, usage.mustache)
+   with the card's rules; each month is a bar of where its time went, on one
+   scale for all of them; the work log goes by month, each work with its day,
+   its whole text, its time and how it counts. No table, no select. Theme
+   variables only; media queries only, for the CSS validator of the 4.1 branch.
    ============================================================================ */
-.block-oksigeniaaravo-register .aravo-label {
-    margin-top: 0;
-    margin-bottom: 0.25rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+.block-oksigeniaaravo-register {
+    /* The parts of a month, in the colours of the dots of the work log. */
+    --aravo-part-bag: var(--aravo-accent);
+    --aravo-part-outofbag: var(--aravo-empty);
+    /* Boost's «secondary» is nearly the grey of the track: the maintenance takes the card's muted grey, which reads on it. */
+    --aravo-part-maintenance: var(--aravo-muted);
 }
 
-.block-oksigeniaaravo-register .aravo-figurerow {
+.block-oksigeniaaravo-register .aravo-failed {
+    margin: 0 0 1rem;
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+}
+
+/* The top: the bag as the card draws it, and the plan usage beside it on a wide screen. */
+.block-oksigeniaaravo-register .aravo-register-top {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    margin-bottom: 2rem;
+}
+
+@media (min-width: 1200px) {
+    .block-oksigeniaaravo-register .aravo-register-top {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+    }
+}
+
+.block-oksigeniaaravo-register .aravo-bag {
+    margin-bottom: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-months,
+.block-oksigeniaaravo-register .aravo-log {
+    margin-bottom: 2rem;
+}
+
+/* --- Each month: its name and total, its included interventions as pips, a bar of where its time went ------------ */
+.block-oksigeniaaravo-register .aravo-monthlist {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-month {
+    display: grid;
+    gap: 0.6rem 2rem;
+    padding: 1rem 1.25rem;
+    border-radius: 16px;
+    background: var(--aravo-soft);
+}
+
+@media (min-width: 768px) {
+    .block-oksigeniaaravo-register .aravo-month {
+        grid-template-columns: 18rem minmax(0, 1fr);
+        grid-template-areas: "head bar" "inter parts";
+        align-items: center;
+    }
+
+    .block-oksigeniaaravo-register .aravo-month-head {
+        grid-area: head;
+    }
+
+    .block-oksigeniaaravo-register .aravo-month-bar {
+        grid-area: bar;
+    }
+
+    .block-oksigeniaaravo-register .aravo-month-interventions {
+        grid-area: inter;
+    }
+
+    .block-oksigeniaaravo-register .aravo-month-parts {
+        grid-area: parts;
+    }
+}
+
+.block-oksigeniaaravo-register .aravo-month-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.1rem;
 }
 
-.block-oksigeniaaravo-register .aravo-remaining {
-    font-size: 2.3rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+.block-oksigeniaaravo-register .aravo-month-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.block-oksigeniaaravo-register .aravo-month-total {
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
-.block-oksigeniaaravo-register .aravo-status {
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-
-.block-oksigeniaaravo-register .aravo-progress {
-    height: 0.6rem;
-    border-radius: 999px;
-    overflow: hidden;
-    background-color: rgba(127, 127, 127, 0.18);
-    box-shadow: inset 0 1px 2px rgba(127, 127, 127, 0.25);
-}
-
-.block-oksigeniaaravo-register .aravo-progress .progress-bar {
-    border-radius: 999px;
-    transform-origin: left center;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
-}
-
-.block-oksigeniaaravo-register .aravo-segments {
+.block-oksigeniaaravo-register .aravo-month-interventions {
     display: flex;
-    justify-content: flex-start;
-    gap: 0.3rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
 }
 
-.block-oksigeniaaravo-register .aravo-seg {
-    flex: 0 0 2.5rem;
-    height: 0.5rem;
+.block-oksigeniaaravo-register .aravo-month-bar {
+    display: flex;
+    height: 0.8rem;
+    overflow: hidden;
     border-radius: 999px;
-    background-color: rgba(127, 127, 127, 0.25);
+    background: var(--aravo-track);
 }
 
-.block-oksigeniaaravo-register .aravo-seg.filled {
-    background-color: currentcolor;
+.block-oksigeniaaravo-register .aravo-month-seg {
+    height: 100%;
 }
 
-.block-oksigeniaaravo-register .aravo-dot {
-    font-size: 0.7em;
-    vertical-align: middle;
+.block-oksigeniaaravo-register .aravo-month-seg + .aravo-month-seg {
+    border-left: 2px solid var(--aravo-soft);
 }
 
-.block-oksigeniaaravo-register .aravo-cards {
+.block-oksigeniaaravo-register .aravo-part-bag {
+    --aravo-part: var(--aravo-part-bag);
+}
+
+.block-oksigeniaaravo-register .aravo-part-outofbag {
+    --aravo-part: var(--aravo-part-outofbag);
+}
+
+.block-oksigeniaaravo-register .aravo-part-maintenance {
+    --aravo-part: var(--aravo-part-maintenance);
+}
+
+.block-oksigeniaaravo-register .aravo-month-seg {
+    background: var(--aravo-part);
+}
+
+.block-oksigeniaaravo-register .aravo-month-parts {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    font-size: 0.875rem;
 }
 
-.block-oksigeniaaravo-register .aravo-card {
-    flex: 1 1 220px;
-    padding: 1rem 1.25rem;
-    border: 1px solid rgba(127, 127, 127, 0.25);
-    border-radius: 0.75rem;
+.block-oksigeniaaravo-register .aravo-month-parts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
-.block-oksigeniaaravo-register .aravo-num {
-    text-align: right;
+.block-oksigeniaaravo-register .aravo-month-parts strong {
+    font-variant-numeric: tabular-nums;
 }
 
-.block-oksigeniaaravo-register .aravo-usagerow {
-    margin-bottom: 0.5rem;
+.block-oksigeniaaravo-register .aravo-part-key {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 3px;
+    background: var(--aravo-part);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .block-oksigeniaaravo-register .aravo-progress .progress-bar {
-        animation: aravo-bar-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* A part with nothing this month: there, but quiet. */
+.block-oksigeniaaravo-register .aravo-month-parts .is-none {
+    color: var(--aravo-muted);
+}
+
+.block-oksigeniaaravo-register .aravo-month-parts .is-none .aravo-part-key {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--aravo-part);
+}
+
+/* --- The work log: its title and the download; each month; each work ------------------------------------------- */
+.block-oksigeniaaravo-register .aravo-log-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.block-oksigeniaaravo-register .aravo-log-top .aravo-label {
+    margin: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+}
+
+/* A link that looks like a small pill; with .btn, so Boost does not underline it in dark mode. */
+.block-oksigeniaaravo-register .aravo-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.8rem 0.25rem 0.6rem;
+    border: 1px solid var(--aravo-track);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--bs-body-color, #1d2125);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.block-oksigeniaaravo-register .aravo-download:hover,
+.block-oksigeniaaravo-register .aravo-download:focus {
+    border-color: var(--aravo-accent);
+    color: var(--aravo-accent);
+}
+
+.block-oksigeniaaravo-register .aravo-download svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.block-oksigeniaaravo-register .aravo-logmonth {
+    margin-top: 1rem;
+}
+
+.block-oksigeniaaravo-register .aravo-logmonth-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid var(--aravo-track);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.block-oksigeniaaravo-register .aravo-logmonth-total {
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.block-oksigeniaaravo-register .aravo-entries {
+    margin: 0;
+}
+
+/* A work: its day as a small leaf, its whole text, and under it (beside it on a wide screen) its time and how it counts. */
+.block-oksigeniaaravo-register .aravo-entry {
+    display: grid;
+    grid-template-columns: 3rem auto minmax(0, 1fr);
+    grid-template-areas: "day text text" "day min type";
+    gap: 0.2rem 0.9rem;
+    align-items: start;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--aravo-track);
+}
+
+@media (min-width: 768px) {
+    .block-oksigeniaaravo-register .aravo-entry {
+        grid-template-columns: 3rem minmax(0, 1fr) 6rem 13rem;
+        grid-template-areas: "day text min type";
+        align-items: center;
     }
 
-    .block-oksigeniaaravo-register .aravo-usagerow:nth-of-type(2) .progress-bar {
-        animation-delay: 0.12s;
+    .block-oksigeniaaravo-register .aravo-entry-minutes {
+        text-align: right;
     }
 }
 
-@keyframes aravo-bar-in {
-    from {
-        transform: scaleX(0);
-    }
-
-    to {
-        transform: scaleX(1);
-    }
+.block-oksigeniaaravo-register .aravo-entry-day {
+    grid-area: day;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px;
+    background: var(--aravo-soft);
+    line-height: 1;
 }
 
-@media (max-width: 575.98px) {
-    .block-oksigeniaaravo-register .aravo-table thead {
-        display: none;
-    }
+.block-oksigeniaaravo-register .aravo-entry-weekday {
+    color: var(--aravo-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
 
-    .block-oksigeniaaravo-register .aravo-table,
-    .block-oksigeniaaravo-register .aravo-table tbody,
-    .block-oksigeniaaravo-register .aravo-table tr,
-    .block-oksigeniaaravo-register .aravo-table td {
-        display: block;
-        width: auto;
-    }
+.block-oksigeniaaravo-register .aravo-entry-number {
+    margin-top: 0.15rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
 
-    .block-oksigeniaaravo-register .aravo-table tr {
-        padding: 0.5rem 0;
-        border-top: 1px solid rgba(127, 127, 127, 0.2);
-    }
+.block-oksigeniaaravo-register .aravo-entry-text {
+    grid-area: text;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+}
 
-    .block-oksigeniaaravo-register .aravo-table td {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 0.15rem 0;
-        border: 0;
-        text-align: left;
-    }
+.block-oksigeniaaravo-register .aravo-entry-minutes {
+    grid-area: min;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
 
-    .block-oksigeniaaravo-register .aravo-table td::before {
-        content: attr(data-label);
-        font-weight: 600;
-    }
+.block-oksigeniaaravo-register .aravo-entry-type {
+    grid-area: type;
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+}
 
-    .block-oksigeniaaravo-register .aravo-num {
-        text-align: left;
-    }
+.block-oksigeniaaravo-register .aravo-central {
+    margin: 0 0 0.5rem;
 }
 
 /* ============================================================================

@@ -17,7 +17,10 @@
 {{!
     @template block_oksigeniaaravo/register
 
-    The full register: the bag, this month's interventions, the per-month summary and the work log, with the download.
+    The full register, in the language of the block's card (Jujol, 17 November 2026): the bag as the card draws it (the
+    ring with the ñandutí lace, the pips, what is included at no cost) and the plan usage as half-moon gauges; then each
+    month as a bar of where its time went; then the work log by month, every work with its day, its whole description,
+    its time and how it counts; the download in each enabled format, as plain links. No table, no select, no script.
 
     Example context (json):
     {
@@ -25,127 +28,95 @@
         "updated": "Updated on 4 November 2026 at 09:12",
         "failed": false,
         "notice": {"label": "Sample", "text": "Sample data: on your platform you will see the real hours and work of your contract."},
-        "bag": {"remaining": "3 h 30 min", "line": "3 h 30 min left of 10 h · 6 h 30 min used", "percent": 35, "numberclass": "", "barclass": "bg-warning", "statusword": "Low balance"},
-        "intervention": {"label": "Included interventions · November 2026", "count": "1 of 2", "segments": [{"filled": true}, {"filled": false}]},
-        "usage": {"rows": [{"label": "Active users (30 days)", "text": "120 of 200", "percent": 60, "barclass": ""}, {"label": "Disk", "text": "3.2 GB of 15 GB", "percent": 21, "barclass": ""}]},
-        "hassummary": true,
-        "summary": [
-            {"month": "November 2026", "interventions": "1 of 2", "bag": "30 min", "outofbag": "0 min", "maintenance": "0 min"}
-        ],
+        "bag": {"remainingmain": "3 h", "remainingrest": "30 min", "of": "of 10 h",
+            "line": "3 h 30 min left of 10 h · 6 h 30 min used", "percent": 35, "state": "low", "statusword": "Low balance"},
+        "intervention": {"label": "Interventions for November 2026", "text": "1 of 2", "pips": [{"used": true}, {"used": false}]},
+        "usage": {"rows": [{"label": "Active users (30 days)", "text": "120 of 200", "percent": 60, "percenttext": "60%", "state": ""}]},
+        "hasmonths": true,
+        "months": [{"month": "November 2026", "total": "1 h 30 min", "hasbar": true, "hasinterventions": true,
+            "interventions": "1 of 2", "pips": [{"used": true}, {"used": false}],
+            "parts": [{"kind": "bag", "label": "Bag", "text": "1 h", "none": false, "share": 66.67},
+                {"kind": "outofbag", "label": "Out of bag", "text": "0 min", "none": true, "share": 0},
+                {"kind": "maintenance", "label": "Maintenance", "text": "30 min", "none": false, "share": 33.33}]}],
         "hasentries": true,
-        "entries": [
-            {"date": "4 November 2026", "description": "Added 12 users", "minutes": "30 min", "type": "From the bag", "typedot": "text-primary"}
-        ],
-        "downloadform": "<form>…</form>"
+        "groups": [{"month": "November 2026", "total": "1 h 30 min in all",
+            "entries": [{"day": "4", "weekday": "Wed", "date": "4 November 2026", "description": "Added 12 users",
+                "minutes": "30 min", "type": "From the bag", "typedot": "text-primary"}]}],
+        "downloads": [{"url": "#", "name": "CSV"}, {"url": "#", "name": "Excel"}]
     }
 }}
-<div class="block-oksigeniaaravo-register">
+<div class="block-oksigeniaaravo block-oksigeniaaravo-register">
     {{#notice}}
         <p class="aravo-notice">{{#label}}<span class="aravo-notice-tag">{{label}}</span> {{/label}}{{text}}</p>
     {{/notice}}
     {{#failed}}
-        <div class="alert alert-warning">{{#str}} couldnotupdate, block_oksigeniaaravo {{/str}}</div>
+        <p class="aravo-failed">{{#str}} couldnotupdate, block_oksigeniaaravo {{/str}}</p>
     {{/failed}}
-    <div class="aravo-cards mb-4">
-        {{#bag}}
-            <div class="aravo-card">
-                <h3 class="aravo-label text-muted">{{#str}} bagtitle, block_oksigeniaaravo {{/str}}</h3>
-                <div class="aravo-figurerow">
-                    <span class="aravo-remaining {{numberclass}}">{{remaining}}</span>
-                    {{#statusword}}<span class="aravo-status">{{statusword}}</span>{{/statusword}}
-                </div>
-                <div class="progress aravo-progress my-2" role="progressbar" aria-label="{{#str}} bagtitle, block_oksigeniaaravo {{/str}}" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="{{line}}">
-                    <div class="progress-bar {{barclass}}" style="width: {{percent}}%;"></div>
-                </div>
-                <div class="small text-muted">{{line}}</div>
-            </div>
-        {{/bag}}
-        {{#intervention}}
-            <div class="aravo-card">
-                <h3 class="aravo-label text-muted">{{label}}</h3>
-                <div class="aravo-remaining">{{count}}</div>
-                <div class="aravo-segments text-primary mt-2">
-                    {{#segments}}<span class="aravo-seg {{#filled}}filled{{/filled}}"></span>{{/segments}}
-                </div>
-            </div>
-        {{/intervention}}
-        {{#included}}
-            <div class="aravo-card">
-                <h3 class="aravo-label text-muted">{{#str}} includedtitle, block_oksigeniaaravo {{/str}}</h3>
-                <div class="aravo-remaining text-success">{{.}}</div>
-            </div>
-        {{/included}}
+    <div class="aravo-register-top">
+        {{> block_oksigeniaaravo/bag }}
+        {{> block_oksigeniaaravo/usage }}
     </div>
-    {{#usage}}
-        <h2 class="aravo-label text-muted">{{#str}} usagetitle, block_oksigeniaaravo {{/str}}</h2>
-        <div class="aravo-usage mb-4">
-            {{#rows}}
-                <div class="aravo-usagerow">
-                    <div class="small d-flex justify-content-between"><span>{{label}}</span><span class="text-muted">{{text}}</span></div>
-                    <div class="progress aravo-progress" role="progressbar" aria-label="{{label}}" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="{{text}}">
-                        <div class="progress-bar {{barclass}}" style="width: {{percent}}%;"></div>
-                    </div>
-                </div>
-            {{/rows}}
-        </div>
-    {{/usage}}
-    {{#hassummary}}
-        <h2 class="aravo-label text-muted">{{#str}} summarytitle, block_oksigeniaaravo {{/str}}</h2>
-        <div class="table-responsive mb-4">
-            <table class="table table-sm aravo-table mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">{{#str}} colmonth, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col">{{#str}} colinterventions, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col" class="aravo-num">{{#str}} colbag, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col" class="aravo-num">{{#str}} coloutofbag, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col" class="aravo-num">{{#str}} colmaintenance, block_oksigeniaaravo {{/str}}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#summary}}
-                        <tr>
-                            <td data-label="{{#str}} colmonth, block_oksigeniaaravo {{/str}}">{{month}}</td>
-                            <td data-label="{{#str}} colinterventions, block_oksigeniaaravo {{/str}}">{{interventions}}</td>
-                            <td class="aravo-num" data-label="{{#str}} colbag, block_oksigeniaaravo {{/str}}">{{bag}}</td>
-                            <td class="aravo-num" data-label="{{#str}} coloutofbag, block_oksigeniaaravo {{/str}}">{{outofbag}}</td>
-                            <td class="aravo-num" data-label="{{#str}} colmaintenance, block_oksigeniaaravo {{/str}}">{{maintenance}}</td>
-                        </tr>
-                    {{/summary}}
-                </tbody>
-            </table>
-        </div>
-    {{/hassummary}}
+    {{#hasmonths}}
+        <section class="aravo-months" aria-labelledby="aravo-months-t">
+            <h2 class="aravo-label" id="aravo-months-t">{{#str}} summarytitle, block_oksigeniaaravo {{/str}}</h2>
+            <ul class="aravo-monthlist list-unstyled">
+                {{#months}}
+                    <li class="aravo-month">
+                        <div class="aravo-month-head">
+                            <span class="aravo-month-name">{{month}}</span>
+                            <span class="aravo-month-total">{{total}}</span>
+                        </div>
+                        {{#hasinterventions}}
+                            <p class="aravo-month-interventions">
+                                <span class="aravo-pips" aria-hidden="true">{{#pips}}<span class="aravo-pip{{#used}} is-used{{/used}}"></span>{{/pips}}</span>
+                                <span>{{#str}} colinterventions, block_oksigeniaaravo {{/str}}: <strong>{{interventions}}</strong></span>
+                            </p>
+                        {{/hasinterventions}}
+                        {{#hasbar}}
+                            <div class="aravo-month-bar" aria-hidden="true">{{#parts}}{{^none}}<span class="aravo-month-seg aravo-part-{{kind}}" style="width: {{share}}%;"></span>{{/none}}{{/parts}}</div>
+                        {{/hasbar}}
+                        <ul class="aravo-month-parts list-unstyled">
+                            {{#parts}}
+                                <li class="aravo-part-{{kind}}{{#none}} is-none{{/none}}"><span class="aravo-part-key" aria-hidden="true"></span>{{label}} <strong>{{text}}</strong></li>
+                            {{/parts}}
+                        </ul>
+                    </li>
+                {{/months}}
+            </ul>
+        </section>
+    {{/hasmonths}}
     {{#hasentries}}
-        <div class="aravo-worktop d-flex flex-wrap justify-content-between align-items-center mb-2">
-            <h2 class="aravo-label text-muted mb-0">{{#str}} worktitle, block_oksigeniaaravo {{/str}}</h2>
-            <div class="aravo-downloads">{{{downloadform}}}</div>
-        </div>
-        <div class="table-responsive">
-            <table class="table aravo-table aravo-worklog mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">{{#str}} coldate, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col">{{#str}} coldescription, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col" class="aravo-num">{{#str}} colminutes, block_oksigeniaaravo {{/str}}</th>
-                        <th scope="col">{{#str}} coltype, block_oksigeniaaravo {{/str}}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#entries}}
-                        <tr>
-                            <td class="text-nowrap" data-label="{{#str}} coldate, block_oksigeniaaravo {{/str}}">{{date}}</td>
-                            <td data-label="{{#str}} coldescription, block_oksigeniaaravo {{/str}}">{{description}}</td>
-                            <td class="aravo-num" data-label="{{#str}} colminutes, block_oksigeniaaravo {{/str}}">{{minutes}}</td>
-                            <td data-label="{{#str}} coltype, block_oksigeniaaravo {{/str}}"><span class="aravo-dot {{typedot}}" aria-hidden="true">●</span> {{type}}</td>
-                        </tr>
-                    {{/entries}}
-                </tbody>
-            </table>
-        </div>
+        <section class="aravo-log" aria-labelledby="aravo-log-t">
+            <div class="aravo-log-top">
+                <h2 class="aravo-label" id="aravo-log-t">{{#str}} worktitle, block_oksigeniaaravo {{/str}}</h2>
+                {{#downloads.0}}
+                    <p class="aravo-downloads">
+                        <span class="aravo-downloads-label">{{#str}} downloadregister, block_oksigeniaaravo {{/str}}</span>
+                        {{#downloads}}<a class="btn aravo-download" href="{{url}}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>{{name}}</a>{{/downloads}}
+                    </p>
+                {{/downloads.0}}
+            </div>
+            {{#groups}}
+                <section class="aravo-logmonth"{{#month}} aria-label="{{.}}"{{/month}}>
+                    {{#month}}
+                        <h3 class="aravo-logmonth-head"><span>{{month}}</span> <span class="aravo-logmonth-total">{{total}}</span></h3>
+                    {{/month}}
+                    <ol class="aravo-entries list-unstyled">
+                        {{#entries}}
+                            <li class="aravo-entry">
+                                <span class="aravo-entry-day" title="{{date}}"><span class="aravo-entry-weekday">{{weekday}}</span><span class="aravo-entry-number">{{day}}</span></span>
+                                <span class="aravo-entry-text">{{description}}</span>
+                                <span class="aravo-entry-minutes">{{minutes}}</span>
+                                <span class="aravo-type aravo-entry-type"><span class="aravo-dot {{typedot}}" aria-hidden="true"></span>{{type}}</span>
+                            </li>
+                        {{/entries}}
+                    </ol>
+                </section>
+            {{/groups}}
+        </section>
     {{/hasentries}}
     {{#centraladminurl}}
-        <p class="mt-3"><a href="{{centraladminurl}}">{{#str}} centraladmin, block_oksigeniaaravo {{/str}}</a></p>
+        <p class="aravo-central"><a class="aravo-more" href="{{centraladminurl}}">{{#str}} centraladmin, block_oksigeniaaravo {{/str}} →</a></p>
     {{/centraladminurl}}
-    <p class="small text-muted mt-2">{{#brand}}<span translate="no">{{brand}}</span> · {{/brand}}{{updated}}</p>
+    <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span> · {{/brand}}{{updated}}</p>
 </div>

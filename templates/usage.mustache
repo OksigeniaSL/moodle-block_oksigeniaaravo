@@ -1,0 +1,46 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_oksigeniaaravo/usage
+
+    The plan usage, shared by the card and the register: a half-moon gauge for each limit.
+
+    Example context (json):
+    {
+        "usage": {"rows": [{"label": "Active users (30 days)", "text": "120 of 200", "percent": 60, "percenttext": "60%", "state": ""}]}
+    }
+}}
+{{#usage}}
+    <section class="aravo-usage" aria-label="{{#str}} usagetitle, block_oksigeniaaravo {{/str}}">
+        <div class="aravo-label">{{#str}} usagetitle, block_oksigeniaaravo {{/str}}</div>
+        <div class="aravo-gauges">
+            {{#rows}}
+                <figure class="aravo-gauge aravo-is-{{state}}">
+                    <svg viewBox="0 0 120 66" role="img" aria-label="{{label}}: {{text}}" focusable="false">
+                        <path class="aravo-gauge-track" d="M10 60A50 50 0 0 1 110 60" pathLength="100"/>
+                        <path class="aravo-gauge-value" d="M10 60A50 50 0 0 1 110 60" pathLength="100" stroke-dasharray="{{percent}} 200"/>
+                    </svg>
+                    <div class="aravo-gauge-number" aria-hidden="true">{{percenttext}}</div>
+                    <figcaption>
+                        <span class="aravo-gauge-label">{{label}}</span>
+                        <span class="aravo-gauge-text">{{text}}</span>
+                    </figcaption>
+                </figure>
+            {{/rows}}
+        </div>
+    </section>
+{{/usage}}

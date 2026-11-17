@@ -187,12 +187,13 @@ class presenter {
     }
 
     /**
-     * The template context for the register page: the bag, this month's intervention, the per-month summary and the
-     * full list of works. The download selector is added by the page, which has the output renderer.
+     * The register page, in the card's own language (Jujol, 17 November 2026): the bag as the card draws it (the ring,
+     * the pips, what is included at no cost), the plan usage as half-moon gauges, each month as a bar of where its time
+     * went, and the work log by month, every work with its day, its time and how it counts.
      *
      * @param snapshot $snap The snapshot to show.
-     * @param \stdClass $meta The local copy's metadata.
-     * @param bool $showadminlink Whether to paint the central admin link (site administrators only).
+     * @param \stdClass $meta The store row (for the update time and any failure).
+     * @param bool $showadminlink Whether to show the link to the central administration.
      * @return array
      */
     public static function page(snapshot $snap, \stdClass $meta, bool $showadminlink): array {
@@ -208,7 +209,7 @@ class presenter {
         if ($snap->has_bag()) {
             $context['bag'] = self::bag($snap->bag());
         }
-        $intervention = self::intervention($snap->interventions());
+        $intervention = self::intervention_card($snap->interventions());
         if ($intervention !== null) {
             $context['intervention'] = $intervention;
         }
@@ -216,39 +217,102 @@ class presenter {
         if ($usage !== null) {
             $context['usage'] = $usage;
         }
-        $included = self::included_total($snap);
-        if ($included > 0) {
-            $context['included'] = minutes::format($included);
+        $gifts = self::gifts($snap);
+        if ($gifts !== null) {
+            $context['gifts'] = $gifts;
         }
-        $summary = [];
-        foreach ($snap->monthly_summary() as $row) {
-            $summary[] = [
-                'month' => self::month_name($row['month']),
-                'interventions' => $row['allowed'] > 0
-                    ? get_string('nofn', 'block_oksigeniaaravo', ['a' => $row['used'], 'b' => $row['allowed']])
-                    : '—',
-                'bag' => minutes::format($row['bagminutes']),
-                'outofbag' => minutes::format($row['outofbagminutes']),
-                'maintenance' => minutes::format($row['maintenanceminutes']),
-            ];
+        $months = self::months($snap->monthly_summary());
+        $context['hasmonths'] = !empty($months);
+        if ($months) {
+            $context['months'] = $months;
         }
-        $context['hassummary'] = !empty($summary);
-        if ($summary) {
-            $context['summary'] = $summary;
-        }
-        $entries = [];
-        foreach ($snap->entries() as $entry) {
-            $entries[] = self::entry_row($entry);
-        }
-        $context['hasentries'] = !empty($entries);
-        if ($entries) {
-            $context['entries'] = $entries;
+        $groups = self::log_groups($snap->entries());
+        $context['hasentries'] = !empty($groups);
+        if ($groups) {
+            $context['groups'] = $groups;
         }
         $adminurl = $snap->central_admin_url();
         if ($showadminlink && $adminurl !== '') {
             $context['centraladminurl'] = $adminurl;
         }
         return $context;
+    }
+
+    /**
+     * Each month as a bar of where its time went: from the bag, out of the bag, the plan's maintenance. The bars share
+     * one scale (the longest month fills its line), so the months compare at a glance; the figures say each part.
+     *
+     * @param array $summary The snapshot's monthly summary, newest first.
+     * @return array
+     */
+    private static function months(array $summary): array {
+        $kinds = ['bag' => 'bagminutes', 'outofbag' => 'outofbagminutes', 'maintenance' => 'maintenanceminutes'];
+        $labels = ['bag' => 'colbag', 'outofbag' => 'coloutofbag', 'maintenance' => 'colmaintenance'];
+        $most = 0;
+        foreach ($summary as $row) {
+            $most = max($most, (int) $row['bagminutes'] + (int) $row['outofbagminutes'] + (int) $row['maintenanceminutes']);
+        }
+        $months = [];
+        foreach ($summary as $row) {
+            $parts = [];
+            $total = 0;
+            foreach ($kinds as $kind => $field) {
+                $minutes = max(0, (int) $row[$field]);
+                $total += $minutes;
+                $parts[] = [
+                    'kind' => $kind,
+                    'label' => get_string($labels[$kind], 'block_oksigeniaaravo'),
+                    'text' => minutes::format($minutes),
+                    'none' => $minutes === 0,
+                    // The share of the longest month, for the width of this part of the bar.
+                    'share' => $most > 0 ? round($minutes / $most * 100, 2) : 0,
+                ];
+            }
+            $pips = [];
+            for ($i = 0; $i < (int) $row['allowed']; $i++) {
+                $pips[] = ['used' => $i < (int) $row['used']];
+            }
+            $months[] = [
+                'month' => self::month_name($row['month']),
+                'total' => minutes::format($total),
+                'hasbar' => $total > 0,
+                'parts' => $parts,
+                'hasinterventions' => (int) $row['allowed'] > 0,
+                'interventions' => get_string('nofn', 'block_oksigeniaaravo', ['a' => $row['used'], 'b' => $row['allowed']]),
+                'pips' => $pips,
+            ];
+        }
+        return $months;
+    }
+
+    /**
+     * The work log by month, newest first: each month with its total, and each work with its day (the weekday and the
+     * number, the month is the group's), its whole description, its time and how it counts.
+     *
+     * @param array $entries The snapshot's entries, newest first.
+     * @return array
+     */
+    private static function log_groups(array $entries): array {
+        $groups = [];
+        foreach ($entries as $entry) {
+            $ts = $entry['date'] !== '' ? strtotime($entry['date']) : 0;
+            $key = $ts ? date('Y-m', $ts) : '';
+            if (!isset($groups[$key])) {
+                $groups[$key] = ['month' => $key !== '' ? self::month_name($key) : '', 'minutes' => 0, 'entries' => []];
+            }
+            $groups[$key]['minutes'] += max(0, (int) $entry['minutes']);
+            $row = self::entry_row($entry);
+            $row['day'] = $ts ? userdate($ts, '%d', 99, true) : '';
+            $row['weekday'] = $ts ? userdate($ts, '%a') : '';
+            $groups[$key]['entries'][] = $row;
+        }
+        $out = [];
+        foreach ($groups as $group) {
+            $group['total'] = get_string('monthtotal', 'block_oksigeniaaravo', minutes::format($group['minutes']));
+            unset($group['minutes']);
+            $out[] = $group;
+        }
+        return $out;
     }
 
     /**
@@ -631,36 +695,6 @@ class presenter {
             'courtesy' => 'text-info',
         ];
         return $dots[$type] ?? 'text-secondary';
-    }
-
-    /**
-     * This month's included interventions: a one-line summary for the card, and a count with segments for the page.
-     * Null when the plan has none.
-     *
-     * @param array $in This month's interventions from the snapshot.
-     * @return array|null
-     */
-    private static function intervention(array $in): ?array {
-        if ($in['allowed'] <= 0) {
-            return null;
-        }
-        $month = self::month_name($in['month']);
-        $used = max(0, min($in['used'], $in['allowed']));
-        $segments = [];
-        for ($i = 0; $i < $in['allowed']; $i++) {
-            $segments[] = ['filled' => $i < $used];
-        }
-        return [
-            'line' => get_string('interventionline', 'block_oksigeniaaravo', [
-                'month' => $month,
-                'used' => $in['used'],
-                'allowed' => $in['allowed'],
-            ]),
-            'label' => get_string('interventionstitle', 'block_oksigeniaaravo') . ' · ' . $month,
-            'count' => get_string('nofn', 'block_oksigeniaaravo', ['a' => $in['used'], 'b' => $in['allowed']]),
-            'segments' => $segments,
-            'available' => $in['used'] < $in['allowed'],
-        ];
     }
 
     /**

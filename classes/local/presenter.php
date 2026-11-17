@@ -239,8 +239,9 @@ class presenter {
     }
 
     /**
-     * Each month as a bar of where its time went: the included interventions, the bag, out of the bag, the plan's
-     * maintenance and, in a month that had one, the courtesy. The parts add up to every work of the month, the same
+     * Each month as a bar of where its time went: first what costs nothing (the plan's maintenance, the included
+     * interventions and, in a month that had one, the courtesy), then the bag and out of the bag, so the bar reads
+     * from the free to the charged, as the card's «included at no cost» reads maintenance before interventions. The parts add up to every work of the month, the same
      * total the work log gives it. The summary has no field for the included minutes, so they come from the entries,
      * which cover the same window. The bars share one scale (the longest month fills its line), so the months compare
      * at a glance; the figures say each part.
@@ -269,11 +270,11 @@ class presenter {
         $most = 0;
         foreach ($summary as $row) {
             $minutes = [
+                'maintenance' => (int) $row['maintenanceminutes'],
                 'included' => $included[$row['month']] ?? 0,
+                'courtesy' => (int) $row['courtesyminutes'],
                 'bag' => (int) $row['bagminutes'],
                 'outofbag' => (int) $row['outofbagminutes'],
-                'maintenance' => (int) $row['maintenanceminutes'],
-                'courtesy' => (int) $row['courtesyminutes'],
             ];
             $minutes = array_map(function (int $m): int {
                 return max(0, $m);

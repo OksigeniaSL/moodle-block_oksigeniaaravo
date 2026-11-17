@@ -269,6 +269,12 @@
     background: var(--aravo-accent);
 }
 
+/* A maintenance work's dot (it comes as «text-secondary», Boost's pale grey of a track): the dark green that maintenance
+   already has in «Included at no cost», so it is one colour across the card and the register. */
+.block-oksigeniaaravo .aravo-dot.text-secondary {
+    background: var(--aravo-ok);
+}
+
 /* --- The plan usage: half-moon gauges ------------------------------------------------------------------------------ */
 .block-oksigeniaaravo .aravo-usage {
     margin-bottom: 1.25rem;
@@ -548,8 +554,10 @@
     --aravo-part-included: var(--bs-success, #198754);
     --aravo-part-bag: var(--aravo-accent);
     --aravo-part-outofbag: var(--aravo-empty);
-    /* Boost's «secondary» is nearly the grey of the track: the maintenance takes the card's muted grey, which reads on it. */
-    --aravo-part-maintenance: var(--aravo-muted);
+    /* Maintenance in the dark green it has in the card's «Included at no cost», beside the green of the interventions. */
+    --aravo-part-maintenance: var(--aravo-ok);
+    /* A hairline for the month cards and the day sheets: from Moodle 5 the light page is the same grey as --aravo-soft. */
+    --aravo-line: var(--bs-border-color-translucent, rgba(0, 0, 0, 0.125));
     --aravo-part-courtesy: var(--bs-info, #0dcaf0);
 }
 
@@ -595,6 +603,16 @@
     padding: 1rem 1.25rem;
     border-radius: 16px;
     background: var(--aravo-soft);
+    box-shadow: inset 0 0 0 1px var(--aravo-line);
+}
+
+/* The included interventions of a month in green, as their part of the bar and their dot in the log. */
+.block-oksigeniaaravo-register .aravo-month-interventions .aravo-pip {
+    border-color: var(--aravo-part-included);
+}
+
+.block-oksigeniaaravo-register .aravo-month-interventions .aravo-pip.is-used {
+    background: var(--aravo-part-included);
 }
 
 @media (min-width: 768px) {
@@ -838,6 +856,7 @@
     height: 3rem;
     border-radius: 12px;
     background: var(--aravo-soft);
+    box-shadow: inset 0 0 0 1px var(--aravo-line);
     line-height: 1;
 }
 

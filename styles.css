@@ -395,8 +395,31 @@
     background: currentcolor;
 }
 
-.block-oksigeniaaravo .aravo-more {
+/* A standalone link, not prose. Boost underlines every non-.btn link of #region-main in dark mode (an id selector,
+   not beatable without !important), so it carries .btn and drops the button look here, on Bootstrap 4 and 5. */
+.block-oksigeniaaravo a.btn.aravo-more {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--bs-link-color, #0f6cbf);
+    font-size: inherit;
     font-weight: 600;
+    line-height: inherit;
+    text-align: inherit;
+    text-decoration: none;
+    vertical-align: baseline;
+    white-space: normal;
+    -webkit-user-select: auto;
+    user-select: auto;
+}
+
+.block-oksigeniaaravo a.btn.aravo-more:hover,
+.block-oksigeniaaravo a.btn.aravo-more:focus-visible {
+    background: transparent;
+    color: var(--bs-link-hover-color, #0a4c86);
+    text-decoration: underline;
 }
 
 /* Oksigenia in sight: its symbol before "Oksigenia support", in the theme text colour (light and dark). */

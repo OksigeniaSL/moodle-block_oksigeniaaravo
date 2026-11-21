@@ -5,6 +5,13 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-11-21
+
+### Fixed
+- In dark mode, the card's link to the full register and the register's link to the central register are no longer
+  underlined: Boost underlines every link of the main region that is not a `.btn`, so these two standalone links carry
+  `.btn` and drop the button look. They are underlined on hover and on keyboard focus, as before.
+
 ## [0.10.0] - 2026-11-17
 
 ### Changed

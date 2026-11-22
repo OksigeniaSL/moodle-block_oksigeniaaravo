@@ -187,7 +187,7 @@ class presenter {
     }
 
     /**
-     * The register page, in the card's own language (Jujol, 17 November 2026): the bag as the card draws it (the ring,
+     * The register page, in the card's own language: the bag as the card draws it (the ring,
      * the pips, what is included at no cost), the plan usage as half-moon gauges, each month as a bar of where its time
      * went, and the work log by month, every work with its day, its time and how it counts.
      *

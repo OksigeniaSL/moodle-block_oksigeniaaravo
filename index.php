@@ -81,7 +81,7 @@ if (!$snap) {
 } else {
     $data = presenter::page($snap, $meta, is_siteadmin());
     if (!empty($data['hasentries'])) {
-        // The download as plain links, no select and no script (Jujol, 17 November 2026): CSV and Excel, the two a
+        // The download as plain links, no select and no script: CSV and Excel, the two a
         // manager works with, when the site has them on; if it has neither, whatever formats it has on, so the
         // download never goes missing.
         $short = ['csv' => 'CSV', 'excel' => 'Excel', 'ods' => 'ODS', 'json' => 'JSON', 'html' => 'HTML', 'pdf' => 'PDF'];

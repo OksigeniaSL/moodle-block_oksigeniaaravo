@@ -565,7 +565,7 @@
 }
 
 /* ============================================================================
-   Register page (Jujol, 17 November 2026): the card's own language, wider.
+   Register page: the card's own language, wider.
    The bag and the usage are the card's partials (bag.mustache, usage.mustache)
    with the card's rules; each month is a bar of where its time went, on one
    scale for all of them; the work log goes by month, each work with its day,

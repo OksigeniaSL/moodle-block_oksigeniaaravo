@@ -1,28 +1,50 @@
-# Moodle Plugin CI — runs the suite that moodle.org/plugins reviewers expect
-# (validate, lint, codechecker, phpdoc, savepoints, mustache, grunt) plus the
-# plugin's own PHPUnit tests, on every Moodle branch from 4.1 to 5.3.
+# Moodle Plugin CI: the suite that moodle.org/plugins reviewers expect (validate, lint, codechecker, phpdoc,
+# savepoints, mustache, grunt) plus the plugin's own PHPUnit and Behat tests.
 #
-# The main job tracks the next Moodle release. It is allowed to fail so
-# upstream breakage shows up early without turning the run red.
+# Only as the final check of a version: on a tag (v*), with the lowest and the highest supported branch and MariaDB,
+# or by hand, with the whole matrix from 4.1 to main. Every push is checked first on the laptop with kit/ci-moodle of
+# hq and goes up only in green; Actions minutes are not spent finding what the laptop finds in seconds.
 #
 # Reference template: https://github.com/moodlehq/moodle-plugin-ci
 name: Moodle Plugin CI
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      matriz:
+        description: 'corta (4.1 y 5.3) o entera (de 4.1 a main)'
+        type: choice
+        options: [entera, corta]
+        default: entera
+
+concurrency:
+  group: moodle-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.pick.outputs.include }}
+    steps:
+      - id: pick
+        env:
+          WHOLE: ${{ github.event_name == 'workflow_dispatch' && inputs.matriz == 'entera' }}
+        run: |
+          short='[{"moodle-branch":"MOODLE_401_STABLE","php":"7.4","node":"22"},{"moodle-branch":"MOODLE_503_STABLE","php":"8.3","node":"22","pg":"17"}]'
+          whole='[{"moodle-branch":"MOODLE_401_STABLE","php":"7.4","node":"22"},{"moodle-branch":"MOODLE_402_STABLE","php":"8.2","node":"20"},{"moodle-branch":"MOODLE_403_STABLE","php":"8.2","node":"22"},{"moodle-branch":"MOODLE_404_STABLE","php":"8.3","node":"22"},{"moodle-branch":"MOODLE_405_STABLE","php":"8.1","node":"20"},{"moodle-branch":"MOODLE_500_STABLE","php":"8.2","node":"20"},{"moodle-branch":"MOODLE_503_STABLE","php":"8.3","node":"22","pg":"17"},{"moodle-branch":"main","php":"8.4","node":"22","pg":"17","experimental":true}]'
+          if [ "$WHOLE" = "true" ]; then echo "include=$whole" >> "$GITHUB_OUTPUT"; else echo "include=$short" >> "$GITHUB_OUTPUT"; fi
+
   test:
+    needs: matrix
     runs-on: ubuntu-22.04
     continue-on-error: ${{ matrix.experimental || false }}
 
     services:
       postgres:
-        # 5.3+ needs PostgreSQL 17 (the install runs the environment check);
-        # the older branches stay on 16.
+        # 5.3+ needs PostgreSQL 17 (the install runs the environment check); the older branches stay on 16.
         image: postgres:${{ matrix.pg || '16' }}
         env:
           POSTGRES_USER: 'postgres'
@@ -38,42 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - moodle-branch: MOODLE_401_STABLE
-            php: '7.4'
-            database: pgsql
-            node: '22'
-          - moodle-branch: MOODLE_402_STABLE
-            php: '8.2'
-            database: pgsql
-            node: '20'
-          - moodle-branch: MOODLE_403_STABLE
-            php: '8.2'
-            database: pgsql
-            node: '22'
-          - moodle-branch: MOODLE_404_STABLE
-            php: '8.3'
-            database: pgsql
-            node: '22'
-          - moodle-branch: MOODLE_405_STABLE
-            php: '8.1'
-            database: pgsql
-            node: '20'
-          - moodle-branch: MOODLE_500_STABLE
-            php: '8.2'
-            database: pgsql
-            node: '20'
-          - moodle-branch: MOODLE_503_STABLE
-            php: '8.3'
-            database: pgsql
-            node: '22'
-            pg: '17'
-          - moodle-branch: main
-            php: '8.4'
-            database: pgsql
-            node: '22'
-            pg: '17'
-            experimental: true
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
 
     steps:
       - name: Check out plugin code
@@ -110,10 +97,10 @@ jobs:
             --db-user=postgres \
             --db-pass='' \
             --db-name=moodle \
-            --db-type=${{ matrix.database }} \
+            --db-type=pgsql \
             --branch=${{ matrix.moodle-branch }}
         env:
-          DB: ${{ matrix.database }}
+          DB: pgsql
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
 
       - name: validate
@@ -150,4 +137,71 @@ jobs:
 
       - name: phpunit
         if: always()
+        run: moodle-plugin-ci phpunit --fail-on-warning
+
+      - name: behat
+        if: always()
+        run: moodle-plugin-ci behat --profile chrome
+
+  mariadb:
+    # Many sites run on MariaDB: the plugin's tests run on MariaDB 11.4 too, on the highest branch.
+    runs-on: ubuntu-22.04
+
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MYSQL_USER: 'root'
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'true'
+          MYSQL_CHARACTER_SET_SERVER: 'utf8mb4'
+          MYSQL_COLLATION_SERVER: 'utf8mb4_unicode_ci'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 8
+
+    steps:
+      - name: Check out plugin code
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, zip, gd, soap, xmlrpc, mbstring, intl
+          ini-values: max_input_vars=5000
+          coverage: none
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install moodle-plugin-ci
+        run: |
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci ^4
+          echo "$(pwd)/ci/bin" >> "$GITHUB_PATH"
+          echo "$(pwd)/ci/vendor/bin" >> "$GITHUB_PATH"
+          sudo locale-gen en_AU.UTF-8
+
+      - name: Install Moodle (MOODLE_503_STABLE, MariaDB)
+        run: |
+          moodle-plugin-ci install \
+            --plugin=$(pwd)/plugin \
+            --db-host=127.0.0.1 \
+            --db-user=root \
+            --db-pass='' \
+            --db-name=moodle \
+            --db-type=mariadb \
+            --branch=MOODLE_503_STABLE
+        env:
+          DB: mariadb
+          MOODLE_BRANCH: MOODLE_503_STABLE
+
+      - name: phpunit
         run: moodle-plugin-ci phpunit --fail-on-warning

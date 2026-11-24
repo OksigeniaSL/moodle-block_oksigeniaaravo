@@ -1089,3 +1089,954 @@
         flex-basis: 100%;
     }
 }
+
+/* ============================================================================
+   The access door: who is inside now. The fanlight is the upper half of the
+   bag's ring, with its lace; the leaves are in the accent of the site. Shut,
+   it is a whole door; open, the leaves go in, the doorway lights up, the lamp
+   is on and the frame is the clock, which goes out as the time runs. Shape,
+   light and words say it, never the colour alone. Theme variables only; media
+   queries only, for the CSS validator of the 4.1 branch.
+   ============================================================================ */
+.block-oksigeniaaravo .aravo-door {
+    --aravo-door-stone: var(--bs-gray-500, #8f959e);
+    --aravo-door-leaf: var(--aravo-accent);
+    --aravo-door-line: var(--bs-body-bg, #fff);
+    --aravo-door-glow: var(--bs-warning, #ffc107);
+    --aravo-door-clock: var(--aravo-low);
+    --aravo-door-hair: var(--bs-border-color-translucent, rgba(0, 0, 0, 0.125));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1rem 1.25rem;
+    margin: 0 0 1.25rem;
+    padding: 1rem 1.1rem;
+    border-radius: 16px;
+    background: var(--aravo-soft);
+    box-shadow: inset 0 0 0 1px var(--aravo-door-hair);
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside {
+    background: var(--bs-warning-bg-subtle, #fff3cd);
+    box-shadow: inset 0 0 0 2px var(--aravo-door-clock);
+}
+
+.block-oksigeniaaravo .aravo-door.is-emergency {
+    --aravo-door-glow: var(--bs-danger, #dc3545);
+    --aravo-door-clock: var(--aravo-empty);
+    background: var(--bs-danger-bg-subtle, #f8d7da);
+}
+
+/* --- The drawing ----------------------------------------------------------------------------------------------------- */
+.block-oksigeniaaravo .aravo-door-art {
+    position: relative;
+    flex: none;
+    width: 5.5rem;
+}
+
+.block-oksigeniaaravo .aravo-door-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.block-oksigeniaaravo .aravo-door-art path,
+.block-oksigeniaaravo .aravo-door-art circle,
+.block-oksigeniaaravo .aravo-door-art rect {
+    fill: none;
+    stroke: none;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-frame {
+    stroke: var(--aravo-door-stone);
+    stroke-width: 10;
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-frame {
+    stroke: var(--aravo-track);
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-clock {
+    stroke: var(--aravo-door-clock);
+    stroke-width: 10;
+    transition: stroke-dasharray 1s linear;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-step {
+    stroke: var(--aravo-door-stone);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-transom {
+    stroke: var(--aravo-door-stone);
+    stroke-width: 4;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-glass {
+    fill: var(--bs-body-bg, #fff);
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-glass {
+    fill: var(--aravo-door-glow);
+    fill-opacity: 0.35;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-lace path {
+    stroke: var(--aravo-accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    opacity: 0.7;
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-lace path {
+    stroke: var(--aravo-door-clock);
+    opacity: 1;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-leaf {
+    fill: var(--aravo-door-leaf);
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-panel {
+    stroke: var(--aravo-door-line);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    opacity: 0.6;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-rings circle {
+    stroke: var(--aravo-door-line);
+    stroke-width: 2.6;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-light {
+    fill: var(--aravo-door-glow);
+    fill-opacity: 0.4;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-floor {
+    fill: var(--aravo-door-glow);
+    fill-opacity: 0.45;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-spill {
+    fill: var(--aravo-door-glow);
+    fill-opacity: 0.35;
+}
+
+/* The lamp over the door: a ring while it is shut, lit while somebody is inside. */
+.block-oksigeniaaravo .aravo-door-art .aravo-door-lamp circle,
+.block-oksigeniaaravo .aravo-door-art .aravo-door-arm {
+    stroke: var(--aravo-door-stone);
+    stroke-width: 2.4;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-rays {
+    display: none;
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-lamp circle {
+    fill: var(--aravo-door-glow);
+    stroke: var(--aravo-door-clock);
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-rays {
+    display: block;
+    stroke: var(--aravo-door-clock);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+/* Who is inside: the provider's symbol, standing in the doorway. */
+.block-oksigeniaaravo .aravo-door-inside {
+    position: absolute;
+    top: 52%;
+    left: 31%;
+    width: 38%;
+    padding-top: 38%;
+    background: var(--bs-emphasis-color, #1d2125);
+    -webkit-mask: url('[[pix:block_oksigeniaaravo|oksigenia]]') center / contain no-repeat;
+    mask: url('[[pix:block_oksigeniaaravo|oksigenia]]') center / contain no-repeat;
+}
+
+/* The day agreed, as a leaf of the calendar hung on the shut door. */
+.block-oksigeniaaravo .aravo-door-art .aravo-door-sheet rect {
+    fill: var(--bs-body-bg, #fff);
+    stroke: var(--aravo-door-stone);
+    stroke-width: 1.5;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-sheet path {
+    stroke: var(--aravo-door-stone);
+    stroke-width: 1.2;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-sheet circle {
+    fill: var(--aravo-door-stone);
+}
+
+.block-oksigeniaaravo .aravo-door-sheet text {
+    fill: var(--bs-emphasis-color, #1d2125);
+}
+
+.block-oksigeniaaravo .aravo-door-sheet-weekday {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.block-oksigeniaaravo .aravo-door-sheet-day {
+    font-size: 25px;
+    font-weight: 800;
+}
+
+/* --- What it says: what matters beside the drawing, and the rest beside it where it fits or under both ------------- */
+.block-oksigeniaaravo .aravo-door-head {
+    flex: 1 1 8.5rem;
+    min-width: 0;
+}
+
+.block-oksigeniaaravo .aravo-door-body {
+    flex: 2 1 17rem;
+    min-width: 0;
+}
+
+.block-oksigeniaaravo .aravo-door-head p,
+.block-oksigeniaaravo .aravo-door-body p {
+    margin: 0 0 0.5rem;
+}
+
+.block-oksigeniaaravo .aravo-door-title {
+    margin: 0 0 0.35rem;
+    color: var(--bs-emphasis-color, #1d2125);
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.block-oksigeniaaravo .aravo-door-alarm {
+    display: inline-block;
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    background: var(--bs-danger, #dc3545);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.block-oksigeniaaravo .aravo-door-just {
+    font-weight: 600;
+}
+
+.block-oksigeniaaravo .aravo-door-what {
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.block-oksigeniaaravo .aravo-door-who,
+.block-oksigeniaaravo .aravo-door-last,
+.block-oksigeniaaravo .aravo-door-promise,
+.block-oksigeniaaravo .aravo-door-foot {
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-who,
+.block-oksigeniaaravo .aravo-door.is-inside .aravo-door-foot {
+    color: var(--bs-body-color, #1d2125);
+}
+
+.block-oksigeniaaravo .aravo-door-time {
+    display: block;
+    color: var(--bs-emphasis-color, #1d2125);
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.block-oksigeniaaravo .aravo-door-closes {
+    font-size: 0.9rem;
+}
+
+/* Closing the door: the one solid button of the card, in the ink of the page and with the shut door on it, alone on its
+   line. Nothing else looks like it, so it is never taken for folding the card or leaving the page. */
+.block-oksigeniaaravo .aravo-door-closeform {
+    margin: 0.9rem 0 1rem;
+}
+
+.block-oksigeniaaravo .btn.aravo-door-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bs-emphasis-color, #1d2125);
+    color: var(--bs-body-bg, #fff);
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.block-oksigeniaaravo .btn.aravo-door-close:hover,
+.block-oksigeniaaravo .btn.aravo-door-close:focus {
+    background: var(--bs-emphasis-color, #1d2125);
+    color: var(--bs-body-bg, #fff);
+    box-shadow: 0 0 0 3px var(--aravo-door-clock);
+}
+
+.block-oksigeniaaravo .aravo-door-close svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.block-oksigeniaaravo .aravo-door-foot {
+    margin-bottom: 0;
+}
+
+/* On the tint of an open door, its link in the ink of the page and underlined: the link colour would not reach 4.5:1. */
+.block-oksigeniaaravo .aravo-door.is-inside a.btn.aravo-more {
+    color: var(--bs-emphasis-color, #1d2125);
+    text-decoration: underline;
+}
+
+.block-oksigeniaaravo .aravo-door-head p:last-child,
+.block-oksigeniaaravo .aravo-door-body > p:last-child {
+    margin-bottom: 0;
+}
+
+.block-oksigeniaaravo .aravo-door-body .aravo-door-last {
+    margin-bottom: 0.75rem;
+}
+
+.block-oksigeniaaravo .aravo-door-next > p {
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* --- Opening it, and moving the day: a choice and a button, in the fold -------------------------------------------- */
+.block-oksigeniaaravo .aravo-door-fold {
+    margin: 0 0 0.75rem;
+}
+
+.block-oksigeniaaravo .aravo-door-fold > summary {
+    list-style: none;
+}
+
+.block-oksigeniaaravo .aravo-door-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.block-oksigeniaaravo .aravo-door-fold > summary.btn-outline-primary {
+    display: inline-block;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.block-oksigeniaaravo summary.btn.aravo-more {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--bs-link-color, #0f6cbf);
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    text-align: inherit;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.block-oksigeniaaravo summary.btn.aravo-more:hover,
+.block-oksigeniaaravo summary.btn.aravo-more:focus-visible {
+    color: var(--bs-link-hover-color, #0a4c86);
+    text-decoration: underline;
+}
+
+.block-oksigeniaaravo .aravo-door-fold[open] > summary.aravo-more {
+    color: var(--bs-emphasis-color, #1d2125);
+}
+
+.block-oksigeniaaravo .aravo-door-form {
+    margin-top: 0.9rem;
+}
+
+.block-oksigeniaaravo .aravo-door-ask {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.block-oksigeniaaravo .aravo-door-ask legend,
+.block-oksigeniaaravo .aravo-door-ask .aravo-door-legend {
+    float: none;
+    width: auto;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    color: var(--bs-emphasis-color, #1d2125);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.block-oksigeniaaravo .aravo-door-kinds {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.block-oksigeniaaravo .aravo-door-kind,
+.block-oksigeniaaravo .aravo-door-day {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.block-oksigeniaaravo .aravo-door-kind input,
+.block-oksigeniaaravo .aravo-door-day input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.block-oksigeniaaravo .aravo-door-kind > span,
+.block-oksigeniaaravo .aravo-door-day > span {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid var(--aravo-door-stone);
+    border-radius: 12px;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #1d2125);
+}
+
+.block-oksigeniaaravo .aravo-door-kind > span {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+}
+
+.block-oksigeniaaravo .aravo-door-kind input:checked + span,
+.block-oksigeniaaravo .aravo-door-day input:checked + span {
+    border-color: var(--aravo-accent);
+    box-shadow: inset 0 0 0 1.5px var(--aravo-accent);
+    color: var(--aravo-accent);
+}
+
+.block-oksigeniaaravo .aravo-door-kind input:checked + span::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.75rem;
+    margin: -0.2rem 0.2rem 0 auto;
+    border: solid currentcolor;
+    border-width: 0 0.16rem 0.16rem 0;
+    transform: rotate(45deg);
+}
+
+.block-oksigeniaaravo .aravo-door-kind input:focus-visible + span,
+.block-oksigeniaaravo .aravo-door-day input:focus-visible + span {
+    outline: 3px solid var(--aravo-accent);
+    outline-offset: 2px;
+}
+
+.block-oksigeniaaravo .aravo-door-note {
+    display: block;
+    margin: 0.6rem 0 0;
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+}
+
+.block-oksigeniaaravo .aravo-door-note .form-control {
+    margin-top: 0.25rem;
+}
+
+.block-oksigeniaaravo .aravo-door-hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.block-oksigeniaaravo .btn.aravo-door-hour {
+    display: flex;
+    flex: 1 1 4.5rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.5rem;
+    padding: 0.4rem 0.6rem;
+    border: 1.5px solid var(--aravo-accent);
+    border-radius: 12px;
+    background: var(--bs-body-bg, #fff);
+    color: var(--aravo-accent);
+    line-height: 1.25;
+}
+
+.block-oksigeniaaravo .btn.aravo-door-hour b {
+    font-size: 1.15rem;
+}
+
+.block-oksigeniaaravo .btn.aravo-door-hour span {
+    color: var(--aravo-muted);
+    font-size: 0.8rem;
+}
+
+.block-oksigeniaaravo .btn.aravo-door-hour:hover,
+.block-oksigeniaaravo .btn.aravo-door-hour:focus,
+.block-oksigeniaaravo .btn.aravo-door-hour.is-usual {
+    box-shadow: inset 0 0 0 1.5px var(--aravo-accent);
+}
+
+.block-oksigeniaaravo .aravo-door-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.block-oksigeniaaravo .aravo-door-day > span {
+    flex-direction: column;
+    justify-content: center;
+    width: 3.5rem;
+    min-height: 4.25rem;
+    padding: 0.3rem;
+    line-height: 1.1;
+}
+
+.block-oksigeniaaravo .aravo-door-daymonth {
+    margin-top: 0.1rem;
+    font-size: 0.72rem;
+}
+
+.block-oksigeniaaravo .aravo-door .aravo-entry-weekday {
+    color: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.block-oksigeniaaravo .aravo-door .aravo-entry-number {
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Folded card: a shut door says only that, in one line with its drawing; an open one is never folded away. */
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) {
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-art {
+    width: 2.25rem;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-nobody,
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-body > *:not(.aravo-door-next),
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-fold {
+    display: none;
+}
+
+/* Nothing in its body to show: no empty line under the title. */
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside):not(.has-next) .aravo-door-body {
+    display: none;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-next:not(.is-inside) .aravo-door-body {
+    flex-basis: 100%;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-next > p {
+    margin: 0;
+    color: var(--aravo-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .block-oksigeniaaravo .aravo-door-light,
+    .block-oksigeniaaravo .aravo-door-floor,
+    .block-oksigeniaaravo .aravo-door-spill,
+    .block-oksigeniaaravo .aravo-door-inside {
+        animation: aravo-door-dawn 0.9s ease-out both;
+    }
+
+    .block-oksigeniaaravo .aravo-door-rays {
+        animation: aravo-door-lamp 2.4s ease-in-out infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .block-oksigeniaaravo .aravo-door-art .aravo-door-clock {
+        transition: none;
+    }
+}
+
+@keyframes aravo-door-dawn {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes aravo-door-lamp {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+/* --- The page of the visits ------------------------------------------------------------------------------------------ */
+.block-oksigeniaaravo-register .aravo-door {
+    margin-bottom: 2rem;
+    padding: 1.4rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .block-oksigeniaaravo-register .aravo-door {
+        gap: 1.5rem;
+    }
+
+    .block-oksigeniaaravo-register .aravo-door-art {
+        width: 8.5rem;
+    }
+
+    .block-oksigeniaaravo-register .aravo-door-title {
+        font-size: 1.75rem;
+    }
+
+    .block-oksigeniaaravo-register .aravo-door-time {
+        font-size: 2.75rem;
+    }
+
+    .block-oksigeniaaravo-register .aravo-door-kinds {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Whether the postmarks match: the thread whole, or cut. */
+.block-oksigeniaaravo-register .aravo-chain {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.5rem 0 0;
+    color: var(--bs-success-text-emphasis, #0a3622);
+    font-weight: 600;
+}
+
+.block-oksigeniaaravo-register .aravo-chain svg {
+    width: 2.5rem;
+    height: 1rem;
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+}
+
+.block-oksigeniaaravo-register .aravo-chain.is-broken {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background: var(--bs-danger-bg-subtle, #f8d7da);
+    color: var(--bs-danger-text-emphasis, #58151c);
+}
+
+.block-oksigeniaaravo-register .aravo-visits-empty {
+    margin: 1rem 0;
+    color: var(--aravo-muted);
+}
+
+.block-oksigeniaaravo-register .aravo-visits {
+    margin: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-visit {
+    --aravo-ink: var(--aravo-accent);
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-areas: "mark main" "mark time";
+    gap: 0.6rem 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--aravo-track);
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-emergency,
+.block-oksigeniaaravo-register .aravo-visit.is-broken {
+    --aravo-ink: var(--aravo-empty);
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-now {
+    --aravo-ink: var(--aravo-low);
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-now.is-emergency {
+    --aravo-ink: var(--aravo-empty);
+}
+
+@media (min-width: 768px) {
+    .block-oksigeniaaravo-register .aravo-visit {
+        grid-template-columns: 4.5rem minmax(0, 1fr) 13rem;
+        grid-template-areas: "mark main time";
+        gap: 1rem 1.5rem;
+    }
+}
+
+/* The thread: it goes from each postmark to the one before it. */
+.block-oksigeniaaravo-register .aravo-visit::before {
+    content: "";
+    position: absolute;
+    top: 5.6rem;
+    bottom: -1.1rem;
+    left: 2.25rem;
+    border-left: 2px dotted var(--aravo-muted);
+    opacity: 0.6;
+}
+
+.block-oksigeniaaravo-register .aravo-visits > .aravo-visit:last-child::before {
+    bottom: 0.4rem;
+}
+
+/* No thread from a visit still open, from one that no longer matches, nor from the first of all. */
+.block-oksigeniaaravo-register .aravo-visit.is-now::before,
+.block-oksigeniaaravo-register .aravo-visit.is-broken::before,
+.block-oksigeniaaravo-register .aravo-logmonth:last-of-type .aravo-visit:last-child::before {
+    display: none;
+}
+
+.block-oksigeniaaravo-register .aravo-postmark {
+    grid-area: mark;
+    position: relative;
+    width: 4.5rem;
+    height: 4.5rem;
+    color: var(--aravo-ink);
+}
+
+.block-oksigeniaaravo-register .aravo-visit:nth-child(odd) .aravo-postmark {
+    transform: rotate(-5deg);
+}
+
+.block-oksigeniaaravo-register .aravo-visit:nth-child(even) .aravo-postmark {
+    transform: rotate(3deg);
+}
+
+.block-oksigeniaaravo-register .aravo-postmark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentcolor;
+}
+
+.block-oksigeniaaravo-register .aravo-postmark-edge {
+    stroke-width: 4;
+}
+
+.block-oksigeniaaravo-register .aravo-postmark-ring {
+    stroke-width: 2.5;
+}
+
+.block-oksigeniaaravo-register .aravo-postmark-date {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.block-oksigeniaaravo-register .aravo-postmark .aravo-entry-weekday {
+    color: currentcolor;
+    font-size: 0.62rem;
+}
+
+.block-oksigeniaaravo-register .aravo-postmark .aravo-entry-number {
+    margin-top: 0.1rem;
+    font-size: 1.35rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-now .aravo-postmark-date {
+    color: var(--bs-emphasis-color, #1d2125);
+}
+
+/* Not sealed yet, or no longer matching: the postmark in dashes. */
+.block-oksigeniaaravo-register .aravo-visit.is-now .aravo-postmark-edge,
+.block-oksigeniaaravo-register .aravo-visit.is-broken .aravo-postmark-edge {
+    stroke-dasharray: 7 8;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-main {
+    grid-area: main;
+    min-width: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-main p,
+.block-oksigeniaaravo-register .aravo-visit-time p {
+    margin: 0 0 0.3rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-kind {
+    font-size: 1.05rem;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-tag {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0.05rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bs-warning-bg-subtle, #fff3cd);
+    color: var(--bs-warning-text-emphasis, #664d03);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-emergency .aravo-visit-tag,
+.block-oksigeniaaravo-register .aravo-visit.is-broken .aravo-visit-tag {
+    background: var(--bs-danger-bg-subtle, #f8d7da);
+    color: var(--bs-danger-text-emphasis, #58151c);
+}
+
+.block-oksigeniaaravo-register .aravo-visit-who {
+    color: var(--aravo-muted);
+    font-size: 0.9rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-did {
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-action::before {
+    content: "· ";
+    color: var(--aravo-muted);
+}
+
+.block-oksigeniaaravo-register .aravo-visit-action > span {
+    color: var(--aravo-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.block-oksigeniaaravo-register .aravo-seal > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.block-oksigeniaaravo-register .aravo-seal > summary::-webkit-details-marker {
+    display: none;
+}
+
+.block-oksigeniaaravo-register .aravo-seal summary.btn.aravo-more {
+    font-size: 0.875rem;
+}
+
+.block-oksigeniaaravo-register .aravo-seal code {
+    color: inherit;
+    font-size: 0.85em;
+    overflow-wrap: break-word;
+    word-break: break-all;
+}
+
+.block-oksigeniaaravo-register .aravo-seal[open] {
+    margin-top: 0.35rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    background: var(--aravo-soft);
+    box-shadow: inset 0 0 0 1px var(--aravo-line);
+    font-size: 0.875rem;
+}
+
+.block-oksigeniaaravo-register .aravo-seal[open] > p {
+    margin-top: 0.4rem;
+}
+
+.block-oksigeniaaravo-register .aravo-seal dl {
+    margin: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-seal dt {
+    font-weight: 600;
+}
+
+.block-oksigeniaaravo-register .aravo-seal dd {
+    margin: 0 0 0.35rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-time {
+    grid-area: time;
+    font-size: 0.875rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-times {
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-bar {
+    height: 0.5rem;
+    margin: 0.1rem 0 0.35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--aravo-track);
+}
+
+.block-oksigeniaaravo-register .aravo-visit-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--aravo-ink);
+}
+
+.block-oksigeniaaravo-register .aravo-visit-spent {
+    color: var(--aravo-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-how {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit-how svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.block-oksigeniaaravo-register .aravo-visits-scope {
+    color: var(--aravo-muted);
+    font-size: 0.9rem;
+}

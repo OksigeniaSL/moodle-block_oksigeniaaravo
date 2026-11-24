@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use block_oksigeniaaravo\local\door;
+use block_oksigeniaaravo\local\doorview;
 use block_oksigeniaaravo\local\presenter;
 use block_oksigeniaaravo\local\snapshot;
 use block_oksigeniaaravo\local\store;
@@ -62,7 +64,7 @@ class block_oksigeniaaravo extends block_base {
      * @return stdClass
      */
     public function get_content() {
-        global $OUTPUT;
+        global $OUTPUT, $USER;
         if ($this->content !== null) {
             return $this->content;
         }
@@ -73,16 +75,18 @@ class block_oksigeniaaravo extends block_base {
         if (!has_capability('block/oksigeniaaravo:view', context_system::instance())) {
             return $this->content;
         }
+        door::tick();
+        $door = doorview::door(false, (int) $USER->id);
         $meta = store::get();
         $snap = snapshot::from_row($meta);
         if (!$snap) {
             $this->content->text = $OUTPUT->render_from_template(
                 'block_oksigeniaaravo/content',
-                presenter::empty_state($meta, is_siteadmin())
+                presenter::empty_state($meta, is_siteadmin()) + ['door' => $door]
             );
             return $this->content;
         }
-        $context = presenter::card($snap, $meta);
+        $context = presenter::card($snap, $meta) + ['door' => $door];
         $this->content->text = $OUTPUT->render_from_template('block_oksigeniaaravo/content', $context);
         $this->add_card_behaviour();
         return $this->content;

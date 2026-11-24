@@ -20,7 +20,8 @@
     The card of the block: the bag as a ring (with the ñandutí lace of the emblem inside), the month's included
     interventions as pips, the plan usage as half-moon gauges, a subtitle and Oksigenia in sight. The SVGs are inline
     (no CDN) and take their colours from the theme variables, so they read in light, in dark and with each client's
-    brand. The card folds to a compact summary; that behaviour is added by the block's inline AMD module.
+    brand. The card folds to a compact summary; that behaviour is added by the block's inline AMD module. The access door
+    (door.mustache), when the site has one, stands above the part that folds.
 
     Example context (json):
     {
@@ -28,7 +29,7 @@
         "notice": {"label": "Sample", "text": "Sample data: on your platform you will see the real hours and work of your contract."},
         "brand": "Oksigenia support",
         "updated": "Updated on 4 November 2026 at 09:12",
-        "failed": false,
+        "failed": false, "door": false,
         "bag": {
             "remainingmain": "3 h", "remainingrest": "30 min", "of": "of 10 h",
             "line": "3 h 30 min left of 10 h · 6 h 30 min used",
@@ -55,6 +56,7 @@
         {{#adminhint}}
             <p class="small mt-2 mb-0">{{adminhint}}{{#adminurl}} <a href="{{adminurl}}">{{adminlink}}</a>{{/adminurl}}</p>
         {{/adminhint}}
+        {{#door}}{{> block_oksigeniaaravo/door }}{{/door}}
     {{/empty}}
     {{^empty}}
     {{#subtitle}}
@@ -63,6 +65,7 @@
     {{#notice}}
         <p class="aravo-notice">{{#label}}<span class="aravo-notice-tag">{{label}}</span> {{/label}}{{text}}</p>
     {{/notice}}
+    {{#door}}{{> block_oksigeniaaravo/door }}{{/door}}
     <div class="aravo-detail">
         {{#failed}}
             <p class="small text-muted mb-2">{{#str}} couldnotupdate, block_oksigeniaaravo {{/str}}</p>

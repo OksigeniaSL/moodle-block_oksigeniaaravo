@@ -47,7 +47,6 @@ class provider implements
             'site' => 'privacy:metadata:central_registry:site',
         ], 'privacy:metadata:central_registry');
         $collection->add_database_table('block_oksigeniaaravo_door', [
-            'userid' => 'privacy:metadata:door:userid',
             'openedby' => 'privacy:metadata:door:openedby',
             'reason' => 'privacy:metadata:door:reason',
             'openedat' => 'privacy:metadata:door:openedat',
@@ -57,7 +56,7 @@ class provider implements
     }
 
     /**
-     * The contexts with data of a user: the system, if they opened the door or are the provider's account.
+     * The contexts with data of a user: the system, if they opened the door.
      *
      * @param int $userid The user.
      * @return contextlist
@@ -66,8 +65,8 @@ class provider implements
         $list = new contextlist();
         $list->add_from_sql(
             "SELECT ctx.id FROM {context} ctx WHERE ctx.contextlevel = :level
-                AND EXISTS (SELECT 1 FROM {block_oksigeniaaravo_door} d WHERE d.openedby = :opener OR d.userid = :account)",
-            ['level' => CONTEXT_SYSTEM, 'opener' => $userid, 'account' => $userid]
+                AND EXISTS (SELECT 1 FROM {block_oksigeniaaravo_door} d WHERE d.openedby = :opener)",
+            ['level' => CONTEXT_SYSTEM, 'opener' => $userid]
         );
         return $list;
     }
@@ -83,7 +82,6 @@ class provider implements
             return;
         }
         $userlist->add_from_sql('openedby', "SELECT DISTINCT openedby FROM {block_oksigeniaaravo_door} WHERE openedby > 0", []);
-        $userlist->add_from_sql('userid', "SELECT DISTINCT userid FROM {block_oksigeniaaravo_door}", []);
     }
 
     /**
@@ -101,8 +99,8 @@ class provider implements
             }
             $visits = $DB->get_records_select(
                 'block_oksigeniaaravo_door',
-                'openedby = :o OR userid = :u',
-                ['o' => $userid, 'u' => $userid],
+                'openedby = :o',
+                ['o' => $userid],
                 'timecreated ASC'
             );
             $data = [];

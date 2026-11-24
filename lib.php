@@ -33,3 +33,21 @@
 function block_oksigeniaaravo_oksigenia_work(int $userid): array {
     return \block_oksigeniaaravo\local\work::for_user($userid);
 }
+
+/**
+ * The clock of the access door in every page: when the time is up the door closes there and then, whether or not the
+ * scheduled tasks run on time, and the provider's account is sent out.
+ *
+ * @return void
+ */
+function block_oksigeniaaravo_after_require_login(): void {
+    global $USER;
+    if (empty($USER->id) || !isset(\block_oksigeniaaravo\local\door::accounts()[$USER->id])) {
+        return;
+    }
+    \block_oksigeniaaravo\local\door::tick();
+    if (!\block_oksigeniaaravo\local\door::current()) {
+        require_logout();
+        throw new \moodle_exception('doorclosed', 'block_oksigeniaaravo', new \moodle_url('/'));
+    }
+}

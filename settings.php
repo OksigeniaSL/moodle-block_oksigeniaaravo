@@ -63,11 +63,11 @@ if ($ADMIN->fulltree) {
     ));
 
     $settings->add(new admin_setting_configtext(
-        'block_oksigeniaaravo/dooraccount',
-        get_string('dooraccount', 'block_oksigeniaaravo'),
-        get_string('dooraccount_desc', 'block_oksigeniaaravo'),
+        'block_oksigeniaaravo/dooraccounts',
+        get_string('dooraccounts', 'block_oksigeniaaravo'),
+        get_string('dooraccounts_desc', 'block_oksigeniaaravo'),
         '',
-        PARAM_USERNAME
+        PARAM_TEXT
     ));
 
     $roles = ['' => get_string('none')];

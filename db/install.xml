@@ -24,7 +24,6 @@
     <TABLE NAME="block_oksigeniaaravo_door" COMMENT="The visits through the provider's timed access door.">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The provider's account."/>
         <FIELD NAME="kind" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="requested, review, emergency or other."/>
         <FIELD NAME="reason" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="What for."/>
         <FIELD NAME="hours" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="For how long it was opened."/>
@@ -33,8 +32,8 @@
         <FIELD NAME="openedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When it opened, or 0 while planned."/>
         <FIELD NAME="closesat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the clock closes it."/>
         <FIELD NAME="closedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When it closed, or 0 while open or planned."/>
-        <FIELD NAME="closedhow" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="timer, client, provider, cancelled or missed; empty while open."/>
-        <FIELD NAME="summary" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What the account did while it was open, from the log (JSON)."/>
+        <FIELD NAME="closedhow" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="timer, client, provider or missed; empty while planned or open."/>
+        <FIELD NAME="summary" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Who came in and what was done while it was open, from the log (JSON)."/>
         <FIELD NAME="seq" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The visit's number in the chain of closed ones, or 0."/>
         <FIELD NAME="prevhash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="The hash of the visit closed before it."/>
         <FIELD NAME="hash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="The hash of the visit's facts and of prevhash."/>

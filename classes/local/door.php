@@ -17,12 +17,16 @@
 namespace block_oksigeniaaravo\local;
 
 /**
- * The timed access door: the provider's account in this site, suspended until someone opens the door, with its role
- * only while it is open, and a record of each visit that nobody can quietly rewrite (each one carries the hash of the
- * one before it).
+ * The timed access door: the provider's accounts in this site (one per person), suspended until someone opens the door,
+ * with their role only while it is open, and a record of each visit.
  *
- * The site is the client's: the client opens the door, or the day agreed for the review opens it by itself. In an
+ * The site is the client's: the client opens the door, or it opens by itself on the day agreed for the review. In an
  * emergency the provider opens it from the server, and the client is told at once.
+ *
+ * Each closed visit carries the hash of the one before it. That shows a visit changed on its own afterwards; it does not
+ * prove that nobody touched anything: whoever has the database can make the whole chain again, or take the last visit
+ * away. Nor does the door stop a provider with a wide role from making another account while it is open: that is seen in
+ * what the visit did.
  *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -33,7 +37,7 @@ class door {
     const TABLE = 'block_oksigeniaaravo_door';
 
     /** @var string[] Why a door is opened. */
-    const KINDS = ['requested', 'review', 'emergency', 'other'];
+    const KINDS = ['requested', 'review', 'other', 'emergency'];
 
     /** @var int[] How many hours it can be opened for. */
     const HOURS = [1, 2, 4];
@@ -42,17 +46,22 @@ class door {
     const MAXEVENTS = 2000;
 
     /**
-     * The provider's account, or null if it is not set up (then there is no door at all).
+     * The provider's accounts, by id. Site administrators never count: the door suspends its accounts, and suspending
+     * an administrator could leave the site with nobody to run it.
      *
-     * @return \stdClass|null
+     * @return \stdClass[]
      */
-    public static function account(): ?\stdClass {
+    public static function accounts(): array {
         global $DB;
-        $username = trim((string) get_config('block_oksigeniaaravo', 'dooraccount'));
-        if ($username === '') {
-            return null;
+        $names = preg_split('/[\s,;]+/', (string) get_config('block_oksigeniaaravo', 'dooraccounts'), -1, PREG_SPLIT_NO_EMPTY);
+        if (!$names) {
+            return [];
         }
-        return $DB->get_record('user', ['username' => $username, 'deleted' => 0]) ?: null;
+        [$insql, $params] = $DB->get_in_or_equal(array_map('core_text::strtolower', $names));
+        $accounts = $DB->get_records_select('user', "username $insql AND deleted = 0", $params, 'id ASC');
+        return array_filter($accounts, static function ($account): bool {
+            return !is_siteadmin($account->id) && !isguestuser($account->id);
+        });
     }
 
     /**
@@ -61,19 +70,19 @@ class door {
      * @return bool
      */
     public static function enabled(): bool {
-        return self::account() !== null;
+        return (bool) self::accounts();
     }
 
     /**
-     * Whether a user may open and close the door: the client's people with the capability, never the provider's account,
+     * Whether a user may open and close the door: the client's people with the capability, never a provider's account,
      * even while its role lets it see more.
      *
      * @param int $userid The user.
      * @return bool
      */
     public static function can_operate(int $userid): bool {
-        $account = self::account();
-        if (!$account || (int) $account->id === $userid) {
+        $accounts = self::accounts();
+        if (!$accounts || isset($accounts[$userid])) {
             return false;
         }
         return has_capability('block/oksigeniaaravo:door', \context_system::instance(), $userid);
@@ -106,111 +115,77 @@ class door {
     }
 
     /**
-     * Past visits, newest first.
+     * The visits that happened, or are happening, newest first.
      *
-     * @param int $limit How many.
-     * @param int $offset From which.
+     * @param int $limit How many, 0 for all.
      * @return \stdClass[]
      */
-    public static function history(int $limit = 50, int $offset = 0): array {
+    public static function history(int $limit = 0): array {
         global $DB;
-        return $DB->get_records_select(self::TABLE, 'openedat > 0', [], 'openedat DESC, id DESC', '*', $offset, $limit);
+        return $DB->get_records_select(self::TABLE, 'openedat > 0', [], 'openedat DESC, id DESC', '*', 0, $limit);
     }
 
     /**
      * Opens the door now.
      *
      * @param string $kind Why, one of KINDS.
-     * @param string $reason What for, in the client's or the provider's words.
+     * @param string $reason What for, in the client's or the provider's words; empty for the name of the kind.
      * @param int $hours For how long.
-     * @param int $openedby Who opens it, or 0 for the scheduler and the server.
+     * @param int $openedby Who opens it, or 0 for the server.
      * @return int The visit's id.
      */
     public static function open(string $kind, string $reason, int $hours, int $openedby): int {
-        self::validate($kind, $reason, $hours);
-        $account = self::account();
-        if (!$account) {
-            throw new \moodle_exception('doornoaccount', 'block_oksigeniaaravo');
-        }
+        $reason = self::check($kind, $reason, $hours);
         $lock = self::lock();
         try {
             if (self::current()) {
                 throw new \moodle_exception('dooralreadyopen', 'block_oksigeniaaravo');
             }
-            return self::begin($account, $kind, $reason, $hours, $openedby, null);
+            return self::begin((object) ['kind' => $kind, 'reason' => $reason, 'hours' => $hours, 'openedby' => $openedby,
+                'scheduledat' => 0], time());
         } finally {
             $lock->release();
         }
     }
 
     /**
-     * Closes the door: no session, no role, no service token, and the account suspended.
+     * Closes the door: no session, no role, no service key, and the accounts suspended. What was done is written down.
      *
      * @param int $id The visit.
      * @param string $how How it closed: timer, client or provider.
+     * @param int|null $now The time, for tests.
      * @return void
      */
-    public static function close(int $id, string $how): void {
-        global $DB;
+    public static function close(int $id, string $how, ?int $now = null): void {
         $lock = self::lock();
         try {
-            $visit = $DB->get_record(self::TABLE, ['id' => $id], '*', MUST_EXIST);
-            if (!$visit->openedat || $visit->closedat) {
-                return;
-            }
-            $now = time();
-            self::shut($visit);
-            $visit->closedat = $now;
-            $visit->closedhow = $how;
-            $visit->summary = json_encode(self::activity((int) $visit->userid, (int) $visit->openedat, $now));
-            [$visit->seq, $visit->prevhash] = self::chain_end();
-            $visit->hash = self::hash_of($visit);
-            $DB->update_record(self::TABLE, $visit);
+            self::finish($id, $how, $now ?? time());
         } finally {
             $lock->release();
         }
-        \block_oksigeniaaravo\event\door_closed::create_from_visit($visit)->trigger();
     }
 
     /**
      * Agrees a visit for later, such as the day of the monthly review.
      *
      * @param int $when When it opens, as a Unix time.
-     * @param string $reason What for.
+     * @param string $reason What for; empty for the name of the kind.
      * @param int $hours For how long.
      * @param int $userid Who agrees it, or 0 for the provider.
      * @return int The visit's id.
      */
     public static function schedule(int $when, string $reason, int $hours, int $userid): int {
         global $DB;
-        self::validate('review', $reason, $hours);
-        if (!self::enabled()) {
-            throw new \moodle_exception('doornoaccount', 'block_oksigeniaaravo');
-        }
+        $reason = self::check('review', $reason, $hours);
         if ($when <= time()) {
             throw new \moodle_exception('doorpast', 'block_oksigeniaaravo');
         }
-        return (int) $DB->insert_record(self::TABLE, (object) [
-            'userid' => (int) self::account()->id,
-            'kind' => 'review',
-            'reason' => $reason,
-            'hours' => $hours,
-            'openedby' => $userid,
-            'scheduledat' => $when,
-            'openedat' => 0,
-            'closesat' => 0,
-            'closedat' => 0,
-            'closedhow' => '',
-            'summary' => '',
-            'seq' => 0,
-            'prevhash' => '',
-            'hash' => '',
-            'timecreated' => time(),
-        ]);
+        return (int) $DB->insert_record(self::TABLE, (object) ['kind' => 'review', 'reason' => $reason, 'hours' => $hours,
+            'openedby' => $userid, 'scheduledat' => $when, 'closedhow' => '', 'timecreated' => time()]);
     }
 
     /**
-     * Moves a planned visit to another day.
+     * Moves a planned visit to another time.
      *
      * @param int $id The visit.
      * @param int $when The new time.
@@ -221,27 +196,18 @@ class door {
         if ($when <= time()) {
             throw new \moodle_exception('doorpast', 'block_oksigeniaaravo');
         }
-        $visit = $DB->get_record(self::TABLE, ['id' => $id, 'openedat' => 0, 'closedat' => 0], '*', MUST_EXIST);
-        $visit->scheduledat = $when;
-        $DB->update_record(self::TABLE, $visit);
+        $lock = self::lock();
+        try {
+            $visit = $DB->get_record(self::TABLE, ['id' => $id, 'openedat' => 0, 'closedat' => 0], '*', MUST_EXIST);
+            $DB->set_field(self::TABLE, 'scheduledat', $when, ['id' => $visit->id]);
+        } finally {
+            $lock->release();
+        }
     }
 
     /**
-     * Gives up a planned visit.
-     *
-     * @param int $id The visit.
-     * @return void
-     */
-    public static function cancel(int $id): void {
-        global $DB;
-        $visit = $DB->get_record(self::TABLE, ['id' => $id, 'openedat' => 0, 'closedat' => 0], '*', MUST_EXIST);
-        $visit->closedat = time();
-        $visit->closedhow = 'cancelled';
-        $DB->update_record(self::TABLE, $visit);
-    }
-
-    /**
-     * What the clock does: closes the visits whose time is up and opens the planned ones that are due.
+     * What the clock does: closes the visit whose time is up, opens the planned one that is due, and makes sure that a
+     * closed door is really closed (an account nobody suspended, or that somebody brought back by hand).
      *
      * @param int|null $now The time, for tests.
      * @return void
@@ -249,156 +215,203 @@ class door {
     public static function tick(?int $now = null): void {
         global $DB;
         $now = $now ?? time();
-        $current = self::current();
-        if ($current && $current->closesat <= $now) {
-            self::close((int) $current->id, 'timer');
-            $current = null;
+        if (!self::needs_clock($now)) {
+            return;
         }
-        $account = self::account();
-        foreach (self::planned() as $visit) {
-            if ($visit->scheduledat > $now) {
-                break;
+        $lock = self::lock();
+        try {
+            $current = self::current();
+            if ($current && $current->closesat <= $now) {
+                self::finish((int) $current->id, 'timer', $now);
+                $current = null;
             }
-            if ($current || !$account || $visit->scheduledat + $visit->hours * HOURSECS <= $now) {
-                if (!$current) {
-                    // Nobody could open it in time: written down as missed, never opened late.
-                    $DB->update_record(self::TABLE, (object) ['id' => $visit->id, 'closedat' => $now,
-                        'closedhow' => 'missed']);
+            foreach (self::planned() as $visit) {
+                if ($visit->scheduledat > $now || $current) {
+                    break;
                 }
-                continue;
+                if (!self::enabled() || $visit->scheduledat + $visit->hours * HOURSECS <= $now) {
+                    // Nobody could open it in its time: written down as missed, never opened late.
+                    $DB->update_record(self::TABLE, (object) ['id' => $visit->id, 'closedat' => $now, 'closedhow' => 'missed']);
+                    continue;
+                }
+                $current = $DB->get_record(self::TABLE, ['id' => self::begin($visit, $now)]);
             }
-            $lock = self::lock();
-            try {
-                $current = $DB->get_record(self::TABLE, ['id' => self::begin(
-                    $account,
-                    $visit->kind,
-                    $visit->reason,
-                    (int) $visit->hours,
-                    (int) $visit->openedby,
-                    $visit
-                )]);
-            } finally {
-                $lock->release();
+            if (!$current) {
+                self::shut(array_keys(self::accounts()));
             }
+        } finally {
+            $lock->release();
         }
     }
 
     /**
-     * Whether the chain of closed visits is whole: each one's hash is right and points to the one before.
+     * Whether the clock has anything to do, so a page is not held by the lock for nothing.
      *
+     * @param int $now The time.
      * @return bool
      */
-    public static function chain_is_whole(): bool {
+    private static function needs_clock(int $now): bool {
+        $current = self::current();
+        if ($current) {
+            return $current->closesat <= $now;
+        }
+        foreach (self::accounts() as $account) {
+            if (!$account->suspended) {
+                return true;
+            }
+        }
+        foreach (self::planned() as $visit) {
+            return $visit->scheduledat <= $now;
+        }
+        return false;
+    }
+
+    /**
+     * Who of the provider's accounts has come in since the door opened, by the site's own marks: a web login, a page or a
+     * call with a service key.
+     *
+     * @param \stdClass $visit The visit going on.
+     * @return \stdClass[] The accounts, by id.
+     */
+    public static function came_in(\stdClass $visit): array {
         global $DB;
+        $from = (int) $visit->openedat;
+        return array_filter(self::accounts(), static function ($account) use ($DB, $from): bool {
+            if (max($account->lastaccess, $account->currentlogin) >= $from) {
+                return true;
+            }
+            return $DB->record_exists_select(
+                'external_tokens',
+                'userid = ? AND lastaccess >= ?',
+                [$account->id, $from]
+            );
+        });
+    }
+
+    /**
+     * The numbers of the closed visits that do not match their seal: their facts changed, or the visit before them is
+     * not the one they carry.
+     *
+     * @return int[]
+     */
+    public static function broken(): array {
+        global $DB;
+        $broken = [];
         $prev = '';
-        $seq = 0;
+        $expected = 0;
         foreach ($DB->get_records_select(self::TABLE, 'seq > 0', [], 'seq ASC') as $visit) {
-            $seq++;
-            if ((int) $visit->seq !== $seq || $visit->prevhash !== $prev || $visit->hash !== self::hash_of($visit)) {
-                return false;
+            $expected++;
+            if ((int) $visit->seq !== $expected || $visit->prevhash !== $prev || $visit->hash !== self::hash_of($visit)) {
+                $broken[] = (int) $visit->seq;
+                $expected = (int) $visit->seq;
             }
             $prev = $visit->hash;
         }
-        return true;
+        return $broken;
     }
 
     /**
-     * Opens the door for real and writes the visit down.
+     * Opens the door for real and writes the visit down. Inside the lock.
      *
-     * @param \stdClass $account The provider's account.
-     * @param string $kind Why.
-     * @param string $reason What for.
-     * @param int $hours For how long.
-     * @param int $openedby Who, or 0.
-     * @param \stdClass|null $planned The planned visit, if it was one.
+     * @param \stdClass $visit What to open: a planned visit, or a new one without id.
+     * @param int $now The time.
      * @return int
      */
-    private static function begin(
-        \stdClass $account,
-        string $kind,
-        string $reason,
-        int $hours,
-        int $openedby,
-        ?\stdClass $planned
-    ): int {
+    private static function begin(\stdClass $visit, int $now): int {
         global $DB;
-        $now = time();
-        $data = (object) [
-            'userid' => (int) $account->id,
-            'kind' => $kind,
-            'reason' => $reason,
-            'hours' => $hours,
-            'openedby' => $openedby,
-            'openedat' => $now,
-            'closesat' => $now + $hours * HOURSECS,
-            'closedat' => 0,
-            'closedhow' => '',
-            'summary' => '',
-            'seq' => 0,
-            'prevhash' => '',
-            'hash' => '',
-        ];
-        if ($planned) {
-            $data->id = (int) $planned->id;
-            $data->scheduledat = (int) $planned->scheduledat;
-            $DB->update_record(self::TABLE, $data);
-            $id = (int) $planned->id;
+        $accounts = self::accounts();
+        if (!$accounts) {
+            throw new \moodle_exception('doornoaccount', 'block_oksigeniaaravo');
+        }
+        $row = (object) ['kind' => $visit->kind, 'reason' => $visit->reason, 'hours' => (int) $visit->hours,
+            'openedby' => (int) $visit->openedby, 'scheduledat' => (int) $visit->scheduledat, 'openedat' => $now,
+            'closesat' => $now + $visit->hours * HOURSECS, 'closedhow' => ''];
+        if (!empty($visit->id)) {
+            $row->id = (int) $visit->id;
+            $DB->update_record(self::TABLE, $row);
         } else {
-            $data->scheduledat = 0;
-            $data->timecreated = $now;
-            $id = (int) $DB->insert_record(self::TABLE, $data);
+            $row->timecreated = $now;
+            $row->id = (int) $DB->insert_record(self::TABLE, $row);
         }
-        self::unlock_account($account, $id);
-        \block_oksigeniaaravo\event\door_opened::create_from_visit($DB->get_record(self::TABLE, ['id' => $id]))->trigger();
-        if ($kind === 'emergency' || $planned) {
-            self::tell_the_client($DB->get_record(self::TABLE, ['id' => $id]));
-        }
-        return $id;
-    }
-
-    /**
-     * Makes the provider's account usable while the door is open: not suspended, and with its role in the site.
-     *
-     * @param \stdClass $account The account.
-     * @param int $visitid The visit, for the role assignment.
-     * @return void
-     */
-    private static function unlock_account(\stdClass $account, int $visitid): void {
-        self::update_account((int) $account->id, 0);
         $roleid = (int) get_config('block_oksigeniaaravo', 'doorrole');
-        if ($roleid) {
-            role_assign($roleid, $account->id, \context_system::instance()->id, 'block_oksigeniaaravo', $visitid);
+        $context = \context_system::instance();
+        foreach ($accounts as $account) {
+            self::suspend((int) $account->id, 0);
+            if ($roleid) {
+                role_assign($roleid, $account->id, $context->id, 'block_oksigeniaaravo', $row->id);
+            }
+            // A service key of the account works only while the door is open, even if nothing else runs on time.
+            $DB->set_field('external_tokens', 'validuntil', $row->closesat, ['userid' => $account->id]);
         }
+        $visit = $DB->get_record(self::TABLE, ['id' => $row->id], '*', MUST_EXIST);
+        \block_oksigeniaaravo\event\door_opened::create_from_visit($visit)->trigger();
+        if ($visit->kind === 'emergency' || $visit->scheduledat) {
+            self::tell_the_client($visit);
+        }
+        return $row->id;
     }
 
     /**
-     * Takes everything away: role, sessions, service tokens and the account itself.
+     * Closes a visit and seals it. Inside the lock.
      *
-     * @param \stdClass $visit The visit.
+     * @param int $id The visit.
+     * @param string $how How.
+     * @param int $now The time.
      * @return void
      */
-    private static function shut(\stdClass $visit): void {
+    private static function finish(int $id, string $how, int $now): void {
         global $DB;
-        $userid = (int) $visit->userid;
-        role_unassign_all(['userid' => $userid, 'component' => 'block_oksigeniaaravo']);
-        // Moodle 4.1 names it kill_user_sessions; later branches, destroy_user_sessions.
-        if (method_exists('\core\session\manager', 'destroy_user_sessions')) {
-            \core\session\manager::destroy_user_sessions($userid);
-        } else {
-            \core\session\manager::kill_user_sessions($userid);
+        $visit = $DB->get_record(self::TABLE, ['id' => $id], '*', MUST_EXIST);
+        if (!$visit->openedat || $visit->closedat) {
+            return;
         }
-        $DB->set_field_select('external_tokens', 'validuntil', time() - 1, 'userid = ?', [$userid]);
-        self::update_account($userid, 1);
+        $accounts = self::accounts();
+        $came = array_keys(self::came_in($visit));
+        self::shut(array_keys($accounts));
+        $visit->closedat = $now;
+        $visit->closedhow = $how;
+        $visit->summary = json_encode(self::activity($accounts, $came, (int) $visit->openedat, $now));
+        $last = $DB->get_records_select(self::TABLE, 'seq > 0', [], 'seq DESC', 'id, seq, hash', 0, 1);
+        $last = $last ? reset($last) : null;
+        $visit->seq = $last ? (int) $last->seq + 1 : 1;
+        $visit->prevhash = $last ? $last->hash : '';
+        $visit->hash = self::hash_of($visit);
+        $DB->update_record(self::TABLE, $visit);
+        \block_oksigeniaaravo\event\door_closed::create_from_visit($visit)->trigger();
     }
 
     /**
-     * Suspends or brings back the provider's account.
+     * Takes everything away from the accounts: role, sessions, keys, and the account itself.
+     *
+     * @param int[] $userids The accounts.
+     * @return void
+     */
+    private static function shut(array $userids): void {
+        global $DB;
+        foreach ($userids as $userid) {
+            role_unassign_all(['userid' => $userid, 'component' => 'block_oksigeniaaravo']);
+            $DB->set_field_select('external_tokens', 'validuntil', time() - 1, 'userid = ?', [$userid]);
+            $DB->delete_records('user_private_key', ['userid' => $userid]);
+            if (!$DB->get_field('user', 'suspended', ['id' => $userid])) {
+                self::suspend($userid, 1);
+            }
+            // Moodle 4.1 to 4.4 call it kill_user_sessions; the later branches, destroy_user_sessions.
+            if (method_exists('\core\session\manager', 'destroy_user_sessions')) {
+                \core\session\manager::destroy_user_sessions($userid);
+            } else {
+                \core\session\manager::kill_user_sessions($userid);
+            }
+        }
+    }
+
+    /**
+     * Suspends an account or brings it back.
      *
      * @param int $userid The account.
-     * @param int $suspended Whether it is suspended, 0 or 1.
+     * @param int $suspended 1 or 0.
      * @return void
      */
-    private static function update_account(int $userid, int $suspended): void {
+    private static function suspend(int $userid, int $suspended): void {
         global $CFG;
         $change = (object) ['id' => $userid, 'suspended' => $suspended];
         // Since Moodle 5.3 the user API is in the class; before, in user/lib.php.
@@ -411,30 +424,31 @@ class door {
     }
 
     /**
-     * What the provider did in a visit, from the site's own log: how many actions and which, the most frequent first.
+     * What the provider did in a visit, from the site's own log: who came in, and which actions, the most frequent first.
      *
-     * @param int $userid The provider's account.
+     * @param \stdClass[] $accounts The provider's accounts.
+     * @param int[] $came The accounts that came in, by the site's marks.
      * @param int $from When it opened.
      * @param int $to When it closed.
      * @return array
      */
-    public static function activity(int $userid, int $from, int $to): array {
+    public static function activity(array $accounts, array $came, int $from, int $to): array {
+        global $DB;
         $counts = [];
         $total = 0;
         $readers = get_log_manager()->get_readers('\core\log\sql_reader');
-        $reader = reset($readers);
-        if ($reader) {
-            $events = $reader->get_events_select(
-                'userid = :userid AND timecreated >= :from AND timecreated <= :to',
-                ['userid' => $userid, 'from' => $from, 'to' => $to],
-                'timecreated ASC',
-                0,
-                self::MAXEVENTS
-            );
-            foreach ($events as $event) {
+        $reader = $readers ? reset($readers) : null;
+        if ($reader && $accounts) {
+            [$insql, $params] = $DB->get_in_or_equal(array_keys($accounts), SQL_PARAMS_NAMED);
+            $select = "userid $insql AND timecreated >= :from AND timecreated <= :to";
+            $params += ['from' => $from, 'to' => $to];
+            $total = $reader->get_events_select_count($select, $params);
+            foreach ($reader->get_events_select($select, $params, 'timecreated ASC', 0, self::MAXEVENTS) as $event) {
                 $name = $event->get_name();
                 $counts[$name] = ($counts[$name] ?? 0) + 1;
-                $total++;
+                if (!in_array((int) $event->userid, $came)) {
+                    $came[] = (int) $event->userid;
+                }
             }
         }
         arsort($counts);
@@ -442,38 +456,28 @@ class door {
         foreach (array_slice($counts, 0, 8, true) as $name => $count) {
             $actions[] = ['name' => $name, 'count' => $count];
         }
-        return ['total' => $total, 'actions' => $actions];
+        $people = [];
+        foreach ($came as $userid) {
+            $people[] = fullname($accounts[$userid]);
+        }
+        return ['total' => $total, 'actions' => $actions, 'people' => $people];
     }
 
     /**
-     * The hash of a visit: its facts and the hash of the visit before it. Who opened it is left out, so a privacy request
-     * that takes a person's name off the record does not look like tampering.
+     * The hash of a visit: its facts and the hash of the visit before it. Who of the client opened it is left out, so a
+     * privacy request that takes a name off the record does not look like tampering.
      *
      * @param \stdClass $visit The visit.
      * @return string
      */
     private static function hash_of(\stdClass $visit): string {
         $facts = [];
-        foreach (
-            ['id', 'seq', 'userid', 'kind', 'reason', 'hours', 'scheduledat', 'openedat', 'closesat', 'closedat',
-                'closedhow', 'summary', 'prevhash'] as $field
-        ) {
+        $fields = ['seq', 'kind', 'reason', 'hours', 'scheduledat', 'openedat', 'closesat', 'closedat', 'closedhow', 'summary',
+            'prevhash'];
+        foreach ($fields as $field) {
             $facts[$field] = (string) $visit->$field;
         }
         return hash('sha256', json_encode($facts));
-    }
-
-    /**
-     * The next number in the chain of closed visits and the hash it has to carry. The order is the one they closed in,
-     * not the order they were agreed in.
-     *
-     * @return array [the number, the hash of the visit before it, or empty if it is the first]
-     */
-    private static function chain_end(): array {
-        global $DB;
-        $rows = $DB->get_records_select(self::TABLE, 'seq > 0', [], 'seq DESC', 'id, seq, hash', 0, 1);
-        $last = $rows ? reset($rows) : null;
-        return $last ? [(int) $last->seq + 1, $last->hash] : [1, ''];
     }
 
     /**
@@ -483,8 +487,10 @@ class door {
      * @return void
      */
     private static function tell_the_client(\stdClass $visit): void {
-        foreach (get_users_by_capability(\context_system::instance(), 'block/oksigeniaaravo:door') as $user) {
-            if ((int) $user->id === (int) $visit->userid) {
+        $accounts = self::accounts();
+        $people = get_users_by_capability(\context_system::instance(), 'block/oksigeniaaravo:door') + get_admins();
+        foreach ($people as $user) {
+            if (isset($accounts[$user->id])) {
                 continue;
             }
             $message = new \core\message\message();
@@ -496,7 +502,7 @@ class door {
             $message->fullmessage = get_string(
                 $visit->kind === 'emergency' ? 'doornotice_emergency' : 'doornotice_review',
                 'block_oksigeniaaravo',
-                (object) ['reason' => $visit->reason, 'until' => userdate($visit->closesat)]
+                (object) ['reason' => $visit->reason, 'until' => userdate($visit->closesat, '', $user->timezone)]
             );
             $message->fullmessageformat = FORMAT_PLAIN;
             $message->fullmessagehtml = '';
@@ -507,13 +513,12 @@ class door {
     }
 
     /**
-     * One at a time: two requests can never open the door together.
+     * One at a time: two requests can never move the door together.
      *
      * @return \core\lock\lock
      */
     private static function lock(): \core\lock\lock {
-        $factory = \core\lock\lock_config::get_lock_factory('block_oksigeniaaravo_door');
-        $lock = $factory->get_lock('door', 10);
+        $lock = \core\lock\lock_config::get_lock_factory('block_oksigeniaaravo_door')->get_lock('door', 10);
         if (!$lock) {
             throw new \moodle_exception('doorbusy', 'block_oksigeniaaravo');
         }
@@ -526,11 +531,16 @@ class door {
      * @param string $kind Why.
      * @param string $reason What for.
      * @param int $hours For how long.
-     * @return void
+     * @return string The reason, or the name of the kind if there is none.
      */
-    private static function validate(string $kind, string $reason, int $hours): void {
-        if (!in_array($kind, self::KINDS, true) || !in_array($hours, self::HOURS, true) || trim($reason) === '') {
+    private static function check(string $kind, string $reason, int $hours): string {
+        if (!in_array($kind, self::KINDS, true) || !in_array($hours, self::HOURS, true)) {
             throw new \moodle_exception('doorbadrequest', 'block_oksigeniaaravo');
         }
+        $reason = \core_text::substr(trim($reason), 0, 255);
+        if ($reason === '' && $kind === 'emergency') {
+            throw new \moodle_exception('doorbadrequest', 'block_oksigeniaaravo');
+        }
+        return $reason === '' ? get_string('doorkind_' . $kind, 'block_oksigeniaaravo') : $reason;
     }
 }

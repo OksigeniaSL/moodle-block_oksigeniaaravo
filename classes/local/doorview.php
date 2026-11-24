@@ -1,0 +1,393 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace block_oksigeniaaravo\local;
+
+/**
+ * What the access door shows: in the card, and on the page of the visits.
+ *
+ * @package    block_oksigeniaaravo
+ * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class doorview {
+    /** @var int[] The hours of the day a planned visit can be moved to. */
+    const DAYHOURS = [9, 12, 16];
+
+    /** @var int How many working days are offered to move a planned visit to. */
+    const DAYS = 6;
+
+    /**
+     * The provider's name.
+     *
+     * @return string
+     */
+    public static function provider(): string {
+        $snap = snapshot::from_store();
+        $name = $snap ? $snap->provider() : '';
+        $name = $name !== '' ? $name : trim((string) get_config('block_oksigeniaaravo', 'provider'));
+        return $name !== '' ? $name : get_string('doorprovider', 'block_oksigeniaaravo');
+    }
+
+    /**
+     * The context of the door template.
+     *
+     * @param bool $onpage Whether it goes on the page of the visits (true) or in the card (false).
+     * @param int $userid Who looks.
+     * @return array|false False if the site has no door.
+     */
+    public static function door(bool $onpage, int $userid) {
+        global $SESSION;
+        if (!door::enabled()) {
+            return false;
+        }
+        $visit = door::current();
+        $operates = door::can_operate($userid);
+        $context = [
+            'onpage' => $onpage,
+            'isopen' => (bool) $visit,
+            'isemergency' => $visit && $visit->kind === 'emergency',
+            'hascome' => false,
+            'just' => '',
+            'next' => false,
+            'open' => false,
+            'close' => false,
+            'last' => '',
+            'scope' => get_string($onpage ? 'doorscope' : 'doorscopeshort', 'block_oksigeniaaravo'),
+            'visitsurl' => $onpage ? '' : (new \moodle_url('/blocks/oksigeniaaravo/visits.php'))->out(false),
+        ];
+        if ($visit) {
+            $context['state'] = $context['isemergency'] ? 'emergency' : 'open';
+            return array_merge($context, self::open_part($visit, $operates));
+        }
+        $context['state'] = 'closed';
+        $context['title'] = get_string('doorclosed', 'block_oksigeniaaravo');
+        $context['nobody'] = get_string('doornobody', 'block_oksigeniaaravo', self::provider());
+        if (!empty($SESSION->block_oksigeniaaravo_justclosed)) {
+            $context['just'] = get_string('doorjustclosed', 'block_oksigeniaaravo');
+            unset($SESSION->block_oksigeniaaravo_justclosed);
+        }
+        $context['last'] = self::last_line();
+        $planned = door::planned();
+        if ($planned) {
+            $context['next'] = self::next_part(reset($planned), $operates);
+        }
+        if ($operates) {
+            $context['open'] = self::opener();
+        }
+        return $context;
+    }
+
+    /**
+     * What an open door shows.
+     *
+     * @param \stdClass $visit The visit.
+     * @param bool $operates Whether who looks may close it.
+     * @return array
+     */
+    private static function open_part(\stdClass $visit, bool $operates): array {
+        $now = time();
+        $total = max(1, (int) $visit->closesat - (int) $visit->openedat);
+        $left = max(0, (int) $visit->closesat - $now);
+        $came = door::came_in($visit);
+        $provider = self::provider();
+        return [
+            'hascome' => (bool) $came,
+            'title' => $came ? get_string('doorinside', 'block_oksigeniaaravo', $provider)
+                : get_string('dooropen', 'block_oksigeniaaravo'),
+            'what' => $visit->reason,
+            'who' => $came ? implode(', ', array_map('fullname', $came))
+                : get_string('doornotyet', 'block_oksigeniaaravo', $provider),
+            'opened' => self::opened($visit, true),
+            'left' => minutes::format((int) ceil($left / MINSECS)),
+            'percent' => round(100 * $left / $total, 2),
+            'closes' => get_string('doorcloses', 'block_oksigeniaaravo', self::clock((int) $visit->closesat)),
+            'until' => (int) $visit->closesat,
+            'now' => $now,
+            'total' => $total,
+            'format' => [
+                'hm' => get_string('durationhm', 'block_oksigeniaaravo', ['h' => 'H', 'm' => 'M']),
+                'h' => get_string('durationh', 'block_oksigeniaaravo', ['h' => 'H']),
+                'm' => get_string('durationm', 'block_oksigeniaaravo', ['m' => 'M']),
+                's' => get_string('doorseconds', 'block_oksigeniaaravo', 'S'),
+            ],
+            'closing' => get_string('doorclosing', 'block_oksigeniaaravo'),
+            'close' => $operates ? ['action' => self::action(), 'sesskey' => sesskey(), 'id' => (int) $visit->id] : false,
+        ];
+    }
+
+    /**
+     * The visit agreed for later.
+     *
+     * @param \stdClass $visit The visit.
+     * @param bool $operates Whether who looks may move it.
+     * @return array
+     */
+    private static function next_part(\stdClass $visit, bool $operates): array {
+        $when = (int) $visit->scheduledat;
+        $change = false;
+        if ($operates) {
+            $days = [];
+            $checked = userdate($when, '%Y-%m-%d', 99, false);
+            // From two days before the one agreed, never before tomorrow, and only working days.
+            $day = max(strtotime('tomorrow'), $when - 2 * DAYSECS);
+            while (count($days) < self::DAYS) {
+                if ((int) userdate($day, '%u', 99, false) < 6) {
+                    $value = userdate($day, '%Y-%m-%d', 99, false);
+                    $days[] = ['value' => $value, 'weekday' => userdate($day, '%a'), 'day' => userdate($day, '%d'),
+                        'month' => userdate($day, '%b'), 'checked' => $value === $checked];
+                }
+                $day += DAYSECS;
+            }
+            $hours = array_map(static function (int $hour): array {
+                return ['value' => $hour, 'name' => $hour . ':00'];
+            }, self::DAYHOURS);
+            $change = ['action' => self::action(), 'sesskey' => sesskey(), 'id' => (int) $visit->id, 'days' => $days,
+                'hours' => $hours];
+        }
+        return [
+            'weekday' => userdate($when, '%a'),
+            'day' => userdate($when, '%d'),
+            'text' => get_string('doornext', 'block_oksigeniaaravo', (object) [
+                'day' => self::day($when), 'time' => self::clock($when), 'reason' => $visit->reason,
+                'until' => self::clock($when + $visit->hours * HOURSECS),
+            ]),
+            'change' => $change,
+        ];
+    }
+
+    /**
+     * The form that opens the door.
+     *
+     * @return array
+     */
+    private static function opener(): array {
+        $kinds = [];
+        foreach (['requested', 'review', 'other'] as $kind) {
+            $kinds[] = ['value' => $kind, 'name' => get_string('doorkind_' . $kind, 'block_oksigeniaaravo')];
+        }
+        $hours = [];
+        foreach (door::HOURS as $hour) {
+            $hours[] = ['value' => $hour, 'name' => minutes::format($hour * 60), 'usual' => $hour === 2,
+                'until' => get_string('dooruntil', 'block_oksigeniaaravo', self::clock(time() + $hour * HOURSECS))];
+        }
+        return ['action' => self::action(), 'sesskey' => sesskey(), 'kinds' => $kinds, 'hours' => $hours];
+    }
+
+    /**
+     * The line of the last visit, or empty.
+     *
+     * @return string
+     */
+    private static function last_line(): string {
+        $visits = door::history(1);
+        $visit = $visits ? reset($visits) : null;
+        if (!$visit || !$visit->closedat) {
+            return '';
+        }
+        return get_string('doorlast', 'block_oksigeniaaravo', (object) [
+            'day' => self::day((int) $visit->openedat), 'reason' => $visit->reason, 'spent' => self::spent($visit),
+            'how' => self::how($visit),
+        ]);
+    }
+
+    /**
+     * The context of the page of the visits.
+     *
+     * @param int $userid Who looks.
+     * @return array
+     */
+    public static function page(int $userid): array {
+        $broken = door::broken();
+        $visits = door::history();
+        $months = [];
+        $closed = 0;
+        foreach ($visits as $visit) {
+            $closed += $visit->closedat ? 1 : 0;
+            $key = userdate($visit->openedat, '%Y-%m', 99, false);
+            if (!isset($months[$key])) {
+                $months[$key] = ['name' => userdate($visit->openedat, get_string('monthyearformat', 'block_oksigeniaaravo')),
+                    'seconds' => 0, 'visits' => []];
+            }
+            $months[$key]['seconds'] += (int) ($visit->closedat ?: time()) - (int) $visit->openedat;
+            $months[$key]['visits'][] = self::visit_row($visit, $broken);
+        }
+        $list = [];
+        foreach ($months as $month) {
+            $n = count($month['visits']);
+            $spent = minutes::format((int) round($month['seconds'] / MINSECS));
+            $list[] = ['name' => $month['name'], 'visits' => $month['visits'], 'total' => $n === 1
+                ? get_string('doormonthone', 'block_oksigeniaaravo', $spent)
+                : get_string('doormonthtotal', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent])];
+        }
+        $chain = false;
+        if ($broken) {
+            $chain = ['whole' => false, 'text' => get_string('doorchainbroken', 'block_oksigeniaaravo', implode(', ', $broken))];
+        } else if ($closed === 1) {
+            $chain = ['whole' => true, 'text' => get_string('doorchainone', 'block_oksigeniaaravo')];
+        } else if ($closed) {
+            $chain = ['whole' => true, 'text' => get_string('doorchainwhole', 'block_oksigeniaaravo', $closed)];
+        }
+        return ['door' => self::door(true, $userid), 'chain' => $chain, 'months' => $list, 'downloads' => [],
+            'empty' => $visits ? '' : get_string('doorempty', 'block_oksigeniaaravo'),
+            'scope' => get_string('doorscope', 'block_oksigeniaaravo')];
+    }
+
+    /**
+     * A visit on its page.
+     *
+     * @param \stdClass $visit The visit.
+     * @param int[] $broken The numbers of the visits that do not match their seal.
+     * @return array
+     */
+    private static function visit_row(\stdClass $visit, array $broken): array {
+        $end = (int) ($visit->closedat ?: $visit->closesat);
+        $summary = json_decode((string) $visit->summary, true) ?: ['total' => 0, 'actions' => [], 'people' => []];
+        $isnow = !$visit->closedat;
+        if ($isnow) {
+            $summary['people'] = array_values(array_map('fullname', door::came_in($visit)));
+        }
+        $planned = max(1, $visit->hours * HOURSECS);
+        $lived = (int) ($visit->closedat ?: time()) - (int) $visit->openedat;
+        $did = false;
+        if (!$isnow && $summary['total']) {
+            $did = ['total' => $summary['total'] === 1 ? get_string('doordoneone', 'block_oksigeniaaravo')
+                : get_string('doordone', 'block_oksigeniaaravo', $summary['total']), 'actions' => $summary['actions']];
+        }
+        $nobody = get_string($isnow ? 'doornotyet' : 'doornobodycame', 'block_oksigeniaaravo', self::provider());
+        return [
+            'weekday' => userdate($visit->openedat, '%a'),
+            'day' => userdate($visit->openedat, '%d'),
+            'date' => userdate($visit->openedat, get_string('strftimedate', 'langconfig')),
+            'isnow' => $isnow,
+            'isemergency' => $visit->kind === 'emergency',
+            'isbroken' => in_array((int) $visit->seq, $broken, true),
+            'kind' => get_string('doorkind_' . $visit->kind, 'block_oksigeniaaravo'),
+            'reason' => $visit->reason,
+            'who' => $summary['people'] ? implode(', ', $summary['people']) : $nobody,
+            'opened' => self::opened($visit, $isnow),
+            'times' => get_string('doortimes', 'block_oksigeniaaravo', (object) [
+                'from' => self::clock((int) $visit->openedat), 'to' => self::clock($end)]),
+            'spent' => get_string('doorspent', 'block_oksigeniaaravo', (object) [
+                'spent' => self::spent($visit), 'planned' => minutes::format($visit->hours * 60)]),
+            'percent' => min(100, (int) round(100 * $lived / $planned)),
+            'istimer' => $visit->closedhow === 'timer',
+            'isclient' => $visit->closedhow === 'client',
+            'isprovider' => $visit->closedhow === 'provider',
+            'howtext' => $isnow ? '' : self::how($visit),
+            'did' => $did,
+            'nothing' => !$isnow && !$did && $summary['people'] ? get_string('doornothing', 'block_oksigeniaaravo') : '',
+            'work' => false,
+            'seal' => $visit->seq ? ['number' => (int) $visit->seq, 'hash' => $visit->hash, 'prev' => $visit->prevhash,
+                'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4)] : false,
+        ];
+    }
+
+    /**
+     * The visits as rows, to download them.
+     *
+     * @return array[]
+     */
+    public static function export_rows(): array {
+        $rows = [];
+        foreach (door::history() as $visit) {
+            $summary = json_decode((string) $visit->summary, true) ?: ['total' => 0, 'people' => []];
+            $rows[] = [
+                'opened' => userdate($visit->openedat, get_string('strftimedatetimeshort', 'langconfig')),
+                'closed' => $visit->closedat ? userdate($visit->closedat, get_string('strftimedatetimeshort', 'langconfig')) : '',
+                'kind' => get_string('doorkind_' . $visit->kind, 'block_oksigeniaaravo'),
+                'reason' => $visit->reason,
+                'people' => implode(', ', $summary['people']),
+                'openedby' => self::opened($visit, false),
+                'how' => $visit->closedat ? self::how($visit) : '',
+                'actions' => (int) $summary['total'],
+                'hash' => (string) $visit->hash,
+            ];
+        }
+        return $rows;
+    }
+
+    /**
+     * Who opened the door.
+     *
+     * @param \stdClass $visit The visit.
+     * @param bool $since Whether it says since when.
+     * @return string
+     */
+    private static function opened(\stdClass $visit, bool $since): string {
+        $time = self::clock((int) $visit->openedat);
+        $suffix = $since ? '' : 'past';
+        if ($visit->kind === 'emergency' && !$visit->openedby) {
+            return get_string('dooropenedserver' . $suffix, 'block_oksigeniaaravo', (object) ['time' => $time,
+                'provider' => self::provider()]);
+        }
+        if ($visit->scheduledat) {
+            return get_string('dooropenedplan' . $suffix, 'block_oksigeniaaravo', $time);
+        }
+        $user = $visit->openedby ? \core_user::get_user($visit->openedby) : null;
+        $name = $user ? fullname($user) : get_string('doorsomeone', 'block_oksigeniaaravo');
+        return get_string('dooropenedby' . $suffix, 'block_oksigeniaaravo', (object) ['time' => $time, 'name' => $name]);
+    }
+
+    /**
+     * How a visit closed.
+     *
+     * @param \stdClass $visit The visit.
+     * @return string
+     */
+    private static function how(\stdClass $visit): string {
+        return get_string('doorhow_' . $visit->closedhow, 'block_oksigeniaaravo', self::provider());
+    }
+
+    /**
+     * How long a visit took so far.
+     *
+     * @param \stdClass $visit The visit.
+     * @return string
+     */
+    private static function spent(\stdClass $visit): string {
+        return minutes::format((int) round(((int) ($visit->closedat ?: time()) - (int) $visit->openedat) / MINSECS));
+    }
+
+    /**
+     * A time of day.
+     *
+     * @param int $time The time.
+     * @return string
+     */
+    private static function clock(int $time): string {
+        return userdate($time, get_string('strftimetime24', 'langconfig'));
+    }
+
+    /**
+     * A day, with its weekday.
+     *
+     * @param int $time The time.
+     * @return string
+     */
+    private static function day(int $time): string {
+        return userdate($time, get_string('doordayformat', 'block_oksigeniaaravo'));
+    }
+
+    /**
+     * Where the forms go.
+     *
+     * @return string
+     */
+    private static function action(): string {
+        return (new \moodle_url('/blocks/oksigeniaaravo/door.php'))->out(false);
+    }
+}

@@ -34,7 +34,6 @@ class door_opened extends \core\event\base {
         return self::create([
             'context' => \context_system::instance(),
             'objectid' => (int) $visit->id,
-            'relateduserid' => (int) $visit->userid,
             'other' => ['kind' => $visit->kind, 'reason' => $visit->reason, 'closedhow' => $visit->closedhow],
         ]);
     }

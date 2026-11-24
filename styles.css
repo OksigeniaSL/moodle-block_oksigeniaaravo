@@ -1105,12 +1105,14 @@
     --aravo-door-glow: var(--bs-warning, #ffc107);
     --aravo-door-clock: var(--aravo-low);
     --aravo-door-hair: var(--bs-border-color-translucent, rgba(0, 0, 0, 0.125));
+    --aravo-door-y: 1rem;
+    --aravo-door-x: 1.1rem;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 1rem 1.25rem;
     margin: 0 0 1.25rem;
-    padding: 1rem 1.1rem;
+    padding: var(--aravo-door-y) var(--aravo-door-x);
     border-radius: 16px;
     background: var(--aravo-soft);
     box-shadow: inset 0 0 0 1px var(--aravo-door-hair);
@@ -1209,6 +1211,21 @@
 .block-oksigeniaaravo .aravo-door-art .aravo-door-rings circle {
     stroke: var(--aravo-door-line);
     stroke-width: 2.6;
+}
+
+/* An account that this door does not close: its key, hung where whoever has it finds it. */
+.block-oksigeniaaravo .aravo-door-art .aravo-door-keyhalo {
+    stroke: var(--bs-body-bg, #fff);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.block-oksigeniaaravo .aravo-door-art .aravo-door-key {
+    stroke: var(--aravo-empty);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .block-oksigeniaaravo .aravo-door-art .aravo-door-light {
@@ -1425,6 +1442,74 @@
 .block-oksigeniaaravo .aravo-door-next > p {
     font-weight: 600;
     line-height: 1.4;
+}
+
+/* Several visits agreed: each with its own leaf of the calendar, as the first one hangs on the door; the leaf says when at a
+   glance, so its text needs no weight. The form to move one takes the whole width, under its leaf too. */
+.block-oksigeniaaravo .aravo-door.has-several .aravo-door-next {
+    position: relative;
+    min-height: 3.4rem;
+    margin: 0 0 1.1rem;
+    padding-left: 3.75rem;
+}
+
+.block-oksigeniaaravo .aravo-door.has-several .aravo-door-next > .aravo-sheet {
+    position: absolute;
+    top: 0.2rem;
+    left: 0;
+}
+
+.block-oksigeniaaravo .aravo-door.has-several .aravo-door-next > p {
+    margin-bottom: 0.15rem;
+    font-weight: 400;
+}
+
+.block-oksigeniaaravo .aravo-door.has-several .aravo-door-next > .aravo-door-fold {
+    margin-bottom: 0;
+}
+
+.block-oksigeniaaravo .aravo-door.has-several .aravo-door-next .aravo-door-form {
+    margin-left: -3.75rem;
+}
+
+/* A leaf of the calendar, hung by its nail: a day agreed. The day that did happen is a postmark. */
+.block-oksigeniaaravo .aravo-sheet {
+    --aravo-sheet-line: var(--bs-gray-500, #8f959e);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 2.75rem;
+    border: 1.5px solid var(--aravo-sheet-line);
+    border-radius: 8px;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-emphasis-color, #1d2125);
+    line-height: 1;
+    text-align: center;
+}
+
+.block-oksigeniaaravo .aravo-sheet::before {
+    content: "";
+    position: absolute;
+    top: -0.25rem;
+    left: 50%;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: -0.2rem;
+    border-radius: 50%;
+    background: var(--aravo-sheet-line);
+}
+
+.block-oksigeniaaravo .aravo-sheet .aravo-entry-weekday {
+    padding: 0.35rem 0 0.2rem;
+    border-bottom: 1px solid var(--aravo-sheet-line);
+    color: inherit;
+    font-size: 0.62rem;
+}
+
+.block-oksigeniaaravo .aravo-sheet .aravo-entry-number {
+    margin: 0;
+    padding: 0.25rem 0 0.35rem;
+    font-size: 1.2rem;
 }
 
 /* --- Opening it, and moving the day: a choice and a button, in the fold -------------------------------------------- */
@@ -1670,8 +1755,9 @@
 
 /* Folded card: a shut door says only that, in one line with its drawing; an open one is never folded away. */
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) {
+    --aravo-door-y: 0.6rem;
+    --aravo-door-x: 0.9rem;
     align-items: center;
-    padding: 0.6rem 0.9rem;
 }
 
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-art {
@@ -1685,8 +1771,19 @@
 
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-nobody,
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-body > *:not(.aravo-door-next),
-.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-fold {
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-fold,
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-next > .aravo-sheet {
     display: none;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-several:not(.is-inside) .aravo-door-next {
+    min-height: 0;
+    margin: 0 0 0.3rem;
+    padding: 0;
+}
+
+.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-several:not(.is-inside) .aravo-door-next:last-of-type {
+    margin: 0;
 }
 
 /* Nothing in its body to show: no empty line under the title. */
@@ -1738,8 +1835,9 @@
 
 /* --- The page of the visits ------------------------------------------------------------------------------------------ */
 .block-oksigeniaaravo-register .aravo-door {
+    --aravo-door-y: 1.4rem;
+    --aravo-door-x: 1.5rem;
     margin-bottom: 2rem;
-    padding: 1.4rem 1.5rem;
 }
 
 @media (min-width: 768px) {
@@ -1831,8 +1929,9 @@
     }
 }
 
-/* The thread: it goes from each postmark to the one before it. */
-.block-oksigeniaaravo-register .aravo-visit::before {
+/* The thread: it goes from each postmark to the one before it. None from a visit still open, from one that no longer
+   matches, nor from the first of all. */
+.block-oksigeniaaravo-register .aravo-visit.has-thread::before {
     content: "";
     position: absolute;
     top: 5.6rem;
@@ -1846,11 +1945,59 @@
     bottom: 0.4rem;
 }
 
-/* No thread from a visit still open, from one that no longer matches, nor from the first of all. */
-.block-oksigeniaaravo-register .aravo-visit.is-now::before,
-.block-oksigeniaaravo-register .aravo-visit.is-broken::before,
-.block-oksigeniaaravo-register .aravo-logmonth:last-of-type .aravo-visit:last-child::before {
-    display: none;
+/* Agreed and never opened: there is no postmark, only the leaf of the calendar that was left there, crossed out, quieter than
+   what did happen. The thread goes past it, beside it, and does not tie it. */
+.block-oksigeniaaravo-register .aravo-visit.is-missed {
+    grid-template-areas: "mark main";
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    padding: 0.9rem 0;
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed::before {
+    top: 1.1rem;
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed > .aravo-sheet {
+    grid-area: mark;
+    width: 2.1rem;
+    margin-left: 2.7rem;
+    color: var(--aravo-muted);
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed > .aravo-sheet .aravo-entry-number {
+    font-size: 1.1rem;
+}
+
+/* Behind its day, which is still read. */
+.block-oksigeniaaravo-register .aravo-visit.is-missed > .aravo-sheet > span {
+    position: relative;
+    z-index: 1;
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed > .aravo-sheet::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -0.4rem;
+    right: -0.4rem;
+    border-top: 2px solid var(--aravo-sheet-line);
+    opacity: 0.6;
+    transform: rotate(-48deg);
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed .aravo-visit-main {
+    color: var(--aravo-muted);
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed .aravo-visit-main > p:last-child {
+    margin: 0;
+}
+
+.block-oksigeniaaravo-register .aravo-visit.is-missed .aravo-visit-tag {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--aravo-muted);
+    color: var(--aravo-muted);
 }
 
 .block-oksigeniaaravo-register .aravo-postmark {
@@ -1912,9 +2059,8 @@
     color: var(--bs-emphasis-color, #1d2125);
 }
 
-/* Not sealed yet, no longer matching, or agreed and never opened: the postmark in dashes. */
+/* Not sealed yet, or no longer matching: the postmark in dashes. */
 .block-oksigeniaaravo-register .aravo-visit.is-now .aravo-postmark-edge,
-.block-oksigeniaaravo-register .aravo-visit.is-missed .aravo-postmark-edge,
 .block-oksigeniaaravo-register .aravo-visit.is-broken .aravo-postmark-edge {
     stroke-dasharray: 7 8;
 }
@@ -2070,10 +2216,43 @@
     font-size: 0.9rem;
 }
 
-/* An account this door does not close, or no door to draw: said in words, never left out. */
+/* An account this door does not close: the first thing it says, across the top of the door from side to side, with its key,
+   and never folded away. With no door to draw, the same on its own. */
+.block-oksigeniaaravo .aravo-door-warnings {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin: calc(-1 * var(--aravo-door-y)) calc(-1 * var(--aravo-door-x)) 0;
+    border-radius: 16px 16px 0 0;
+    box-shadow: inherit;
+    background: var(--bs-danger-bg-subtle, #f8d7da);
+}
+
 .block-oksigeniaaravo .aravo-door-warning {
-    margin: 0.5rem 0 0;
-    padding-left: 0.6rem;
-    border-left: 3px solid var(--bs-danger, #dc3545);
+    position: relative;
+    margin: 0;
+    padding: 0.65rem var(--aravo-door-x, 1.1rem) 0.65rem 3rem;
+    color: var(--bs-danger-text-emphasis, #58151c);
     font-weight: 700;
+    line-height: 1.4;
+}
+
+.block-oksigeniaaravo .aravo-door-warning + .aravo-door-warning {
+    padding-top: 0;
+}
+
+.block-oksigeniaaravo .aravo-door-warning::before {
+    content: "";
+    position: absolute;
+    left: 1.1rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    background: currentcolor;
+    -webkit-mask: url('[[pix:block_oksigeniaaravo|key]]') center / contain no-repeat;
+    mask: url('[[pix:block_oksigeniaaravo|key]]') center / contain no-repeat;
+}
+
+.block-oksigeniaaravo > .aravo-door-warning {
+    margin: 0 0 1.25rem;
+    border-radius: 16px;
+    background: var(--bs-danger-bg-subtle, #f8d7da);
 }

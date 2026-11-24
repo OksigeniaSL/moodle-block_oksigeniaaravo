@@ -25,6 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['doorhournow'] = 'the one agreed';
+$string['doornobodyelse'] = 'The other accounts of {$a} are suspended: nobody can come in with them.';
 $string['pluginname'] = 'Support hours (Oksigenia Aravo)';
 
 // Capabilities.
@@ -185,14 +186,14 @@ $string['doorkind_other'] = 'Something else';
 $string['doorkind_requested'] = 'Something I asked for';
 $string['doorkind_review'] = 'The review';
 $string['doorlast'] = 'Last time, on {$a->day}, {$a->spent}: “{$a->reason}”. {$a->how}.';
-$string['doormissed'] = 'It was agreed for that time, and the door did not open.';
+$string['doormissed'] = 'It was agreed from {$a->from} to {$a->to}.';
 $string['doormonthone'] = '1 visit · open {$a}';
 $string['doormonthtotal'] = '{$a->n} visits · open {$a->spent}';
 $string['doornext'] = 'It opens by itself on {$a->day} at {$a->time} and closes at {$a->until}, for “{$a->reason}”.';
 $string['doornoaccount'] = 'The provider\'s accounts are not set up.';
 $string['doornobody'] = 'The accounts of {$a} are suspended: nobody can come in with them.';
 $string['doornobodycame'] = 'There is no record of anybody coming in';
-$string['doornotclosed'] = 'This door does not close "{$a}": it is a site administration account.';
+$string['doornotclosed'] = 'This door does not close "{$a}": it is a site administration account, and comes in without going through it.';
 $string['doornote'] = 'Write down what, if you like';
 $string['doornothing'] = 'The logs hold no action of theirs.';
 $string['doornotice_emergency'] = 'Your provider has opened the access door in an emergency: {$a->reason}. It closes by itself on {$a->until}.';

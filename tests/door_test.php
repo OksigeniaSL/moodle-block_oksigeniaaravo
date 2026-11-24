@@ -373,6 +373,27 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * The thread goes from each sealed visit to the one sealed before it, past a missed one in between, and from nothing else.
+     */
+    public function test_thread(): void {
+        $this->redirectMessages();
+        $start = time() + DAYSECS;
+        foreach ([0, 4, 8, 12] as $i => $hour) {
+            $when = $start + $hour * HOURSECS;
+            door::schedule($when, 'Visita ' . $i, 1, 0);
+            if ($i !== 1 && $i !== 3) {
+                door::tick($when);
+            }
+            door::tick($when + 2 * HOURSECS);
+        }
+        $page = doorview::page((int) $this->manager->id);
+        $rows = array_merge(...array_column($page['months'], 'visits'));
+        $this->assertSame(['Visita 3', 'Visita 2', 'Visita 1', 'Visita 0'], array_column($rows, 'reason'));
+        $this->assertSame([true, false, true, false], array_column($rows, 'ismissed'));
+        $this->assertSame([false, true, true, false], array_column($rows, 'thread'));
+    }
+
+    /**
      * Only the client operates the door: never an account of the provider, even with the capability.
      */
     public function test_who_operates(): void {

@@ -64,6 +64,7 @@ class doorview {
             'just' => '',
             'next' => false,
             'nexts' => [],
+            'several' => false,
             'open' => false,
             'close' => false,
             'last' => '',
@@ -77,7 +78,8 @@ class doorview {
         }
         $context['state'] = 'closed';
         $context['title'] = get_string('doorclosed', 'block_oksigeniaaravo');
-        $context['nobody'] = get_string('doornobody', 'block_oksigeniaaravo', self::provider());
+        $nobody = $context['warnings'] ? 'doornobodyelse' : 'doornobody';
+        $context['nobody'] = get_string($nobody, 'block_oksigeniaaravo', self::provider());
         if (!empty($SESSION->block_oksigeniaaravo_justclosed)) {
             $context['just'] = get_string('doorjustclosed', 'block_oksigeniaaravo');
             unset($SESSION->block_oksigeniaaravo_justclosed);
@@ -89,6 +91,7 @@ class doorview {
         if ($context['nexts']) {
             $first = $context['nexts'][0];
             $context['next'] = ['weekday' => $first['weekday'], 'day' => $first['day']];
+            $context['several'] = count($context['nexts']) > 1;
         }
         if ($operates) {
             $context['open'] = self::opener();
@@ -268,8 +271,18 @@ class doorview {
             $months[$key]['minutes'] += self::minutes_open($visit);
             $months[$key]['visits'][] = self::visit_row($visit, $broken);
         }
+        $older = $closed;
         $list = [];
+        $tied = false;
         foreach ($months as $month) {
+            // The thread: from each sealed visit to the one sealed before it, past any missed in between.
+            foreach ($month['visits'] as $i => $row) {
+                if (!$row['ismissed']) {
+                    $older -= $row['seal'] ? 1 : 0;
+                    $tied = $row['seal'] && !$row['isbroken'];
+                }
+                $month['visits'][$i]['thread'] = $tied && $older > 0;
+            }
             $n = $month['happened'];
             $spent = minutes::format($month['minutes']);
             $total = get_string('doormonthtotal', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent]);
@@ -333,11 +346,9 @@ class doorview {
             'isemergency' => false,
             'isbroken' => false,
             'reason' => $visit->reason,
-            'times' => get_string('doortimes', 'block_oksigeniaaravo', (object) [
-                'from' => self::clock($when), 'to' => self::clock($when + $visit->hours * HOURSECS)]),
-            'howtext' => '',
             'did' => false,
-            'nothing' => get_string('doormissed', 'block_oksigeniaaravo'),
+            'nothing' => get_string('doormissed', 'block_oksigeniaaravo', (object) [
+                'from' => self::clock($when), 'to' => self::clock($when + $visit->hours * HOURSECS)]),
             'work' => false,
             'seal' => false,
         ];

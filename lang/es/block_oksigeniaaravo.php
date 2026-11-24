@@ -25,6 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['doorhournow'] = 'la acordada';
+$string['doornobodyelse'] = 'Las demás cuentas de {$a} están suspendidas: nadie puede entrar con ellas.';
 $string['pluginname'] = 'Horas de soporte (Oksigenia Aravo)';
 
 // Capacidades.
@@ -185,14 +186,14 @@ $string['doorkind_other'] = 'Otra cosa';
 $string['doorkind_requested'] = 'Algo que he pedido';
 $string['doorkind_review'] = 'La revisión';
 $string['doorlast'] = 'La última vez, el {$a->day}, {$a->spent}: «{$a->reason}». {$a->how}.';
-$string['doormissed'] = 'Estaba acordada para esa hora, y la puerta no se abrió.';
+$string['doormissed'] = 'Estaba acordada de {$a->from} a {$a->to}.';
 $string['doormonthone'] = '1 visita · abierta {$a}';
 $string['doormonthtotal'] = '{$a->n} visitas · abierta {$a->spent}';
 $string['doornext'] = 'Se abre sola el {$a->day} a las {$a->time} y se cierra a las {$a->until}, para «{$a->reason}».';
 $string['doornoaccount'] = 'Las cuentas del proveedor no están configuradas.';
 $string['doornobody'] = 'Las cuentas de {$a} están suspendidas: nadie puede entrar con ellas.';
 $string['doornobodycame'] = 'No consta que entrara nadie';
-$string['doornotclosed'] = 'Esta puerta no cierra «{$a}»: es cuenta de administración del sitio.';
+$string['doornotclosed'] = 'Esta puerta no cierra «{$a}»: es cuenta de administración del sitio y entra sin pasar por ella.';
 $string['doornote'] = 'Apunta qué, si quieres';
 $string['doornothing'] = 'Los registros no recogen ninguna acción suya.';
 $string['doornotice_emergency'] = 'Tu proveedor ha abierto la puerta de acceso por una emergencia: {$a->reason}. Se cierra sola el {$a->until}.';

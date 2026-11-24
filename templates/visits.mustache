@@ -28,7 +28,8 @@
     * months - name, total and visits: weekday, day, date, ismissed, isnow, isemergency, isbroken, kind (its name), reason, who, opened
       (who opened the door), times, spent, percent (of the time agreed), how (timer, client or provider) and howtext, did
       (total, and actions: name and count, the most frequent first) or nothing (what is said instead), work (url and text)
-      or false, seal (number, short, hash, prev) or false
+      or false, seal (number, short, hash, prev) or false, thread (whether the thread to the one before starts here or, in a
+      missed one, goes past it). A missed one has only its day, reason and what is said of it: a leaf of the calendar, no postmark
     * downloads - url and name; empty - what is said with no visit yet, or empty; scope - what this door covers
     * registerurl - the full register, or empty
 
@@ -36,7 +37,7 @@
     {
         "door": false, "chain": {"whole": true, "text": "The seals of the 4 visits match one another."},
         "months": [{"name": "November 2026", "total": "1 visit · open 2 h", "visits": [{"weekday": "Mon", "day": "16",
-            "date": "16 November 2026", "ismissed": false, "isnow": false, "isemergency": false, "isbroken": false, "kind": "The review",
+            "date": "16 November 2026", "ismissed": false, "thread": true, "isnow": false, "isemergency": false, "isbroken": false, "kind": "The review",
             "reason": "Review of November", "who": "Oksigenia Support", "opened": "It opened by itself, on the day agreed",
             "times": "9:00 to 11:00", "spent": "2 h of 2 h", "percent": 100, "istimer": true, "isclient": false,
             "isprovider": false, "howtext": "The clock closed it",
@@ -69,12 +70,15 @@
                 <h3 class="aravo-logmonth-head"><span>{{name}}</span> <span class="aravo-logmonth-total">{{total}}</span></h3>
                 <ol class="aravo-visits list-unstyled">
                     {{#visits}}
-                        <li class="aravo-visit{{#isnow}} is-now{{/isnow}}{{#isemergency}} is-emergency{{/isemergency}}{{#isbroken}} is-broken{{/isbroken}}{{#ismissed}} is-missed{{/ismissed}}">
-                            <span class="aravo-postmark">
+                        <li class="aravo-visit{{#isnow}} is-now{{/isnow}}{{#isemergency}} is-emergency{{/isemergency}}{{#isbroken}} is-broken{{/isbroken}}{{#ismissed}} is-missed{{/ismissed}}{{#thread}} has-thread{{/thread}}">
+                            {{#ismissed}}
+                                <span class="aravo-sheet"><span class="aravo-entry-weekday" aria-hidden="true">{{weekday}}</span><span class="aravo-entry-number" aria-hidden="true">{{day}}</span><span class="sr-only visually-hidden">{{date}}</span></span>
+                            {{/ismissed}}
+                            {{^ismissed}}<span class="aravo-postmark">
                                 <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="aravo-postmark-edge" d="M60 8Q74.400 3 86 14.970Q101 18 105.030 34Q117 45.600 112 60Q117 74.400 105.030 86Q101 102 86 105.030Q74.400 117 60 112Q45.600 117 34 105.030Q19 102 14.970 86Q3 74.400 8 60Q3 45.600 14.970 34Q19 18 34 14.970Q45.600 3 60 8Z"/><circle class="aravo-postmark-ring" cx="60" cy="60" r="40"/></svg>
                                 <span class="aravo-postmark-date" aria-hidden="true"><span class="aravo-entry-weekday">{{weekday}}</span><span class="aravo-entry-number">{{day}}</span></span>
                                 <span class="sr-only visually-hidden">{{date}}</span>
-                            </span>
+                            </span>{{/ismissed}}
                             <div class="aravo-visit-main">
                                 <p class="aravo-visit-kind">{{#isemergency}}<span class="aravo-visit-tag">{{#str}} doortag_emergency, block_oksigeniaaravo {{/str}}</span> {{/isemergency}}{{#isnow}}<span class="aravo-visit-tag">{{#str}} doortag_now, block_oksigeniaaravo {{/str}}</span> {{/isnow}}{{#ismissed}}<span class="aravo-visit-tag">{{#str}} doortag_missed, block_oksigeniaaravo {{/str}}</span> {{/ismissed}}{{#isbroken}}<span class="aravo-visit-tag">{{#str}} doortag_broken, block_oksigeniaaravo {{/str}}</span> {{/isbroken}}<b>{{reason}}</b></p>
                                 {{^ismissed}}<p class="aravo-visit-who">{{who}} · {{opened}}</p>{{/ismissed}}
@@ -94,14 +98,12 @@
                                     </details>
                                 {{/seal}}
                             </div>
-                            <div class="aravo-visit-time">
+                            {{^ismissed}}<div class="aravo-visit-time">
                                 <p class="aravo-visit-times">{{times}}</p>
-                                {{^ismissed}}
-                                    <div class="aravo-visit-bar" aria-hidden="true"><span style="width: {{percent}}%;"></span></div>
-                                    <p class="aravo-visit-spent">{{spent}}</p>
-                                {{/ismissed}}
+                                <div class="aravo-visit-bar" aria-hidden="true"><span style="width: {{percent}}%;"></span></div>
+                                <p class="aravo-visit-spent">{{spent}}</p>
                                 {{#howtext}}<p class="aravo-visit-how"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">{{#istimer}}<path d="M8 2.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 0 0 0-11M8 5v3.200l2.200 1.300"/>{{/istimer}}{{#isclient}}<path d="M3.500 14V7a4.500 4.500 0 0 1 9 0v7M2 14h12M8 7v7"/>{{/isclient}}{{#isprovider}}<path d="M9.500 2.500h3v11h-3M2 8h7M6.300 5.200L9.200 8l-2.900 2.800"/>{{/isprovider}}</svg>{{howtext}}</p>{{/howtext}}
-                            </div>
+                            </div>{{/ismissed}}
                         </li>
                     {{/visits}}
                 </ol>

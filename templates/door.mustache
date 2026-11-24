@@ -35,9 +35,10 @@
       the present (Unix times) and the whole time, in seconds; format - hm, h, m and s, with H, M and S where the figures
       go; closing - what is said when the time is up; close - action, sesskey and id of the form, or false
     * When it is closed: nobody - that the account is suspended; last - the last visit, or empty; next - the visit
-      agreed that comes first, or false: weekday and day; nexts - the visits agreed, soonest first: text and change (action, sesskey, id, days: value, weekday, day, checked; hours:
-      value, name and until: what is said of the hour agreed, or empty), or false; open - action, sesskey, kinds (value, name)
-      and hours (value, name, until), or false
+      agreed that comes first, or false: weekday and day; nexts - the visits agreed, soonest first: weekday, day, text and
+      change (action, sesskey, id, days: value, weekday, day, month, checked; hours: value, name and until: what is said of
+      the hour agreed, or empty), or false; several - whether there is more than one, and each has its own leaf of the
+      calendar; open - action, sesskey, kinds (value, name) and hours (value, name, until), or false
     * warnings - the accounts of the setting that this door does not close, one text each; none, most times
     * scope - what this door covers; visitsurl - the page of the visits, or empty (the page itself, which says the scope at its foot)
 
@@ -46,7 +47,8 @@
         "onpage": false, "state": "closed", "isopen": false, "isemergency": false, "hascome": false, "title": "The door is closed", "just": "",
         "nobody": "The account of Oksigenia is suspended: nobody can come in with it.",
         "last": "Last time, on Saturday 21 November, 46 min: “The database did not answer”. The provider closed it.",
-        "next": {"weekday": "Tue", "day": "15"}, "nexts": [{"text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
+        "next": {"weekday": "Tue", "day": "15"}, "several": false, "nexts": [{"weekday": "Tue", "day": "15",
+            "text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
             "change": false}],
         "warnings": [], "open": {"action": "https://example.com/door.php", "sesskey": "abc",
             "kinds": [{"value": "requested", "name": "Something I asked for"}, {"value": "other", "name": "Something else"}],
@@ -55,7 +57,8 @@
         "scope": "This is the door of our account in your Moodle.", "visitsurl": "https://example.com/visits.php"
     }
 }}
-<section class="aravo-door is-{{state}}{{#isopen}} is-inside{{/isopen}}{{#next}} has-next{{/next}}" aria-labelledby="aravo-door-{{uniqid}}"{{#isopen}} data-aravo-door="{{uniqid}}" data-until="{{until}}" data-now="{{now}}" data-total="{{total}}" data-hm="{{format.hm}}" data-h="{{format.h}}" data-m="{{format.m}}" data-s="{{format.s}}" data-closing="{{closing}}"{{/isopen}}>
+<section class="aravo-door is-{{state}}{{#isopen}} is-inside{{/isopen}}{{#next}} has-next{{/next}}{{#several}} has-several{{/several}}" aria-labelledby="aravo-door-{{uniqid}}"{{#isopen}} data-aravo-door="{{uniqid}}" data-until="{{until}}" data-now="{{now}}" data-total="{{total}}" data-hm="{{format.hm}}" data-h="{{format.h}}" data-m="{{format.m}}" data-s="{{format.s}}" data-closing="{{closing}}"{{/isopen}}>
+    {{#warnings.0}}<div class="aravo-door-warnings">{{#warnings}}<p class="aravo-door-warning">{{.}}</p>{{/warnings}}</div>{{/warnings.0}}
     <div class="aravo-door-art" aria-hidden="true">
         <svg viewBox="0 -18 132 244" focusable="false">
             <g class="aravo-door-lamp">
@@ -81,6 +84,10 @@
                 <path class="aravo-door-leaf" d="M19 78H65V206H19ZM67 78H113V206H67Z"/>
                 <path class="aravo-door-panel" d="M27 88H57V136H27ZM27 148H57V196H27ZM75 88H105V136H75ZM75 148H105V196H75Z"/>
                 <g class="aravo-door-rings"><circle cx="59.500" cy="142" r="4"/><circle cx="72.500" cy="142" r="4"/></g>
+                {{#warnings.0}}
+                    <path class="aravo-door-keyhalo" d="M72.500 146a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M72.500 159V186M72.500 178H79M72.500 185H78"/>
+                    <path class="aravo-door-key" d="M72.500 146a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M72.500 159V186M72.500 178H79M72.500 185H78"/>
+                {{/warnings.0}}
             {{/isopen}}
             <path class="aravo-door-transom" d="M17 75H115"/>
             <path class="aravo-door-frame" d="M12 207V72A54 54 0 0 1 120 72V207" pathLength="100"/>
@@ -110,7 +117,6 @@
         {{^isopen}}
             {{^just}}<p class="aravo-door-nobody">{{nobody}}</p>{{/just}}
         {{/isopen}}
-        {{#warnings}}<p class="aravo-door-warning">{{.}}</p>{{/warnings}}
     </div>
     <div class="aravo-door-body">
         {{#isopen}}
@@ -126,10 +132,11 @@
         {{^isopen}}
             {{#nexts}}
                 <div class="aravo-door-next">
-                    <p>{{text}}</p>
+                    {{#several}}<span class="aravo-sheet" aria-hidden="true"><span class="aravo-entry-weekday">{{weekday}}</span><span class="aravo-entry-number">{{day}}</span></span>{{/several}}
+                    <p{{#change}} id="aravo-door-next-{{uniqid}}-{{id}}"{{/change}}>{{text}}</p>
                     {{#change}}
                         <details class="aravo-door-fold">
-                            <summary class="btn aravo-more">{{#str}} doorchangeday, block_oksigeniaaravo {{/str}}</summary>
+                            <summary class="btn aravo-more" aria-describedby="aravo-door-next-{{uniqid}}-{{id}}">{{#str}} doorchangeday, block_oksigeniaaravo {{/str}}</summary>
                             <form class="aravo-door-form" method="post" action="{{action}}">
                                 <input type="hidden" name="sesskey" value="{{sesskey}}">
                                 <input type="hidden" name="id" value="{{id}}">

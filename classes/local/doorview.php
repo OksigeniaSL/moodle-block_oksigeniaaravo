@@ -270,6 +270,7 @@ class doorview {
             $did = ['total' => $summary['total'] === 1 ? get_string('doordoneone', 'block_oksigeniaaravo')
                 : get_string('doordone', 'block_oksigeniaaravo', $summary['total']), 'actions' => $summary['actions']];
         }
+        $nothing = ($summary['known'] ?? true) ? 'doornothing' : 'doorunknown';
         $nobody = get_string($isnow ? 'doornotyet' : 'doornobodycame', 'block_oksigeniaaravo', self::provider());
         return [
             'weekday' => userdate($visit->openedat, '%a'),
@@ -292,7 +293,7 @@ class doorview {
             'isprovider' => $visit->closedhow === 'provider',
             'howtext' => $isnow ? '' : self::how($visit),
             'did' => $did,
-            'nothing' => !$isnow && !$did && $summary['people'] ? get_string('doornothing', 'block_oksigeniaaravo') : '',
+            'nothing' => !$isnow && !$did && $summary['people'] ? get_string($nothing, 'block_oksigeniaaravo') : '',
             'work' => false,
             'seal' => $visit->seq ? ['number' => (int) $visit->seq, 'hash' => $visit->hash, 'prev' => $visit->prevhash,
                 'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4)] : false,

@@ -325,6 +325,19 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * With the logs off, what was done is not known, and that is what is said.
+     */
+    public function test_unknown_activity(): void {
+        set_config('enabled_stores', '', 'tool_log');
+        get_log_manager(true);
+        $id = door::open('requested', 'Algo', 1, 0);
+        door::let_in((int) $this->ana->id);
+        door::close($id, 'client');
+        $visit = doorview::page((int) $this->manager->id)['months'][0]['visits'][0];
+        $this->assertEquals(get_string('doorunknown', 'block_oksigeniaaravo'), $visit['nothing']);
+    }
+
+    /**
      * A visit changed on its own afterwards does not match its seal, and it is known which one.
      */
     public function test_the_seals(): void {

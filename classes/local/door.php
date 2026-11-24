@@ -501,7 +501,8 @@ class door {
         foreach ($came as $userid) {
             $people[] = fullname($accounts[$userid]);
         }
-        return ['total' => $total, 'actions' => $actions, 'people' => $people];
+        // With no log to read, what was done is not known: never "nothing".
+        return ['total' => $total, 'actions' => $actions, 'people' => $people, 'known' => (bool) $reader];
     }
 
     /**

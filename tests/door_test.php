@@ -235,6 +235,19 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * Logging in is coming in, even if the account opens no page afterwards.
+     */
+    public function test_logging_in_is_coming_in(): void {
+        door::open('requested', 'Algo', 1, 0);
+        $this->setUser($this->daniel);
+        \core\event\user_loggedin::create(['userid' => $this->daniel->id, 'objectid' => $this->daniel->id,
+            'other' => ['username' => 'prov.daniel']])->trigger();
+        $context = doorview::door(false, (int) $this->manager->id);
+        $this->assertTrue($context['hascome']);
+        $this->assertStringContainsString('Daniel', $context['who']);
+    }
+
+    /**
      * An administrator looking as an account of the provider is not the account coming in.
      */
     public function test_logged_in_as(): void {
@@ -291,6 +304,72 @@ final class door_test extends \advanced_testcase {
         $this->assertEquals('en', current_language());
         $context = doorview::door(false, (int) $this->manager->id);
         $this->assertEquals('emergency', $context['state']);
+    }
+
+    /**
+     * When it closes, the client gets the visit with its mark, the one the site shows; the provider's accounts, nothing.
+     */
+    public function test_the_mark_goes_out(): void {
+        global $DB;
+        $id = door::open('requested', 'Instalar un complemento', 1, (int) $this->manager->id);
+        door::let_in((int) $this->ana->id);
+        $DB->set_field('user', 'timezone', 'Pacific/Auckland', ['id' => $this->manager->id]);
+        $sink = $this->redirectMessages();
+        door::close($id, 'client');
+        $messages = $sink->get_messages();
+        $to = array_map('intval', array_column($messages, 'useridto'));
+        $this->assertNotContains((int) $this->ana->id, $to);
+        $this->assertNotContains((int) $this->daniel->id, $to);
+        $mine = $messages[array_search((int) $this->manager->id, $to, true)];
+        $this->assertEquals('doorsealed', $mine->eventtype);
+        $visit = $DB->get_record(door::TABLE, ['id' => $id]);
+        $this->assertNotEmpty($visit->hash);
+        $this->assertStringContainsString($visit->hash, $mine->fullmessage);
+        $this->assertStringContainsString('Instalar un complemento', $mine->fullmessage);
+        $this->assertStringContainsString('Ana', $mine->fullmessage);
+        // At the time of whoever receives it, whoever closed the door.
+        $this->assertStringContainsString(userdate($visit->closedat, '', 'Pacific/Auckland'), $mine->fullmessage);
+        // Once, however many times the clock looks at it.
+        $sink->clear();
+        door::tick(time() + DAYSECS);
+        $this->assertCount(0, $sink->get_messages());
+    }
+
+    /**
+     * Every visit agreed is shown, the soonest first, each with its own form.
+     */
+    public function test_several_planned_visits(): void {
+        $this->setUser($this->manager);
+        $second = door::schedule(time() + 5 * DAYSECS, 'La segunda', 1, 0);
+        $first = door::schedule(time() + 2 * DAYSECS, 'La primera', 2, 0);
+        $context = doorview::door(false, (int) $this->manager->id);
+        $this->assertCount(2, $context['nexts']);
+        $this->assertStringContainsString('La primera', $context['nexts'][0]['text']);
+        $this->assertSame($first, $context['nexts'][0]['change']['id']);
+        $this->assertSame($second, $context['nexts'][1]['change']['id']);
+        $this->assertSame($context['nexts'][0]['day'], $context['next']['day']);
+    }
+
+    /**
+     * A visit that was agreed and never opened is on the page and in the download, counts for nothing and has no seal.
+     */
+    public function test_missed_visits(): void {
+        $id = door::open('requested', 'La que hubo', 1, (int) $this->manager->id);
+        door::close($id, 'client');
+        $when = time() + HOURSECS;
+        door::schedule($when, 'La que no', 1, 0);
+        door::tick($when + 2 * HOURSECS);
+        $page = doorview::page((int) $this->manager->id);
+        $rows = array_merge(...array_column($page['months'], 'visits'));
+        $this->assertEquals(['La que no', 'La que hubo'], array_column($rows, 'reason'));
+        $this->assertTrue($rows[0]['ismissed']);
+        $this->assertFalse($rows[0]['seal']);
+        $this->assertEquals(1, $rows[1]['seal']['number']);
+        $this->assertTrue($page['chain']['whole']);
+        $export = doorview::export_rows();
+        $this->assertSame('', $export[0]['opened']);
+        $this->assertNotSame('', $export[0]['agreed']);
+        $this->assertSame('', $export[1]['agreed']);
     }
 
     /**

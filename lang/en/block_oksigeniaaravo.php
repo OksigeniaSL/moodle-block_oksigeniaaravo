@@ -158,6 +158,7 @@ $string['doorclosenow'] = 'Close the door now';
 $string['doorcloses'] = 'and it closes by itself at {$a}';
 $string['doorclosing'] = 'Closing…';
 $string['doorcol_actions'] = 'Actions';
+$string['doorcol_agreed'] = 'Agreed for';
 $string['doorcol_closed'] = 'Closed';
 $string['doorcol_hash'] = 'Hash';
 $string['doorcol_how'] = 'How it closed';
@@ -173,6 +174,7 @@ $string['doordownload'] = 'Download the visits';
 $string['doorempty'] = 'The door has not been opened yet. Every visit will be here, written down and sealed.';
 $string['doorfile'] = 'visits';
 $string['doorhow_client'] = 'The management closed it';
+$string['doorhow_missed'] = 'It did not open';
 $string['doorhow_provider'] = '{$a} closed it';
 $string['doorhow_timer'] = 'The clock closed it';
 $string['doorhowlong'] = 'For how long? Choosing it opens the door.';
@@ -183,6 +185,7 @@ $string['doorkind_other'] = 'Something else';
 $string['doorkind_requested'] = 'Something I asked for';
 $string['doorkind_review'] = 'The review';
 $string['doorlast'] = 'Last time, on {$a->day}, {$a->spent}: “{$a->reason}”. {$a->how}.';
+$string['doormissed'] = 'It was agreed for that time, and the door did not open.';
 $string['doormonthone'] = '1 visit · open {$a}';
 $string['doormonthtotal'] = '{$a->n} visits · open {$a->spent}';
 $string['doornext'] = 'It opens by itself on {$a->day} at {$a->time} and closes at {$a->until}, for “{$a->reason}”.';
@@ -212,8 +215,19 @@ $string['doorrole_desc'] = 'The role the account has in the whole site while the
 $string['doorscope'] = 'This is the door of our accounts in your platform. Entering the server does not go through here; the work we do in it is written down in the register.';
 $string['doorscopeshort'] = 'It is the door of our accounts; the server goes apart.';
 $string['doorseal'] = 'Seal no. {$a}';
+$string['doorsealed'] = 'Visit no. {$a->number}: {$a->reason}
+
+Opened: {$a->opened}
+Closed: {$a->closed}. {$a->how}.
+Who came in: {$a->who}
+Actions in the logs: {$a->actions}
+
+Its mark: {$a->hash}
+
+Keep this message. In the page of the visits, this visit has to carry this same mark: if one day it carries another, or the visit is not there, it was changed or taken away after it closed.';
+$string['doorsealed_subject'] = 'The access door has closed: visit no. {$a}';
 $string['doorsealhash'] = 'Its mark';
-$string['doorsealhelp'] = 'The mark comes from the facts of the visit and from the mark of the one before it. If a visit is changed and all the ones after it are not made again, it stops matching.';
+$string['doorsealhelp'] = 'The mark comes from the facts of the visit and from the mark of the one before it. If a visit is changed and all the ones after it are not made again, it stops matching. When the door closes, the mark is also sent to whoever looks after it: compare it with that message.';
 $string['doorsealprev'] = 'The mark of the visit before';
 $string['doorseconds'] = '{$a} s';
 $string['doorsetadmin'] = 'The door does not close these accounts, because they are site administrators: {$a}';
@@ -222,6 +236,7 @@ $string['doorsomeone'] = 'someone of the management';
 $string['doorspent'] = '{$a->spent} of {$a->planned}';
 $string['doortag_broken'] = 'Does not match';
 $string['doortag_emergency'] = 'Emergency';
+$string['doortag_missed'] = 'It did not open';
 $string['doortag_now'] = 'Right now';
 $string['doortimes'] = '{$a->from} to {$a->to}';
 $string['doorunknown'] = 'What was done is not known: when the door closed, the site had no logs to read.';
@@ -234,6 +249,7 @@ $string['doorwhichhour'] = 'At what time? Choosing it moves the visit.';
 $string['event_door_closed'] = 'Access door closed';
 $string['event_door_opened'] = 'Access door opened';
 $string['messageprovider:doornotice'] = 'The provider\'s access door';
+$string['messageprovider:doorsealed'] = 'Each visit through the provider\'s access door, with its mark';
 $string['oksigeniaaravo:door'] = 'Open and close the provider\'s access door';
 $string['privacy:metadata:door'] = 'The visits through the provider\'s access door.';
 $string['privacy:metadata:door:openedat'] = 'When the door opened.';

@@ -1912,8 +1912,9 @@
     color: var(--bs-emphasis-color, #1d2125);
 }
 
-/* Not sealed yet, or no longer matching: the postmark in dashes. */
+/* Not sealed yet, no longer matching, or agreed and never opened: the postmark in dashes. */
 .block-oksigeniaaravo-register .aravo-visit.is-now .aravo-postmark-edge,
+.block-oksigeniaaravo-register .aravo-visit.is-missed .aravo-postmark-edge,
 .block-oksigeniaaravo-register .aravo-visit.is-broken .aravo-postmark-edge {
     stroke-dasharray: 7 8;
 }

@@ -35,7 +35,7 @@
       the present (Unix times) and the whole time, in seconds; format - hm, h, m and s, with H, M and S where the figures
       go; closing - what is said when the time is up; close - action, sesskey and id of the form, or false
     * When it is closed: nobody - that the account is suspended; last - the last visit, or empty; next - the visit
-      agreed, or false: weekday, day, text and change (action, sesskey, id, days: value, weekday, day, checked; hours:
+      agreed that comes first, or false: weekday and day; nexts - the visits agreed, soonest first: text and change (action, sesskey, id, days: value, weekday, day, checked; hours:
       value, name and until: what is said of the hour agreed, or empty), or false; open - action, sesskey, kinds (value, name)
       and hours (value, name, until), or false
     * warnings - the accounts of the setting that this door does not close, one text each; none, most times
@@ -46,8 +46,8 @@
         "onpage": false, "state": "closed", "isopen": false, "isemergency": false, "hascome": false, "title": "The door is closed", "just": "",
         "nobody": "The account of Oksigenia is suspended: nobody can come in with it.",
         "last": "Last time, on Saturday 21 November, 46 min: “The database did not answer”. The provider closed it.",
-        "next": {"weekday": "Tue", "day": "15", "text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
-            "change": false},
+        "next": {"weekday": "Tue", "day": "15"}, "nexts": [{"text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
+            "change": false}],
         "warnings": [], "open": {"action": "https://example.com/door.php", "sesskey": "abc",
             "kinds": [{"value": "requested", "name": "Something I asked for"}, {"value": "other", "name": "Something else"}],
             "hours": [{"value": 1, "name": "1 h", "until": "until 12:30"},
@@ -124,7 +124,7 @@
             {{/close}}
         {{/isopen}}
         {{^isopen}}
-            {{#next}}
+            {{#nexts}}
                 <div class="aravo-door-next">
                     <p>{{text}}</p>
                     {{#change}}
@@ -149,7 +149,7 @@
                         </details>
                     {{/change}}
                 </div>
-            {{/next}}
+            {{/nexts}}
             {{#last}}<p class="aravo-door-last">{{last}}</p>{{/last}}
             {{#open}}
                 <details class="aravo-door-fold aravo-door-opener">

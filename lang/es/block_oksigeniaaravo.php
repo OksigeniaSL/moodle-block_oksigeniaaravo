@@ -158,6 +158,7 @@ $string['doorclosenow'] = 'Cerrar la puerta ya';
 $string['doorcloses'] = 'y se cierra sola a las {$a}';
 $string['doorclosing'] = 'Cerrándose…';
 $string['doorcol_actions'] = 'Acciones';
+$string['doorcol_agreed'] = 'Acordada para';
 $string['doorcol_closed'] = 'Se cerró';
 $string['doorcol_hash'] = 'Huella';
 $string['doorcol_how'] = 'Cómo se cerró';
@@ -173,6 +174,7 @@ $string['doordownload'] = 'Descargar las visitas';
 $string['doorempty'] = 'La puerta todavía no se ha abierto. Cada visita quedará aquí, escrita y sellada.';
 $string['doorfile'] = 'visitas';
 $string['doorhow_client'] = 'La cerró la gestión';
+$string['doorhow_missed'] = 'No se abrió';
 $string['doorhow_provider'] = 'La cerró {$a}';
 $string['doorhow_timer'] = 'La cerró el reloj';
 $string['doorhowlong'] = '¿Cuánto rato? Al elegirlo se abre.';
@@ -183,6 +185,7 @@ $string['doorkind_other'] = 'Otra cosa';
 $string['doorkind_requested'] = 'Algo que he pedido';
 $string['doorkind_review'] = 'La revisión';
 $string['doorlast'] = 'La última vez, el {$a->day}, {$a->spent}: «{$a->reason}». {$a->how}.';
+$string['doormissed'] = 'Estaba acordada para esa hora, y la puerta no se abrió.';
 $string['doormonthone'] = '1 visita · abierta {$a}';
 $string['doormonthtotal'] = '{$a->n} visitas · abierta {$a->spent}';
 $string['doornext'] = 'Se abre sola el {$a->day} a las {$a->time} y se cierra a las {$a->until}, para «{$a->reason}».';
@@ -212,8 +215,19 @@ $string['doorrole_desc'] = 'El rol que tiene la cuenta en todo el sitio mientras
 $string['doorscope'] = 'Esta puerta es la de nuestras cuentas en tu plataforma. Las entradas al servidor no pasan por aquí; los trabajos que hacemos en él se apuntan en el registro.';
 $string['doorscopeshort'] = 'Es la puerta de nuestras cuentas; el servidor va aparte.';
 $string['doorseal'] = 'Sello n.º {$a}';
+$string['doorsealed'] = 'Visita n.º {$a->number}: {$a->reason}
+
+Se abrió: {$a->opened}
+Se cerró: {$a->closed}. {$a->how}.
+Quién entró: {$a->who}
+Acciones en los registros: {$a->actions}
+
+Su huella: {$a->hash}
+
+Guarda este mensaje. En la página de las visitas, esta visita tiene que llevar esta misma huella: si un día lleva otra o la visita no está, se cambió o se quitó después de cerrarse.';
+$string['doorsealed_subject'] = 'La puerta de acceso se ha cerrado: visita n.º {$a}';
 $string['doorsealhash'] = 'Su huella';
-$string['doorsealhelp'] = 'La huella sale de los datos de la visita y de la huella de la anterior. Si se cambia una visita y no se rehacen todas las de después, deja de cuadrar.';
+$string['doorsealhelp'] = 'La huella sale de los datos de la visita y de la huella de la anterior. Si se cambia una visita y no se rehacen todas las de después, deja de cuadrar. Al cerrarse la puerta, la huella se manda también a quien la lleva: compárala con la de ese mensaje.';
 $string['doorsealprev'] = 'La huella de la visita anterior';
 $string['doorseconds'] = '{$a} s';
 $string['doorsetadmin'] = 'La puerta no cierra estas cuentas, porque son de administración del sitio: {$a}';
@@ -222,6 +236,7 @@ $string['doorsomeone'] = 'alguien de la gestión';
 $string['doorspent'] = '{$a->spent} de {$a->planned}';
 $string['doortag_broken'] = 'No cuadra';
 $string['doortag_emergency'] = 'Emergencia';
+$string['doortag_missed'] = 'No se abrió';
 $string['doortag_now'] = 'Ahora mismo';
 $string['doortimes'] = '{$a->from} a {$a->to}';
 $string['doorunknown'] = 'No se sabe qué hizo: al cerrarse la puerta, la plataforma no tenía registros que leer.';
@@ -234,6 +249,7 @@ $string['doorwhichhour'] = '¿A qué hora? Al elegirla queda cambiado.';
 $string['event_door_closed'] = 'Puerta de acceso cerrada';
 $string['event_door_opened'] = 'Puerta de acceso abierta';
 $string['messageprovider:doornotice'] = 'La puerta de acceso del proveedor';
+$string['messageprovider:doorsealed'] = 'Cada visita por la puerta de acceso del proveedor, con su huella';
 $string['oksigeniaaravo:door'] = 'Abrir y cerrar la puerta de acceso del proveedor';
 $string['privacy:metadata:door'] = 'Las visitas por la puerta de acceso del proveedor.';
 $string['privacy:metadata:door:openedat'] = 'Cuándo se abrió la puerta.';

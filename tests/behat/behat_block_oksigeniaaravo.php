@@ -87,4 +87,25 @@ class behat_block_oksigeniaaravo extends behat_base {
     public function i_am_on_the_support_hours_register_page(): void {
         $this->getSession()->visit($this->locate_path('/blocks/oksigeniaaravo/index.php'));
     }
+
+    /**
+     * Goes to the page of the visits through the access door.
+     *
+     * @When I go to the visits through the access door
+     * @return void
+     */
+    public function i_go_to_the_visits_through_the_access_door(): void {
+        $this->getSession()->visit($this->locate_path('/blocks/oksigeniaaravo/visits.php'));
+    }
+
+    /**
+     * Opens the access door, as the site's administrator.
+     *
+     * @Given the access door is open for :hours hours
+     * @param string $hours For how long.
+     * @return void
+     */
+    public function the_access_door_is_open(string $hours): void {
+        \block_oksigeniaaravo\local\door::open('requested', 'Install a plugin', (int) $hours, (int) get_admin()->id);
+    }
 }

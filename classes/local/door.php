@@ -25,8 +25,9 @@ namespace block_oksigeniaaravo\local;
  *
  * Each closed visit carries the hash of the one before it. That shows a visit changed on its own afterwards; it does not
  * prove that nobody touched anything: whoever has the database can make the whole chain again, or take the last visit
- * away. Nor does the door stop a provider with a wide role from making another account while it is open: that is seen in
- * what the visit did.
+ * away. What they cannot change is the message with the visit and its hash that the client gets when it closes. Nor does
+ * the door stop a provider with a wide role from making another account while it is open: that is seen in what the visit
+ * did.
  *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -168,6 +169,16 @@ class door {
     public static function history(int $limit = 0): array {
         global $DB;
         return $DB->get_records_select(self::TABLE, 'openedat > 0', [], 'openedat DESC, id DESC', '*', 0, $limit);
+    }
+
+    /**
+     * The agreed visits that nobody could open in their time.
+     *
+     * @return \stdClass[]
+     */
+    public static function missed(): array {
+        global $DB;
+        return $DB->get_records(self::TABLE, ['closedhow' => 'missed'], 'scheduledat DESC, id DESC');
     }
 
     /**
@@ -355,6 +366,18 @@ class door {
     }
 
     /**
+     * Somebody logs in: if it is an account of the provider, that it has come in is written down there and then.
+     *
+     * @param \core\event\user_loggedin $event The login.
+     * @return void
+     */
+    public static function logged_in(\core\event\user_loggedin $event): void {
+        if (self::is_account((string) ($event->other['username'] ?? ''))) {
+            self::let_in((int) $event->userid);
+        }
+    }
+
+    /**
      * The accounts that have come in during a visit.
      *
      * @param \stdClass $visit The visit.
@@ -430,7 +453,7 @@ class door {
         $visit = $DB->get_record(self::TABLE, ['id' => $row->id], '*', MUST_EXIST);
         \block_oksigeniaaravo\event\door_opened::create_from_visit($visit)->trigger();
         if ($visit->kind === 'emergency' || $visit->scheduledat) {
-            self::tell_the_client($visit);
+            doorpost::opened($visit);
         }
         return $row->id;
     }
@@ -462,6 +485,7 @@ class door {
         $visit->hash = self::hash_of($visit);
         $DB->update_record(self::TABLE, $visit);
         \block_oksigeniaaravo\event\door_closed::create_from_visit($visit)->trigger();
+        doorpost::closed($visit);
     }
 
     /**
@@ -564,41 +588,6 @@ class door {
             $facts[$field] = (string) $visit->$field;
         }
         return hash('sha256', json_encode($facts));
-    }
-
-    /**
-     * Tells the client's people that the door is open, at once.
-     *
-     * @param \stdClass $visit The visit.
-     * @return void
-     */
-    private static function tell_the_client(\stdClass $visit): void {
-        $accounts = self::accounts();
-        $people = get_users_by_capability(\context_system::instance(), 'block/oksigeniaaravo:door') + get_admins();
-        foreach ($people as $user) {
-            if (isset($accounts[$user->id])) {
-                continue;
-            }
-            // In the language of whoever receives it.
-            $language = force_current_language($user->lang);
-            $message = new \core\message\message();
-            $message->component = 'block_oksigeniaaravo';
-            $message->name = 'doornotice';
-            $message->userfrom = \core_user::get_noreply_user();
-            $message->userto = $user;
-            $message->subject = get_string('doornotice_subject', 'block_oksigeniaaravo');
-            $message->fullmessage = get_string(
-                $visit->kind === 'emergency' ? 'doornotice_emergency' : 'doornotice_review',
-                'block_oksigeniaaravo',
-                (object) ['reason' => $visit->reason, 'until' => userdate($visit->closesat, '', $user->timezone)]
-            );
-            $message->fullmessageformat = FORMAT_PLAIN;
-            $message->fullmessagehtml = '';
-            $message->smallmessage = $message->subject;
-            $message->notification = 1;
-            force_current_language($language);
-            message_send($message);
-        }
     }
 
     /**

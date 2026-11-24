@@ -63,6 +63,7 @@ class doorview {
             'hascome' => false,
             'just' => '',
             'next' => false,
+            'nexts' => [],
             'open' => false,
             'close' => false,
             'last' => '',
@@ -82,9 +83,12 @@ class doorview {
             unset($SESSION->block_oksigeniaaravo_justclosed);
         }
         $context['last'] = self::last_line();
-        $planned = door::planned();
-        if ($planned) {
-            $context['next'] = self::next_part(reset($planned), $operates);
+        foreach (door::planned() as $visit) {
+            $context['nexts'][] = self::next_part($visit, $operates);
+        }
+        if ($context['nexts']) {
+            $first = $context['nexts'][0];
+            $context['next'] = ['weekday' => $first['weekday'], 'day' => $first['day']];
         }
         if ($operates) {
             $context['open'] = self::opener();
@@ -245,26 +249,34 @@ class doorview {
      */
     public static function page(int $userid): array {
         $broken = door::broken();
-        $visits = door::history();
+        $visits = self::visits();
         $months = [];
         $closed = 0;
         foreach ($visits as $visit) {
-            $closed += $visit->closedat ? 1 : 0;
-            $key = userdate($visit->openedat, '%Y-%m', 99, false);
+            $when = self::when($visit);
+            $key = userdate($when, '%Y-%m', 99, false);
             if (!isset($months[$key])) {
-                $months[$key] = ['name' => userdate($visit->openedat, get_string('monthyearformat', 'block_oksigeniaaravo')),
-                    'minutes' => 0, 'visits' => []];
+                $months[$key] = ['name' => userdate($when, get_string('monthyearformat', 'block_oksigeniaaravo')),
+                    'minutes' => 0, 'happened' => 0, 'visits' => []];
             }
+            if ($visit->closedhow === 'missed') {
+                $months[$key]['visits'][] = self::missed_row($visit);
+                continue;
+            }
+            $closed += $visit->closedat ? 1 : 0;
+            $months[$key]['happened']++;
             $months[$key]['minutes'] += self::minutes_open($visit);
             $months[$key]['visits'][] = self::visit_row($visit, $broken);
         }
         $list = [];
         foreach ($months as $month) {
-            $n = count($month['visits']);
+            $n = $month['happened'];
             $spent = minutes::format($month['minutes']);
-            $list[] = ['name' => $month['name'], 'visits' => $month['visits'], 'total' => $n === 1
-                ? get_string('doormonthone', 'block_oksigeniaaravo', $spent)
-                : get_string('doormonthtotal', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent])];
+            $total = get_string('doormonthtotal', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent]);
+            if ($n < 2) {
+                $total = $n ? get_string('doormonthone', 'block_oksigeniaaravo', $spent) : '';
+            }
+            $list[] = ['name' => $month['name'], 'visits' => $month['visits'], 'total' => $total];
         }
         $chain = false;
         if ($broken) {
@@ -274,10 +286,61 @@ class doorview {
         } else if ($closed) {
             $chain = ['whole' => true, 'text' => get_string('doorchainwhole', 'block_oksigeniaaravo', $closed)];
         }
-        return ['door' => self::door(true, $userid), 'doorbroken' => self::broken_setup($userid), 'chain' => $chain, 'months' => $list, 'downloads' => [],
+        return ['door' => self::door(true, $userid), 'doorbroken' => self::broken_setup($userid), 'chain' => $chain,
+            'months' => $list, 'downloads' => [],
             'empty' => $visits ? '' : get_string('doorempty', 'block_oksigeniaaravo'),
             'scope' => get_string('doorscope', 'block_oksigeniaaravo'),
             'registerurl' => (new \moodle_url('/blocks/oksigeniaaravo/index.php'))->out(false)];
+    }
+
+    /**
+     * The visits that happened, are happening or were missed, newest first.
+     *
+     * @return \stdClass[]
+     */
+    private static function visits(): array {
+        $visits = array_merge(door::history(), door::missed());
+        usort($visits, static function (\stdClass $a, \stdClass $b): int {
+            return [self::when($b), $b->id] <=> [self::when($a), $a->id];
+        });
+        return $visits;
+    }
+
+    /**
+     * When a visit happened or, if it was missed, when it was agreed for.
+     *
+     * @param \stdClass $visit The visit.
+     * @return int
+     */
+    private static function when(\stdClass $visit): int {
+        return (int) ($visit->openedat ?: $visit->scheduledat);
+    }
+
+    /**
+     * On the page, a visit that was agreed and that nobody could open in its time.
+     *
+     * @param \stdClass $visit The visit.
+     * @return array
+     */
+    private static function missed_row(\stdClass $visit): array {
+        $when = (int) $visit->scheduledat;
+        return [
+            'weekday' => userdate($when, '%a'),
+            'day' => userdate($when, '%d'),
+            'date' => userdate($when, get_string('strftimedate', 'langconfig')),
+            'ismissed' => true,
+            'isnow' => false,
+            'isemergency' => false,
+            'isbroken' => false,
+            'reason' => $visit->reason,
+            'times' => get_string('doortimes', 'block_oksigeniaaravo', (object) [
+                'from' => self::clock($when), 'to' => self::clock($when + $visit->hours * HOURSECS)]),
+            'howtext' => '',
+            'did' => false,
+            'nothing' => get_string('doormissed', 'block_oksigeniaaravo'),
+            'work' => false,
+            'seal' => false,
+        ];
     }
 
     /**
@@ -307,6 +370,7 @@ class doorview {
             'weekday' => userdate($visit->openedat, '%a'),
             'day' => userdate($visit->openedat, '%d'),
             'date' => userdate($visit->openedat, get_string('strftimedate', 'langconfig')),
+            'ismissed' => false,
             'isnow' => $isnow,
             'isemergency' => $visit->kind === 'emergency',
             'isbroken' => in_array((int) $visit->seq, $broken, true),
@@ -338,17 +402,20 @@ class doorview {
      */
     public static function export_rows(): array {
         $rows = [];
-        foreach (door::history() as $visit) {
+        $format = get_string('strftimedatetimeshort', 'langconfig');
+        foreach (self::visits() as $visit) {
+            $happened = $visit->closedhow !== 'missed';
             $summary = json_decode((string) $visit->summary, true) ?: ['total' => 0, 'people' => []];
             $rows[] = [
-                'opened' => userdate($visit->openedat, get_string('strftimedatetimeshort', 'langconfig')),
-                'closed' => $visit->closedat ? userdate($visit->closedat, get_string('strftimedatetimeshort', 'langconfig')) : '',
+                'agreed' => $visit->scheduledat ? userdate($visit->scheduledat, $format) : '',
+                'opened' => $happened ? userdate($visit->openedat, $format) : '',
+                'closed' => $happened && $visit->closedat ? userdate($visit->closedat, $format) : '',
                 'kind' => get_string('doorkind_' . $visit->kind, 'block_oksigeniaaravo'),
                 'reason' => $visit->reason,
                 'people' => implode(', ', $summary['people']),
-                'openedby' => self::opened($visit, false),
+                'openedby' => $happened ? self::opened($visit, false) : '',
                 'how' => $visit->closedat ? self::how($visit) : '',
-                'actions' => (int) $summary['total'],
+                'actions' => $happened && ($summary['known'] ?? true) ? (int) $summary['total'] : '',
                 'hash' => (string) $visit->hash,
             ];
         }
@@ -383,7 +450,7 @@ class doorview {
      * @param \stdClass $visit The visit.
      * @return string
      */
-    private static function how(\stdClass $visit): string {
+    public static function how(\stdClass $visit): string {
         return get_string('doorhow_' . $visit->closedhow, 'block_oksigeniaaravo', self::provider());
     }
 

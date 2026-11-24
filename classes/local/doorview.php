@@ -353,13 +353,13 @@ class doorview {
     }
 
     /**
-     * How long a visit took so far.
+     * How long a visit took so far, a minute at least.
      *
      * @param \stdClass $visit The visit.
      * @return string
      */
     private static function spent(\stdClass $visit): string {
-        return minutes::format((int) round(((int) ($visit->closedat ?: time()) - (int) $visit->openedat) / MINSECS));
+        return minutes::format((int) max(1, ceil(((int) ($visit->closedat ?: time()) - (int) $visit->openedat) / MINSECS)));
     }
 
     /**

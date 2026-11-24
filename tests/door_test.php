@@ -146,22 +146,21 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
-     * The clock closes what is over; a service key works only while the door is open, even if the clock is late.
+     * The clock closes what is over, and leaves the service keys as they are: Moodle deletes an expired one for good.
      */
     public function test_the_clock(): void {
         global $DB;
         $token = $this->make_token();
+        $until = $DB->get_field('external_tokens', 'validuntil', ['id' => $token]);
         door::tick();
-        $this->assertLessThan(time(), (int) $DB->get_field('external_tokens', 'validuntil', ['id' => $token]));
         $id = door::open('requested', 'Algo', 1, 0);
-        $this->assertEquals(door::current()->closesat, $DB->get_field('external_tokens', 'validuntil', ['id' => $token]));
         door::tick(time() + HOURSECS - 60);
         $this->assertNotNull(door::current());
         door::tick(time() + HOURSECS + 1);
         $this->assertNull(door::current());
         $this->assertFalse($this->is_usable($this->daniel));
         $this->assertEquals('timer', $DB->get_field(door::TABLE, 'closedhow', ['id' => $id]));
-        $this->assertLessThan(time(), (int) $DB->get_field('external_tokens', 'validuntil', ['id' => $token]));
+        $this->assertEquals($until, $DB->get_field('external_tokens', 'validuntil', ['id' => $token]));
     }
 
     /**
@@ -186,6 +185,43 @@ final class door_test extends \advanced_testcase {
         // Anybody else is let through.
         $this->setUser($this->manager);
         block_oksigeniaaravo_after_require_login();
+    }
+
+    /**
+     * The same with a function of the web services; with the door open, the function runs and who came in is written down.
+     */
+    public function test_the_web_services(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/blocks/oksigeniaaravo/lib.php');
+        $id = door::open('requested', 'Algo', 1, 0);
+        $this->assertFalse(doorview::door(false, (int) $this->manager->id)['hascome']);
+        $this->setUser($this->ana);
+        $this->assertFalse(block_oksigeniaaravo_override_webservice_execution((object) ['name' => 'x'], []));
+        $this->assertTrue(doorview::door(false, (int) $this->manager->id)['hascome']);
+        $DB->set_field(door::TABLE, 'closesat', time() - 1, ['id' => $id]);
+        try {
+            block_oksigeniaaravo_override_webservice_execution((object) ['name' => 'x'], []);
+            $this->fail('It should have been refused.');
+        } catch (\moodle_exception $e) {
+            $this->assertEquals('doorclosed', $e->errorcode);
+        }
+        $this->assertNull(door::current());
+        $this->assertStringContainsString('Ana', $DB->get_field(door::TABLE, 'summary', ['id' => $id]));
+        $this->setUser($this->manager);
+        $this->assertFalse(block_oksigeniaaravo_override_webservice_execution((object) ['name' => 'x'], []));
+    }
+
+    /**
+     * An administrator looking as an account of the provider is not the account coming in.
+     */
+    public function test_logged_in_as(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/blocks/oksigeniaaravo/lib.php');
+        $this->setAdminUser();
+        door::open('requested', 'Algo', 1, 0);
+        \core\session\manager::loginas($this->daniel->id, \context_system::instance(), false);
+        block_oksigeniaaravo_after_require_login();
+        $this->assertFalse(doorview::door(false, (int) $this->manager->id)['hascome']);
     }
 
     /**
@@ -258,7 +294,7 @@ final class door_test extends \advanced_testcase {
         $context = doorview::door(false, (int) $this->manager->id);
         $this->assertFalse($context['hascome']);
         $this->assertEquals(get_string('dooropen', 'block_oksigeniaaravo'), $context['title']);
-        $DB->set_field('user', 'currentlogin', time(), ['id' => $this->ana->id]);
+        $this->assertTrue(door::let_in((int) $this->ana->id));
         $context = doorview::door(false, (int) $this->manager->id);
         $this->assertTrue($context['hascome']);
         $this->assertStringContainsString('Ana', $context['who']);

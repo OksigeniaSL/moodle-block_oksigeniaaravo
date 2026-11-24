@@ -33,6 +33,7 @@
         <FIELD NAME="closesat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the clock closes it."/>
         <FIELD NAME="closedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When it closed, or 0 while open or planned."/>
         <FIELD NAME="closedhow" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="timer, client, provider or missed; empty while planned or open."/>
+        <FIELD NAME="people" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="The accounts that came in, by id, with commas."/>
         <FIELD NAME="summary" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Who came in and what was done while it was open, from the log (JSON)."/>
         <FIELD NAME="seq" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The visit's number in the chain of closed ones, or 0."/>
         <FIELD NAME="prevhash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="The hash of the visit closed before it."/>

@@ -149,7 +149,8 @@ class door {
     }
 
     /**
-     * Closes the door: no session, no role, no service key, and the accounts suspended. What was done is written down.
+     * Closes the door: no session, no role, and the accounts suspended, so no service key works. What was done is written
+     * down.
      *
      * @param int $id The visit.
      * @param string $how How it closed: timer, client or provider.
@@ -267,25 +268,66 @@ class door {
     }
 
     /**
-     * Who of the provider's accounts has come in since the door opened, by the site's own marks: a web login, a page or a
-     * call with a service key.
+     * Whether a username is one of the provider's accounts, with no query: it is asked in every page of every user.
      *
-     * @param \stdClass $visit The visit going on.
+     * @param string $username The username.
+     * @return bool
+     */
+    public static function is_account(string $username): bool {
+        $names = preg_split('/[\s,;]+/', (string) get_config('block_oksigeniaaravo', 'dooraccounts'), -1, PREG_SPLIT_NO_EMPTY);
+        return $username !== '' && in_array($username, array_map('core_text::strtolower', $names), true);
+    }
+
+    /**
+     * An account of the provider is about to open a page or run a function of the web services: with the door open, that it
+     * has come in is written down; with its time up, the door closes there and then, whether or not cron runs.
+     *
+     * @param int $userid The account.
+     * @return bool Whether it may go on.
+     */
+    public static function let_in(int $userid): bool {
+        global $DB;
+        if (!isset(self::accounts()[$userid])) {
+            return true;
+        }
+        self::tick();
+        $visit = self::current();
+        if (!$visit) {
+            return false;
+        }
+        if (!in_array($userid, self::people($visit), true)) {
+            $lock = self::lock();
+            try {
+                $visit = $DB->get_record(self::TABLE, ['id' => $visit->id], '*', MUST_EXIST);
+                $people = array_unique(array_merge(self::people($visit), [$userid]));
+                if (!$visit->closedat) {
+                    $DB->set_field(self::TABLE, 'people', implode(',', $people), ['id' => $visit->id]);
+                }
+            } finally {
+                $lock->release();
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The accounts that have come in during a visit.
+     *
+     * @param \stdClass $visit The visit.
+     * @return int[]
+     */
+    private static function people(\stdClass $visit): array {
+        return array_map('intval', array_filter(explode(',', (string) $visit->people)));
+    }
+
+    /**
+     * Who of the provider's accounts has come in since the door opened.
+     *
+     * @param \stdClass $visit The visit.
      * @return \stdClass[] The accounts, by id.
      */
     public static function came_in(\stdClass $visit): array {
-        global $DB;
-        $from = (int) $visit->openedat;
-        return array_filter(self::accounts(), static function ($account) use ($DB, $from): bool {
-            if (max($account->lastaccess, $account->currentlogin) >= $from) {
-                return true;
-            }
-            return $DB->record_exists_select(
-                'external_tokens',
-                'userid = ? AND lastaccess >= ?',
-                [$account->id, $from]
-            );
-        });
+        return array_intersect_key(self::accounts(), array_flip(self::people($visit)));
     }
 
     /**
@@ -325,7 +367,7 @@ class door {
         }
         $row = (object) ['kind' => $visit->kind, 'reason' => $visit->reason, 'hours' => (int) $visit->hours,
             'openedby' => (int) $visit->openedby, 'scheduledat' => (int) $visit->scheduledat, 'openedat' => $now,
-            'closesat' => $now + $visit->hours * HOURSECS, 'closedhow' => ''];
+            'closesat' => $now + $visit->hours * HOURSECS, 'closedhow' => '', 'people' => ''];
         if (!empty($visit->id)) {
             $row->id = (int) $visit->id;
             $DB->update_record(self::TABLE, $row);
@@ -340,8 +382,6 @@ class door {
             if ($roleid) {
                 role_assign($roleid, $account->id, $context->id, 'block_oksigeniaaravo', $row->id);
             }
-            // A service key of the account works only while the door is open, even if nothing else runs on time.
-            $DB->set_field('external_tokens', 'validuntil', $row->closesat, ['userid' => $account->id]);
         }
         $visit = $DB->get_record(self::TABLE, ['id' => $row->id], '*', MUST_EXIST);
         \block_oksigeniaaravo\event\door_opened::create_from_visit($visit)->trigger();
@@ -381,7 +421,7 @@ class door {
     }
 
     /**
-     * Takes everything away from the accounts: role, sessions, keys, and the account itself.
+     * Takes everything away from the accounts: role, sessions, keys of the feeds, and the account itself.
      *
      * @param int[] $userids The accounts.
      * @return void
@@ -390,7 +430,8 @@ class door {
         global $DB;
         foreach ($userids as $userid) {
             role_unassign_all(['userid' => $userid, 'component' => 'block_oksigeniaaravo']);
-            $DB->set_field_select('external_tokens', 'validuntil', time() - 1, 'userid = ?', [$userid]);
+            // The keys of the web services stay as they are: a suspended account cannot use them, and Moodle deletes for good
+            // an expired one as soon as somebody tries it, so the next visit would have none. Those of the feeds go.
             $DB->delete_records('user_private_key', ['userid' => $userid]);
             if (!$DB->get_field('user', 'suspended', ['id' => $userid])) {
                 self::suspend($userid, 1);

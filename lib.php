@@ -35,19 +35,40 @@ function block_oksigeniaaravo_oksigenia_work(int $userid): array {
 }
 
 /**
- * The clock of the access door in every page: when the time is up the door closes there and then, whether or not the
- * scheduled tasks run on time, and the provider's account is sent out.
+ * The access door in every page of the provider's accounts: that they came in is written down, and when the time is up the
+ * door closes there and then, and they are sent out, whether or not the scheduled tasks run on time.
  *
  * @return void
  */
 function block_oksigeniaaravo_after_require_login(): void {
     global $USER;
-    if (empty($USER->id) || !isset(\block_oksigeniaaravo\local\door::accounts()[$USER->id])) {
+    if (empty($USER->username) || !\block_oksigeniaaravo\local\door::is_account($USER->username)) {
         return;
     }
-    \block_oksigeniaaravo\local\door::tick();
-    if (!\block_oksigeniaaravo\local\door::current()) {
+    // An administrator looking as that account is not the account coming in.
+    if (\core\session\manager::is_loggedinas()) {
+        return;
+    }
+    if (!\block_oksigeniaaravo\local\door::let_in((int) $USER->id)) {
         require_logout();
         throw new \moodle_exception('doorclosed', 'block_oksigeniaaravo', new \moodle_url('/'));
     }
+}
+
+/**
+ * The same in every function of the web services, before it runs.
+ *
+ * @param stdClass $function The function.
+ * @param array $params Its parameters.
+ * @return bool False, so that the function runs as it is.
+ */
+function block_oksigeniaaravo_override_webservice_execution($function, $params) {
+    global $USER;
+    if (empty($USER->username) || !\block_oksigeniaaravo\local\door::is_account($USER->username)) {
+        return false;
+    }
+    if (!\core\session\manager::is_loggedinas() && !\block_oksigeniaaravo\local\door::let_in((int) $USER->id)) {
+        throw new \moodle_exception('doorclosed', 'block_oksigeniaaravo');
+    }
+    return false;
 }

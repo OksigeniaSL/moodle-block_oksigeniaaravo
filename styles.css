@@ -1473,6 +1473,34 @@
     color: var(--bs-emphasis-color, #1d2125);
 }
 
+/* Open, it is the title of its form and folds it: never a button that looks like the one that opens the door. */
+.block-oksigeniaaravo .aravo-door-fold[open] > summary.btn-outline-primary,
+.block-oksigeniaaravo .aravo-door-fold[open] > summary.btn-outline-primary:hover,
+.block-oksigeniaaravo .aravo-door-fold[open] > summary.btn-outline-primary:focus,
+.block-oksigeniaaravo .aravo-door-fold[open] > summary.btn-outline-primary:active {
+    padding-left: 0;
+    padding-right: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--bs-emphasis-color, #1d2125);
+}
+
+.block-oksigeniaaravo .aravo-door-fold[open] > summary::after {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: 0.6rem;
+    border: solid currentcolor;
+    border-width: 0.14rem 0 0 0.14rem;
+    vertical-align: -0.05em;
+    transform: rotate(45deg);
+}
+
+.block-oksigeniaaravo .aravo-door-opener[open] > .aravo-door-form {
+    margin-top: 0.4rem;
+}
+
 .block-oksigeniaaravo .aravo-door-form {
     margin-top: 0.9rem;
 }
@@ -1601,23 +1629,23 @@
 }
 
 .block-oksigeniaaravo .btn.aravo-door-hour:hover,
-.block-oksigeniaaravo .btn.aravo-door-hour:focus,
-.block-oksigeniaaravo .btn.aravo-door-hour.is-usual {
+.block-oksigeniaaravo .btn.aravo-door-hour:focus {
     box-shadow: inset 0 0 0 1.5px var(--aravo-accent);
 }
 
 .block-oksigeniaaravo .aravo-door-days {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 3.5rem);
+    justify-content: start;
+    gap: 0.4rem;
 }
 
 .block-oksigeniaaravo .aravo-door-day > span {
     flex-direction: column;
     justify-content: center;
-    width: 3.5rem;
     min-height: 4.25rem;
-    padding: 0.3rem;
+    padding: 0.3rem 0.1rem;
     line-height: 1.1;
 }
 

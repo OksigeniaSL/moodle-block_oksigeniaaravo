@@ -30,11 +30,12 @@
       (total, and actions: name and count, the most frequent first) or nothing (what is said instead), work (url and text)
       or false, seal (number, short, hash, prev) or false
     * downloads - url and name; empty - what is said with no visit yet, or empty; scope - what this door covers
+    * registerurl - the full register, or empty
 
     Example context (json):
     {
         "door": false, "chain": {"whole": true, "text": "The seals of the 4 visits match one another."},
-        "months": [{"name": "November 2026", "total": "1 visit · 2 h inside", "visits": [{"weekday": "Mon", "day": "16",
+        "months": [{"name": "November 2026", "total": "1 visit · open 2 h", "visits": [{"weekday": "Mon", "day": "16",
             "date": "16 November 2026", "isnow": false, "isemergency": false, "isbroken": false, "kind": "The review",
             "reason": "Review of November", "who": "Oksigenia Support", "opened": "It opened by itself, on the day agreed",
             "times": "9:00 to 11:00", "spent": "2 h of 2 h", "percent": 100, "istimer": true, "isclient": false,
@@ -42,7 +43,8 @@
             "did": {"total": "41 actions", "actions": [{"name": "Course viewed", "count": 22}]}, "nothing": "",
             "work": false, "seal": {"number": 3, "short": "a1b2 c3d4", "hash": "a1b2c3d4", "prev": "9f8e7d6c"} } ] } ],
         "downloads": [{"url": "https://example.com/visits.php", "name": "CSV"}], "empty": "",
-        "scope": "This is the door of our account in your Moodle. We enter the server apart, and that is written down elsewhere."
+        "scope": "This is the door of our account in your Moodle. We enter the server apart, and that is written down elsewhere.",
+        "registerurl": "https://example.com/blocks/oksigeniaaravo/index.php"
     }
 }}
 <div class="block-oksigeniaaravo block-oksigeniaaravo-register aravo-visitspage">
@@ -103,5 +105,5 @@
             </section>
         {{/months}}
     </section>
-    <p class="aravo-visits-scope">{{scope}}</p>
+    <p class="aravo-visits-scope">{{scope}}{{#registerurl}} <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}} →</a>{{/registerurl}}</p>
 </div>

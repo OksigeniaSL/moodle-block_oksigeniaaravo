@@ -66,7 +66,7 @@ class doorview {
             'open' => false,
             'close' => false,
             'last' => '',
-            'scope' => get_string($onpage ? 'doorscope' : 'doorscopeshort', 'block_oksigeniaaravo'),
+            'scope' => $onpage ? '' : get_string('doorscopeshort', 'block_oksigeniaaravo'),
             'visitsurl' => $onpage ? '' : (new \moodle_url('/blocks/oksigeniaaravo/visits.php'))->out(false),
         ];
         if ($visit) {
@@ -152,8 +152,10 @@ class doorview {
                 }
                 $day += DAYSECS;
             }
-            $hours = array_map(static function (int $hour): array {
-                return ['value' => $hour, 'name' => $hour . ':00'];
+            $agreed = (int) userdate($when, '%H%M', 99, false);
+            $hours = array_map(static function (int $hour) use ($agreed): array {
+                return ['value' => $hour, 'name' => sprintf('%02d:00', $hour),
+                    'until' => $agreed === $hour * 100 ? get_string('doorhournow', 'block_oksigeniaaravo') : ''];
             }, self::DAYHOURS);
             $change = ['action' => self::action(), 'sesskey' => sesskey(), 'id' => (int) $visit->id, 'days' => $days,
                 'hours' => $hours];
@@ -181,7 +183,7 @@ class doorview {
         }
         $hours = [];
         foreach (door::HOURS as $hour) {
-            $hours[] = ['value' => $hour, 'name' => minutes::format($hour * 60), 'usual' => $hour === 2,
+            $hours[] = ['value' => $hour, 'name' => minutes::format($hour * 60),
                 'until' => get_string('dooruntil', 'block_oksigeniaaravo', self::clock(time() + $hour * HOURSECS))];
         }
         return ['action' => self::action(), 'sesskey' => sesskey(), 'kinds' => $kinds, 'hours' => $hours];
@@ -220,15 +222,15 @@ class doorview {
             $key = userdate($visit->openedat, '%Y-%m', 99, false);
             if (!isset($months[$key])) {
                 $months[$key] = ['name' => userdate($visit->openedat, get_string('monthyearformat', 'block_oksigeniaaravo')),
-                    'seconds' => 0, 'visits' => []];
+                    'minutes' => 0, 'visits' => []];
             }
-            $months[$key]['seconds'] += (int) ($visit->closedat ?: time()) - (int) $visit->openedat;
+            $months[$key]['minutes'] += self::minutes_open($visit);
             $months[$key]['visits'][] = self::visit_row($visit, $broken);
         }
         $list = [];
         foreach ($months as $month) {
             $n = count($month['visits']);
-            $spent = minutes::format((int) round($month['seconds'] / MINSECS));
+            $spent = minutes::format($month['minutes']);
             $list[] = ['name' => $month['name'], 'visits' => $month['visits'], 'total' => $n === 1
                 ? get_string('doormonthone', 'block_oksigeniaaravo', $spent)
                 : get_string('doormonthtotal', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent])];
@@ -243,7 +245,8 @@ class doorview {
         }
         return ['door' => self::door(true, $userid), 'chain' => $chain, 'months' => $list, 'downloads' => [],
             'empty' => $visits ? '' : get_string('doorempty', 'block_oksigeniaaravo'),
-            'scope' => get_string('doorscope', 'block_oksigeniaaravo')];
+            'scope' => get_string('doorscope', 'block_oksigeniaaravo'),
+            'registerurl' => (new \moodle_url('/blocks/oksigeniaaravo/index.php'))->out(false)];
     }
 
     /**
@@ -359,7 +362,17 @@ class doorview {
      * @return string
      */
     private static function spent(\stdClass $visit): string {
-        return minutes::format((int) max(1, ceil(((int) ($visit->closedat ?: time()) - (int) $visit->openedat) / MINSECS)));
+        return minutes::format(self::minutes_open($visit));
+    }
+
+    /**
+     * The minutes a visit took so far, one at least.
+     *
+     * @param \stdClass $visit The visit.
+     * @return int
+     */
+    private static function minutes_open(\stdClass $visit): int {
+        return (int) max(1, ceil(((int) ($visit->closedat ?: time()) - (int) $visit->openedat) / MINSECS));
     }
 
     /**

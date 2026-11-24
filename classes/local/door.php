@@ -493,6 +493,8 @@ class door {
             if (isset($accounts[$user->id])) {
                 continue;
             }
+            // In the language of whoever receives it.
+            $language = force_current_language($user->lang);
             $message = new \core\message\message();
             $message->component = 'block_oksigeniaaravo';
             $message->name = 'doornotice';
@@ -508,6 +510,7 @@ class door {
             $message->fullmessagehtml = '';
             $message->smallmessage = $message->subject;
             $message->notification = 1;
+            force_current_language($language);
             message_send($message);
         }
     }

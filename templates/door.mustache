@@ -23,33 +23,34 @@
     the card that folds, so an open door is never out of sight, and closing it is the only solid button there is.
 
     Works without JavaScript: opening is a fold with a reason (a choice) and a duration (the button that opens);
-    the script only moves the clock, and loads the page again when the time is up.
+    the script only moves the clock and what the durations say, and loads the page again when the time is up.
 
     Context variables required for this template:
     * onpage - true on the page of the visits (its heading is a level 2), false in the card
     * state - closed, open or emergency; isopen - whether it is open (either way); isemergency
     * hascome - whether the account has come in since the door opened: only then is anybody drawn in the doorway
     * title - "The door is closed", "The door is open" (nobody has come in yet), "Oksigenia is inside"; just - what has just happened, or empty
-    * When it is open: what - what for; who - the account's name; opened - since when and who opened it; left, percent and
+    * When it is open: what - what for; who - the account's name; opened - who opened it and when; left, percent and
       closes - the time left (text, and from 0 to 100 of the whole) and when it closes; until, now and total - the end and
       the present (Unix times) and the whole time, in seconds; format - hm, h, m and s, with H, M and S where the figures
       go; closing - what is said when the time is up; close - action, sesskey and id of the form, or false
     * When it is closed: nobody - that the account is suspended; last - the last visit, or empty; next - the visit
       agreed, or false: weekday, day, text and change (action, sesskey, id, days: value, weekday, day, checked; hours:
-      value and name), or false; open - action, sesskey, kinds (value, name) and hours (value, name, until, usual), or false
-    * scope - what this door covers; visitsurl - the page of the visits, or empty (the page itself)
+      value, name and until: what is said of the hour agreed, or empty), or false; open - action, sesskey, kinds (value, name)
+      and hours (value, name, until), or false
+    * scope - what this door covers; visitsurl - the page of the visits, or empty (the page itself, which says the scope at its foot)
 
     Example context (json):
     {
         "onpage": false, "state": "closed", "isopen": false, "isemergency": false, "hascome": false, "title": "The door is closed", "just": "",
         "nobody": "The account of Oksigenia is suspended: nobody can come in with it.",
-        "last": "The last one, Saturday 21 November: Oksigenia Support, 46 min. The provider closed it.",
-        "next": {"weekday": "Tue", "day": "15", "text": "It opens by itself on Tuesday 15 December at 9:00, for the review.",
+        "last": "Last time, on Saturday 21 November, 46 min: “The database did not answer”. The provider closed it.",
+        "next": {"weekday": "Tue", "day": "15", "text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
             "change": false},
         "open": {"action": "https://example.com/door.php", "sesskey": "abc",
             "kinds": [{"value": "requested", "name": "Something I asked for"}, {"value": "other", "name": "Something else"}],
-            "hours": [{"value": 1, "name": "1 h", "until": "until 12:30", "usual": false},
-                {"value": 2, "name": "2 h", "until": "until 13:30", "usual": true}]},
+            "hours": [{"value": 1, "name": "1 h", "until": "until 12:30"},
+                {"value": 2, "name": "2 h", "until": "until 13:30"}]},
         "scope": "This is the door of our account in your Moodle.", "visitsurl": "https://example.com/visits.php"
     }
 }}
@@ -85,7 +86,7 @@
             {{#isopen}}<path class="aravo-door-clock" d="M12 207V72A54 54 0 0 1 120 72V207" pathLength="100" stroke-dasharray="{{percent}} 200"/>{{/isopen}}
             <path class="aravo-door-step" d="M2 208H130"/>
             {{#next}}
-                <g class="aravo-door-sheet">
+                <g class="aravo-door-sheet" transform="translate(0 -9)">
                     <rect x="43" y="94" width="46" height="50" rx="6"/>
                     <path d="M43 108H89"/>
                     <circle cx="66" cy="94" r="2.500"/>
@@ -139,7 +140,7 @@
                                 <div class="aravo-door-ask" role="group" aria-label="{{#str}} doorwhichhour, block_oksigeniaaravo {{/str}}">
                                     <p class="aravo-door-legend" aria-hidden="true">{{#str}} doorwhichhour, block_oksigeniaaravo {{/str}}</p>
                                     <div class="aravo-door-hours">
-                                        {{#hours}}<button class="btn aravo-door-hour" type="submit" name="hour" value="{{value}}"><b>{{name}}</b></button>{{/hours}}
+                                        {{#hours}}<button class="btn aravo-door-hour" type="submit" name="hour" value="{{value}}"><b>{{name}}</b>{{#until}}<span>{{until}}</span>{{/until}}</button>{{/hours}}
                                     </div>
                                 </div>
                             </form>
@@ -163,7 +164,7 @@
                         <div class="aravo-door-ask" role="group" aria-label="{{#str}} doorhowlong, block_oksigeniaaravo {{/str}}">
                             <p class="aravo-door-legend" aria-hidden="true">{{#str}} doorhowlong, block_oksigeniaaravo {{/str}}</p>
                             <div class="aravo-door-hours">
-                                {{#hours}}<button class="btn aravo-door-hour{{#usual}} is-usual{{/usual}}" type="submit" name="hours" value="{{value}}"><b>{{name}}</b><span>{{until}}</span></button>{{/hours}}
+                                {{#hours}}<button class="btn aravo-door-hour" type="submit" name="hours" value="{{value}}"><b>{{name}}</b><span data-region="until">{{until}}</span></button>{{/hours}}
                             </div>
                         </div>
                         <p class="aravo-door-promise">{{#str}} doorpromise, block_oksigeniaaravo {{/str}}</p>
@@ -171,7 +172,7 @@
                 </details>
             {{/open}}
         {{/isopen}}
-        <p class="aravo-door-foot"><span class="aravo-door-scope">{{scope}}</span>{{#visitsurl}} <a class="btn aravo-more" href="{{visitsurl}}">{{#str}} doorallvisits, block_oksigeniaaravo {{/str}} →</a>{{/visitsurl}}</p>
+        {{#visitsurl}}<p class="aravo-door-foot"><span class="aravo-door-scope">{{scope}}</span> <a class="btn aravo-more" href="{{visitsurl}}">{{#str}} doorallvisits, block_oksigeniaaravo {{/str}} →</a></p>{{/visitsurl}}
     </div>
 </section>
 {{#isopen}}
@@ -231,3 +232,25 @@
 })();
 {{/js}}
 {{/isopen}}
+{{#open}}
+{{#js}}
+(function() {
+    // «Until 12:28» was counted when the page was loaded: kept in step with the server's clock, not the device's.
+    var loaded = Date.now();
+    var two = function(n) {
+        return (n < 10 ? '0' : '') + n;
+    };
+    var sayuntil = function() {
+        var gone = Math.floor((Date.now() - loaded) / 60000);
+        Array.prototype.forEach.call(document.querySelectorAll('.aravo-door-opener [data-region="until"]'), function(span) {
+            span.dataset.first = span.dataset.first || span.textContent;
+            span.textContent = span.dataset.first.replace(/(\d{1,2}):(\d{2})/, function(all, h, m) {
+                var t = (Number(h) * 60 + Number(m) + gone) % 1440;
+                return two(Math.floor(t / 60)) + ':' + two(t % 60);
+            });
+        });
+    };
+    window.setInterval(sayuntil, 30000);
+})();
+{{/js}}
+{{/open}}

@@ -76,17 +76,17 @@ class block_oksigeniaaravo extends block_base {
             return $this->content;
         }
         door::tick();
-        $door = doorview::door(false, (int) $USER->id);
+        $door = ['door' => doorview::door(false, (int) $USER->id), 'doorbroken' => doorview::broken_setup((int) $USER->id)];
         $meta = store::get();
         $snap = snapshot::from_row($meta);
         if (!$snap) {
             $this->content->text = $OUTPUT->render_from_template(
                 'block_oksigeniaaravo/content',
-                presenter::empty_state($meta, is_siteadmin()) + ['door' => $door]
+                presenter::empty_state($meta, is_siteadmin()) + $door
             );
             return $this->content;
         }
-        $context = presenter::card($snap, $meta) + ['door' => $door];
+        $context = presenter::card($snap, $meta) + $door;
         $this->content->text = $OUTPUT->render_from_template('block_oksigeniaaravo/content', $context);
         $this->add_card_behaviour();
         return $this->content;

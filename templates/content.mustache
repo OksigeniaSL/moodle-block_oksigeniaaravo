@@ -57,6 +57,7 @@
             <p class="small mt-2 mb-0">{{adminhint}}{{#adminurl}} <a href="{{adminurl}}">{{adminlink}}</a>{{/adminurl}}</p>
         {{/adminhint}}
         {{#door}}{{> block_oksigeniaaravo/door }}{{/door}}
+    {{#doorbroken}}<p class="aravo-door-warning" role="alert">{{.}}</p>{{/doorbroken}}
     {{/empty}}
     {{^empty}}
     {{#subtitle}}
@@ -66,6 +67,7 @@
         <p class="aravo-notice">{{#label}}<span class="aravo-notice-tag">{{label}}</span> {{/label}}{{text}}</p>
     {{/notice}}
     {{#door}}{{> block_oksigeniaaravo/door }}{{/door}}
+    {{#doorbroken}}<p class="aravo-door-warning" role="alert">{{.}}</p>{{/doorbroken}}
     <div class="aravo-detail">
         {{#failed}}
             <p class="small text-muted mb-2">{{#str}} couldnotupdate, block_oksigeniaaravo {{/str}}</p>

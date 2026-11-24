@@ -52,16 +52,61 @@ class door {
      * @return \stdClass[]
      */
     public static function accounts(): array {
-        global $DB;
+        return array_filter(self::named(), static function ($account): bool {
+            return !self::is_out($account);
+        });
+    }
+
+    /**
+     * The usernames of the setting.
+     *
+     * @return string[]
+     */
+    private static function names(): array {
         $names = preg_split('/[\s,;]+/', (string) get_config('block_oksigeniaaravo', 'dooraccounts'), -1, PREG_SPLIT_NO_EMPTY);
+        return array_values(array_unique(array_map('core_text::strtolower', $names)));
+    }
+
+    /**
+     * The users of the setting that exist, by id.
+     *
+     * @return \stdClass[]
+     */
+    private static function named(): array {
+        global $DB;
+        $names = self::names();
         if (!$names) {
             return [];
         }
-        [$insql, $params] = $DB->get_in_or_equal(array_map('core_text::strtolower', $names));
-        $accounts = $DB->get_records_select('user', "username $insql AND deleted = 0", $params, 'id ASC');
-        return array_filter($accounts, static function ($account): bool {
-            return !is_siteadmin($account->id) && !isguestuser($account->id);
+        [$insql, $params] = $DB->get_in_or_equal($names);
+        return $DB->get_records_select('user', "username $insql AND deleted = 0", $params, 'id ASC');
+    }
+
+    /**
+     * Whether the door leaves an account alone.
+     *
+     * @param \stdClass $account The account.
+     * @return bool
+     */
+    private static function is_out(\stdClass $account): bool {
+        return is_siteadmin($account->id) || isguestuser($account->id);
+    }
+
+    /**
+     * The names of the setting that the door does not close: those of site administrators (or the guest), and those that are
+     * nobody's. What the screen says of the accounts is not true of them, so it has to be said.
+     *
+     * @return array[] admin and missing, the usernames
+     */
+    public static function left_out(): array {
+        $named = self::named();
+        $out = array_filter($named, static function ($account): bool {
+            return self::is_out($account);
         });
+        return [
+            'admin' => array_values(array_column($out, 'username')),
+            'missing' => array_values(array_diff(self::names(), array_column($named, 'username'))),
+        ];
     }
 
     /**
@@ -274,8 +319,7 @@ class door {
      * @return bool
      */
     public static function is_account(string $username): bool {
-        $names = preg_split('/[\s,;]+/', (string) get_config('block_oksigeniaaravo', 'dooraccounts'), -1, PREG_SPLIT_NO_EMPTY);
-        return $username !== '' && in_array($username, array_map('core_text::strtolower', $names), true);
+        return $username !== '' && in_array($username, self::names(), true);
     }
 
     /**

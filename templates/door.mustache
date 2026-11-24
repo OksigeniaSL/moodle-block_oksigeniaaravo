@@ -38,6 +38,7 @@
       agreed, or false: weekday, day, text and change (action, sesskey, id, days: value, weekday, day, checked; hours:
       value, name and until: what is said of the hour agreed, or empty), or false; open - action, sesskey, kinds (value, name)
       and hours (value, name, until), or false
+    * warnings - the accounts of the setting that this door does not close, one text each; none, most times
     * scope - what this door covers; visitsurl - the page of the visits, or empty (the page itself, which says the scope at its foot)
 
     Example context (json):
@@ -47,7 +48,7 @@
         "last": "Last time, on Saturday 21 November, 46 min: “The database did not answer”. The provider closed it.",
         "next": {"weekday": "Tue", "day": "15", "text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
             "change": false},
-        "open": {"action": "https://example.com/door.php", "sesskey": "abc",
+        "warnings": [], "open": {"action": "https://example.com/door.php", "sesskey": "abc",
             "kinds": [{"value": "requested", "name": "Something I asked for"}, {"value": "other", "name": "Something else"}],
             "hours": [{"value": 1, "name": "1 h", "until": "until 12:30"},
                 {"value": 2, "name": "2 h", "until": "until 13:30"}]},
@@ -107,8 +108,9 @@
             <p class="aravo-door-who">{{who}} · {{opened}}</p>
         {{/isopen}}
         {{^isopen}}
-            <p class="aravo-door-nobody">{{nobody}}</p>
+            {{^just}}<p class="aravo-door-nobody">{{nobody}}</p>{{/just}}
         {{/isopen}}
+        {{#warnings}}<p class="aravo-door-warning">{{.}}</p>{{/warnings}}
     </div>
     <div class="aravo-door-body">
         {{#isopen}}

@@ -62,10 +62,21 @@ if ($ADMIN->fulltree) {
         get_string('door_desc', 'block_oksigeniaaravo')
     ));
 
+    // The names that the door does not close, said where they are written.
+    $doorout = '';
+    if (!during_initial_install() && $DB->get_manager()->table_exists('block_oksigeniaaravo_door')) {
+        $out = \block_oksigeniaaravo\local\door::left_out();
+        foreach (['admin' => 'doorsetadmin', 'missing' => 'doorsetmissing'] as $which => $string) {
+            if ($out[$which]) {
+                $names = s(implode(', ', $out[$which]));
+                $doorout .= html_writer::div(get_string($string, 'block_oksigeniaaravo', $names), 'alert alert-warning mt-2');
+            }
+        }
+    }
     $settings->add(new admin_setting_configtext(
         'block_oksigeniaaravo/dooraccounts',
         get_string('dooraccounts', 'block_oksigeniaaravo'),
-        get_string('dooraccounts_desc', 'block_oksigeniaaravo'),
+        get_string('dooraccounts_desc', 'block_oksigeniaaravo') . $doorout,
         '',
         PARAM_TEXT
     ));

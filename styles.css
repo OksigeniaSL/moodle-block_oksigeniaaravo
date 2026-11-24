@@ -2068,3 +2068,11 @@
     color: var(--aravo-muted);
     font-size: 0.9rem;
 }
+
+/* An account this door does not close, or no door to draw: said in words, never left out. */
+.block-oksigeniaaravo .aravo-door-warning {
+    margin: 0.5rem 0 0;
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--bs-danger, #dc3545);
+    font-weight: 700;
+}

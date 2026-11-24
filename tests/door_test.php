@@ -94,6 +94,29 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * A name of the setting that the door does not close is said, open or closed; and with none left, the door does not
+     * vanish for whoever could open it.
+     */
+    public function test_names_left_out_are_said(): void {
+        set_config('dooraccounts', 'prov.daniel, admin, nadie.existe', 'block_oksigeniaaravo');
+        $this->setUser($this->manager);
+        door::tick();
+        $closed = doorview::door(false, (int) $this->manager->id);
+        $this->assertCount(1, $closed['warnings']);
+        $this->assertStringContainsString('admin', $closed['warnings'][0]);
+        $this->assertEquals(['admin' => ['admin'], 'missing' => ['nadie.existe']], door::left_out());
+        door::open('requested', 'Algo', 1, (int) $this->manager->id);
+        $this->assertCount(1, doorview::door(false, (int) $this->manager->id)['warnings']);
+
+        set_config('dooraccounts', 'admin', 'block_oksigeniaaravo');
+        $this->assertFalse(door::enabled());
+        $this->assertStringContainsString('admin', doorview::broken_setup((int) $this->manager->id));
+        $this->assertSame('', doorview::broken_setup((int) $this->getDataGenerator()->create_user()->id));
+        set_config('dooraccounts', '', 'block_oksigeniaaravo');
+        $this->assertSame('', doorview::broken_setup((int) $this->manager->id));
+    }
+
+    /**
      * A closed door is really closed: accounts that nobody suspended, or brought back by hand, are suspended.
      */
     public function test_a_closed_door_is_closed(): void {

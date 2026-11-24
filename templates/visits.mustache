@@ -23,7 +23,7 @@
     the mark of the one before it, so it breaks where something was changed afterwards. No table, no script.
 
     Context variables required for this template:
-    * door - as block_oksigeniaaravo/door
+    * door - as block_oksigeniaaravo/door; doorbroken - what is said when no account of the setting can be closed, or empty
     * chain - whole (true or false) and text: whether the postmarks match; or false with no closed visit yet
     * months - name, total and visits: weekday, day, date, isnow, isemergency, isbroken, kind (its name), reason, who, opened
       (who opened the door), times, spent, percent (of the time agreed), how (timer, client or provider) and howtext, did
@@ -49,6 +49,7 @@
 }}
 <div class="block-oksigeniaaravo block-oksigeniaaravo-register aravo-visitspage">
     {{#door}}{{> block_oksigeniaaravo/door }}{{/door}}
+    {{#doorbroken}}<p class="aravo-door-warning" role="alert">{{.}}</p>{{/doorbroken}}
     <section class="aravo-log" aria-labelledby="aravo-visits-t">
         <div class="aravo-log-top">
             <h2 class="aravo-label" id="aravo-visits-t">{{#str}} doorvisits, block_oksigeniaaravo {{/str}}</h2>

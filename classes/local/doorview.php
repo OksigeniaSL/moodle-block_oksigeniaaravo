@@ -66,6 +66,7 @@ class doorview {
             'open' => false,
             'close' => false,
             'last' => '',
+            'warnings' => self::warnings(),
             'scope' => $onpage ? '' : get_string('doorscopeshort', 'block_oksigeniaaravo'),
             'visitsurl' => $onpage ? '' : (new \moodle_url('/blocks/oksigeniaaravo/visits.php'))->out(false),
         ];
@@ -92,6 +93,36 @@ class doorview {
     }
 
     /**
+     * The accounts of the setting that this door does not close, each said.
+     *
+     * @return string[]
+     */
+    private static function warnings(): array {
+        return array_map(static function (string $name): string {
+            return get_string('doornotclosed', 'block_oksigeniaaravo', $name);
+        }, door::left_out()['admin']);
+    }
+
+    /**
+     * With accounts in the setting and none that the door can close, there is no door to draw, and whoever could open it has
+     * to know: the reason, or empty when there is nothing to say.
+     *
+     * @param int $userid Who looks.
+     * @return string
+     */
+    public static function broken_setup(int $userid): string {
+        $out = door::left_out();
+        if (door::enabled() || (!$out['admin'] && !$out['missing'])) {
+            return '';
+        }
+        if (!has_capability('block/oksigeniaaravo:door', \context_system::instance(), $userid)) {
+            return '';
+        }
+        $names = implode(', ', array_merge($out['admin'], $out['missing']));
+        return get_string('doorbroken', 'block_oksigeniaaravo', $names);
+    }
+
+    /**
      * What an open door shows.
      *
      * @param \stdClass $visit The visit.
@@ -110,7 +141,7 @@ class doorview {
                 : get_string('dooropen', 'block_oksigeniaaravo'),
             'what' => $visit->reason,
             'who' => $came ? implode(', ', array_map('fullname', $came))
-                : get_string('doornotyet', 'block_oksigeniaaravo', $provider),
+                : get_string('doornotyet', 'block_oksigeniaaravo'),
             'opened' => self::opened($visit, true),
             'left' => minutes::format((int) ceil($left / MINSECS)),
             'percent' => round(100 * $left / $total, 2),
@@ -243,7 +274,7 @@ class doorview {
         } else if ($closed) {
             $chain = ['whole' => true, 'text' => get_string('doorchainwhole', 'block_oksigeniaaravo', $closed)];
         }
-        return ['door' => self::door(true, $userid), 'chain' => $chain, 'months' => $list, 'downloads' => [],
+        return ['door' => self::door(true, $userid), 'doorbroken' => self::broken_setup($userid), 'chain' => $chain, 'months' => $list, 'downloads' => [],
             'empty' => $visits ? '' : get_string('doorempty', 'block_oksigeniaaravo'),
             'scope' => get_string('doorscope', 'block_oksigeniaaravo'),
             'registerurl' => (new \moodle_url('/blocks/oksigeniaaravo/index.php'))->out(false)];
@@ -271,7 +302,7 @@ class doorview {
                 : get_string('doordone', 'block_oksigeniaaravo', $summary['total']), 'actions' => $summary['actions']];
         }
         $nothing = ($summary['known'] ?? true) ? 'doornothing' : 'doorunknown';
-        $nobody = get_string($isnow ? 'doornotyet' : 'doornobodycame', 'block_oksigeniaaravo', self::provider());
+        $nobody = get_string($isnow ? 'doornotyet' : 'doornobodycame', 'block_oksigeniaaravo');
         return [
             'weekday' => userdate($visit->openedat, '%a'),
             'day' => userdate($visit->openedat, '%d'),

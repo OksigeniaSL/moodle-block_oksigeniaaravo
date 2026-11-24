@@ -100,14 +100,19 @@ class doorview {
     }
 
     /**
-     * The accounts of the setting that this door does not close, each said.
+     * The names of the setting that this door does not close, each said: those of site administrators, and those that are
+     * nobody's, since the account meant by a name written wrong goes on as it was.
      *
      * @return string[]
      */
     private static function warnings(): array {
-        return array_map(static function (string $name): string {
-            return get_string('doornotclosed', 'block_oksigeniaaravo', $name);
-        }, door::left_out()['admin']);
+        $warnings = [];
+        foreach (['admin' => 'doornotclosed', 'missing' => 'doornotfound'] as $why => $text) {
+            foreach (door::left_out()[$why] as $name) {
+                $warnings[] = get_string($text, 'block_oksigeniaaravo', $name);
+            }
+        }
+        return $warnings;
     }
 
     /**
@@ -228,16 +233,34 @@ class doorview {
     }
 
     /**
-     * The line of the last visit, or empty.
+     * The line of the last visit, or empty; and before it, that the one agreed afterwards did not open.
      *
      * @return string
      */
     private static function last_line(): string {
         $visits = door::history(1);
         $visit = $visits ? reset($visits) : null;
-        if (!$visit || !$visit->closedat) {
-            return '';
+        $missed = door::missed();
+        $missed = $missed ? reset($missed) : null;
+        $lines = [];
+        if ($missed && (!$visit || $missed->scheduledat > $visit->openedat)) {
+            $lines[] = get_string('doorlastmissed', 'block_oksigeniaaravo', (object) [
+                'day' => self::day((int) $missed->scheduledat), 'time' => self::clock((int) $missed->scheduledat),
+                'reason' => $missed->reason]);
         }
+        if ($visit && $visit->closedat) {
+            $lines[] = self::last_visit($visit);
+        }
+        return implode(' ', $lines);
+    }
+
+    /**
+     * What is said of the last visit.
+     *
+     * @param \stdClass $visit The visit.
+     * @return string
+     */
+    private static function last_visit(\stdClass $visit): string {
         return get_string('doorlast', 'block_oksigeniaaravo', (object) [
             'day' => self::day((int) $visit->openedat), 'reason' => $visit->reason, 'spent' => self::spent($visit),
             'how' => self::how($visit),

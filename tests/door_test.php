@@ -102,11 +102,15 @@ final class door_test extends \advanced_testcase {
         $this->setUser($this->manager);
         door::tick();
         $closed = doorview::door(false, (int) $this->manager->id);
-        $this->assertCount(1, $closed['warnings']);
+        $this->assertCount(2, $closed['warnings']);
         $this->assertStringContainsString('admin', $closed['warnings'][0]);
+        // A name written wrong leaves the account it means as it was: the card never says that all of them are suspended.
+        $this->assertStringContainsString('nadie.existe', $closed['warnings'][1]);
+        $this->assertEquals(0, \core_user::get_user($this->ana->id)->suspended);
+        $this->assertNotEquals(get_string('doornobody', 'block_oksigeniaaravo', doorview::provider()), $closed['nobody']);
         $this->assertEquals(['admin' => ['admin'], 'missing' => ['nadie.existe']], door::left_out());
         door::open('requested', 'Algo', 1, (int) $this->manager->id);
-        $this->assertCount(1, doorview::door(false, (int) $this->manager->id)['warnings']);
+        $this->assertCount(2, doorview::door(false, (int) $this->manager->id)['warnings']);
 
         set_config('dooraccounts', 'admin', 'block_oksigeniaaravo');
         $this->assertFalse(door::enabled());
@@ -362,6 +366,10 @@ final class door_test extends \advanced_testcase {
         $page = doorview::page((int) $this->manager->id);
         $rows = array_merge(...array_column($page['months'], 'visits'));
         $this->assertEquals(['La que no', 'La que hubo'], array_column($rows, 'reason'));
+        // The card says it too: the last one agreed is not the last one that happened.
+        $last = doorview::door(false, (int) $this->manager->id)['last'];
+        $this->assertStringContainsString('La que no', $last);
+        $this->assertStringContainsString('La que hubo', $last);
         $this->assertTrue($rows[0]['ismissed']);
         $this->assertFalse($rows[0]['seal']);
         $this->assertEquals(1, $rows[1]['seal']['number']);

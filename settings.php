@@ -55,4 +55,30 @@ if ($ADMIN->fulltree) {
         '10',
         PARAM_INT
     ));
+    // The timed access door (off until there is an account).
+    $settings->add(new admin_setting_heading(
+        'block_oksigeniaaravo/doorheading',
+        get_string('door', 'block_oksigeniaaravo'),
+        get_string('door_desc', 'block_oksigeniaaravo')
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'block_oksigeniaaravo/dooraccount',
+        get_string('dooraccount', 'block_oksigeniaaravo'),
+        get_string('dooraccount_desc', 'block_oksigeniaaravo'),
+        '',
+        PARAM_USERNAME
+    ));
+
+    $roles = ['' => get_string('none')];
+    foreach (get_all_roles() as $role) {
+        $roles[$role->id] = $role->name !== '' ? $role->name : $role->shortname;
+    }
+    $settings->add(new admin_setting_configselect(
+        'block_oksigeniaaravo/doorrole',
+        get_string('doorrole', 'block_oksigeniaaravo'),
+        get_string('doorrole_desc', 'block_oksigeniaaravo'),
+        '',
+        $roles
+    ));
 }

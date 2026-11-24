@@ -34,6 +34,16 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+    // Open and close the provider's access door of this site. Given to the manager archetype, so the client's management
+    // role has it; the provider's own account never uses it (local\door::can_operate()).
+    'block/oksigeniaaravo:door' => [
+        'riskbitmask' => RISK_CONFIG,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
     'block/oksigeniaaravo:addinstance' => [
         'riskbitmask' => RISK_SPAM | RISK_XSS,
         'captype' => 'write',

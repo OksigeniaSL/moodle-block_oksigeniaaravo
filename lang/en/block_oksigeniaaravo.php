@@ -137,3 +137,32 @@ $string['type_courtesy'] = 'Courtesy';
 // Privacy.
 $string['privacy:metadata:central_registry'] = 'The block shows support data held in the central registry of Oksigenia, and keeps a local copy so it works when the central does not answer. It stores no personal data about the site\'s users.';
 $string['privacy:metadata:central_registry:site'] = 'The site address is sent so the central knows which client is asking.';
+
+// The timed access door.
+$string['door'] = 'Access door';
+$string['door_desc'] = 'Your provider enters this site with one account that is suspended, with no session and no role, until you open the door for a while. It closes by itself.';
+$string['dooraccount'] = 'Provider\'s account';
+$string['dooraccount_desc'] = 'Username of the provider\'s account in this site. While it is empty, there is no door. The plugin suspends it whenever the door is closed.';
+$string['dooralreadyopen'] = 'The door is open already.';
+$string['doorbadrequest'] = 'That door cannot be opened like that.';
+$string['doorbusy'] = 'Try again in a moment.';
+$string['doorclosed'] = 'The door is closed';
+$string['doornoaccount'] = 'The provider\'s account is not set up.';
+$string['doornotice_emergency'] = 'Your provider has opened the access door in an emergency: {$a->reason}. It closes by itself on {$a->until}.';
+$string['doornotice_review'] = 'The access door has opened for what you agreed: {$a->reason}. It closes by itself on {$a->until}.';
+$string['doornotice_subject'] = 'Your provider has come in';
+$string['dooropen'] = 'The door is open';
+$string['doorpast'] = 'That time has passed.';
+$string['doorrole'] = 'Role while the door is open';
+$string['doorrole_desc'] = 'The role the account has in the whole site while the door is open. It is taken away when it closes.';
+$string['event_door_closed'] = 'Access door closed';
+$string['event_door_opened'] = 'Access door opened';
+$string['messageprovider:doornotice'] = 'The provider\'s access door';
+$string['oksigeniaaravo:door'] = 'Open and close the provider\'s access door';
+$string['privacy:metadata:door'] = 'The visits through the provider\'s access door.';
+$string['privacy:metadata:door:openedat'] = 'When the door opened.';
+$string['privacy:metadata:door:openedby'] = 'Who of the site opened the door.';
+$string['privacy:metadata:door:reason'] = 'What the door was opened for.';
+$string['privacy:metadata:door:summary'] = 'What the provider\'s account did while the door was open.';
+$string['privacy:metadata:door:userid'] = 'The provider\'s account that came in.';
+$string['task_door'] = 'The clock of the access door';

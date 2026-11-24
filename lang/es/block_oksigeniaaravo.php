@@ -137,3 +137,32 @@ $string['type_courtesy'] = 'Cortesía';
 // Privacidad.
 $string['privacy:metadata:central_registry'] = 'El bloque muestra los datos de soporte que guarda el registro central de Oksigenia y conserva una copia local para funcionar cuando el central no responde. No guarda datos personales de los usuarios del sitio.';
 $string['privacy:metadata:central_registry:site'] = 'Se envía la dirección del sitio para que el central sepa qué cliente pregunta.';
+
+// La puerta de acceso con reloj.
+$string['door'] = 'Puerta de acceso';
+$string['door_desc'] = 'Tu proveedor entra en este sitio con una sola cuenta, que está suspendida, sin sesión y sin rol, hasta que abres la puerta un rato. Se cierra sola.';
+$string['dooraccount'] = 'Cuenta del proveedor';
+$string['dooraccount_desc'] = 'Nombre de usuario de la cuenta del proveedor en este sitio. Mientras esté vacío, no hay puerta. El complemento la suspende siempre que la puerta está cerrada.';
+$string['dooralreadyopen'] = 'La puerta ya está abierta.';
+$string['doorbadrequest'] = 'Esa puerta no se puede abrir así.';
+$string['doorbusy'] = 'Inténtalo de nuevo en un momento.';
+$string['doorclosed'] = 'La puerta está cerrada';
+$string['doornoaccount'] = 'La cuenta del proveedor no está configurada.';
+$string['doornotice_emergency'] = 'Tu proveedor ha abierto la puerta de acceso por una urgencia: {$a->reason}. Se cierra sola el {$a->until}.';
+$string['doornotice_review'] = 'La puerta de acceso se ha abierto para lo acordado: {$a->reason}. Se cierra sola el {$a->until}.';
+$string['doornotice_subject'] = 'Tu proveedor ha entrado';
+$string['dooropen'] = 'La puerta está abierta';
+$string['doorpast'] = 'Esa hora ya ha pasado.';
+$string['doorrole'] = 'Rol mientras la puerta está abierta';
+$string['doorrole_desc'] = 'El rol que tiene la cuenta en todo el sitio mientras la puerta está abierta. Se le quita al cerrarse.';
+$string['event_door_closed'] = 'Puerta de acceso cerrada';
+$string['event_door_opened'] = 'Puerta de acceso abierta';
+$string['messageprovider:doornotice'] = 'La puerta de acceso del proveedor';
+$string['oksigeniaaravo:door'] = 'Abrir y cerrar la puerta de acceso del proveedor';
+$string['privacy:metadata:door'] = 'Las visitas por la puerta de acceso del proveedor.';
+$string['privacy:metadata:door:openedat'] = 'Cuándo se abrió la puerta.';
+$string['privacy:metadata:door:openedby'] = 'Quién del sitio abrió la puerta.';
+$string['privacy:metadata:door:reason'] = 'Para qué se abrió la puerta.';
+$string['privacy:metadata:door:summary'] = 'Lo que hizo la cuenta del proveedor con la puerta abierta.';
+$string['privacy:metadata:door:userid'] = 'La cuenta del proveedor que entró.';
+$string['task_door'] = 'El reloj de la puerta de acceso';

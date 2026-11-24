@@ -47,5 +47,14 @@ function xmldb_block_oksigeniaaravo_upgrade($oldversion): bool {
         upgrade_block_savepoint(true, 2026102401, 'oksigeniaaravo');
     }
 
+    if ($oldversion < 2026112400) {
+        // The timed access door: its visits.
+        $table = new xmldb_table('block_oksigeniaaravo_door');
+        if (!$dbman->table_exists($table)) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'block_oksigeniaaravo_door');
+        }
+        upgrade_block_savepoint(true, 2026112400, 'oksigeniaaravo');
+    }
+
     return true;
 }

@@ -17,18 +17,27 @@
 namespace block_oksigeniaaravo\privacy;
 
 use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\userlist;
+use core_privacy\local\request\writer;
 
 /**
- * Privacy for block_oksigeniaaravo. It stores no personal data about the site's users: it keeps a local copy of the
- * support data that the external central registry of Oksigenia holds, and only shows it.
+ * Privacy for block_oksigeniaaravo. It shows a local copy of the support data that the external central registry of
+ * Oksigenia holds, with no personal data of the site's users; and the record of the visits of the timed access door,
+ * which says who of the provider came in and who of the site opened the door.
  *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
-     * Describes where the data comes from: the external central registry.
+     * Describes where the data comes from and what the door keeps.
      *
      * @param collection $collection The collection to add to.
      * @return collection
@@ -37,6 +46,113 @@ class provider implements \core_privacy\local\metadata\provider {
         $collection->add_external_location_link('central_registry', [
             'site' => 'privacy:metadata:central_registry:site',
         ], 'privacy:metadata:central_registry');
+        $collection->add_database_table('block_oksigeniaaravo_door', [
+            'userid' => 'privacy:metadata:door:userid',
+            'openedby' => 'privacy:metadata:door:openedby',
+            'reason' => 'privacy:metadata:door:reason',
+            'openedat' => 'privacy:metadata:door:openedat',
+            'summary' => 'privacy:metadata:door:summary',
+        ], 'privacy:metadata:door');
         return $collection;
+    }
+
+    /**
+     * The contexts with data of a user: the system, if they opened the door or are the provider's account.
+     *
+     * @param int $userid The user.
+     * @return contextlist
+     */
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        $list = new contextlist();
+        $list->add_from_sql(
+            "SELECT ctx.id FROM {context} ctx WHERE ctx.contextlevel = :level
+                AND EXISTS (SELECT 1 FROM {block_oksigeniaaravo_door} d WHERE d.openedby = :opener OR d.userid = :account)",
+            ['level' => CONTEXT_SYSTEM, 'opener' => $userid, 'account' => $userid]
+        );
+        return $list;
+    }
+
+    /**
+     * The users with data in a context.
+     *
+     * @param userlist $userlist The list to fill.
+     * @return void
+     */
+    public static function get_users_in_context(userlist $userlist): void {
+        if ($userlist->get_context()->contextlevel !== CONTEXT_SYSTEM) {
+            return;
+        }
+        $userlist->add_from_sql('openedby', "SELECT DISTINCT openedby FROM {block_oksigeniaaravo_door} WHERE openedby > 0", []);
+        $userlist->add_from_sql('userid', "SELECT DISTINCT userid FROM {block_oksigeniaaravo_door}", []);
+    }
+
+    /**
+     * Exports the visits of a user.
+     *
+     * @param approved_contextlist $contextlist The approved contexts.
+     * @return void
+     */
+    public static function export_user_data(approved_contextlist $contextlist): void {
+        global $DB;
+        $userid = (int) $contextlist->get_user()->id;
+        foreach ($contextlist->get_contexts() as $context) {
+            if ($context->contextlevel !== CONTEXT_SYSTEM) {
+                continue;
+            }
+            $visits = $DB->get_records_select(
+                'block_oksigeniaaravo_door',
+                'openedby = :o OR userid = :u',
+                ['o' => $userid, 'u' => $userid],
+                'timecreated ASC'
+            );
+            $data = [];
+            foreach ($visits as $visit) {
+                $data[] = [
+                    'kind' => $visit->kind,
+                    'reason' => $visit->reason,
+                    'openedat' => $visit->openedat ? \core_privacy\local\request\transform::datetime($visit->openedat) : '',
+                    'closedat' => $visit->closedat ? \core_privacy\local\request\transform::datetime($visit->closedat) : '',
+                ];
+            }
+            if ($data) {
+                writer::with_context($context)->export_data(
+                    [get_string('door', 'block_oksigeniaaravo')],
+                    (object) ['visits' => $data]
+                );
+            }
+        }
+    }
+
+    /**
+     * Nothing to delete for everyone: the record of who came in is kept.
+     *
+     * @param \context $context The context.
+     * @return void
+     */
+    public static function delete_data_for_all_users_in_context(\context $context): void {
+    }
+
+    /**
+     * Takes a user's name off the visits: the visit stays, for the site's own security record.
+     *
+     * @param approved_contextlist $contextlist The approved contexts.
+     * @return void
+     */
+    public static function delete_data_for_user(approved_contextlist $contextlist): void {
+        global $DB;
+        $DB->set_field('block_oksigeniaaravo_door', 'openedby', 0, ['openedby' => (int) $contextlist->get_user()->id]);
+    }
+
+    /**
+     * Same for several users.
+     *
+     * @param approved_userlist $userlist The approved users.
+     * @return void
+     */
+    public static function delete_data_for_users(approved_userlist $userlist): void {
+        global $DB;
+        foreach ($userlist->get_userids() as $userid) {
+            $DB->set_field('block_oksigeniaaravo_door', 'openedby', 0, ['openedby' => (int) $userid]);
+        }
     }
 }

@@ -291,6 +291,11 @@
     text-align: center;
 }
 
+/* On the register page the gauges sit on a page of their own colour: a card with its line, like the months. */
+.block-oksigeniaaravo-register .aravo-gauge {
+    box-shadow: inset 0 0 0 1px var(--aravo-line);
+}
+
 .block-oksigeniaaravo .aravo-gauge svg {
     display: block;
     width: 100%;

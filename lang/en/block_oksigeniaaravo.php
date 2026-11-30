@@ -55,9 +55,9 @@ $string['durationm'] = '{$a->m} min';
 
 // Block and register.
 $string['blocktitle'] = 'Support hours';
-$string['subtitle'] = 'The support time spent on your services · only the management sees it';
+$string['subtitle'] = 'The support time spent on your services. Only the management sees it';
 $string['bagtitle'] = 'Hours bank';
-$string['bagline'] = '{$a->remaining} left of {$a->purchased} · {$a->used} used';
+$string['bagline'] = '{$a->remaining} left of {$a->purchased}, and {$a->used} used';
 $string['bagof'] = 'of {$a}';
 $string['bagstatuslow'] = 'Low balance';
 $string['bagstatusempty'] = 'Bag used up';
@@ -187,8 +187,8 @@ $string['doorkind_review'] = 'The review';
 $string['doorlast'] = 'Last time, on {$a->day}, {$a->spent}: “{$a->reason}”. {$a->how}.';
 $string['doorlastmissed'] = 'The visit agreed for {$a->day} at {$a->time}, “{$a->reason}”, did not open.';
 $string['doormissed'] = 'It was agreed from {$a->from} to {$a->to}.';
-$string['doormonthone'] = '1 visit · open {$a}';
-$string['doormonthtotal'] = '{$a->n} visits · open {$a->spent}';
+$string['doormonthone'] = '1 visit, the door open for {$a}';
+$string['doormonthtotal'] = '{$a->n} visits, the door open for {$a->spent}';
 $string['doornext'] = 'It opens by itself on {$a->day} at {$a->time} and closes at {$a->until}, for “{$a->reason}”.';
 $string['doornoaccount'] = 'The provider\'s accounts are not set up.';
 $string['doornobody'] = 'The accounts of {$a} are suspended: nobody can come in with them.';

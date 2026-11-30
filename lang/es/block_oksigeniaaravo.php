@@ -55,9 +55,9 @@ $string['durationm'] = '{$a->m} min';
 
 // Bloque y registro.
 $string['blocktitle'] = 'Horas de soporte';
-$string['subtitle'] = 'El tiempo de soporte dedicado a tus servicios · solo lo ve la gestión';
+$string['subtitle'] = 'El tiempo de soporte dedicado a tus servicios. Solo lo ve la gestión';
 $string['bagtitle'] = 'Bolsa de horas';
-$string['bagline'] = 'Quedan {$a->remaining} de {$a->purchased} · usadas {$a->used}';
+$string['bagline'] = 'Quedan {$a->remaining} de {$a->purchased} y se han usado {$a->used}';
 $string['bagof'] = 'de {$a}';
 $string['bagstatuslow'] = 'Saldo bajo';
 $string['bagstatusempty'] = 'Bolsa agotada';
@@ -187,8 +187,8 @@ $string['doorkind_review'] = 'La revisión';
 $string['doorlast'] = 'La última vez, el {$a->day}, {$a->spent}: «{$a->reason}». {$a->how}.';
 $string['doorlastmissed'] = 'La acordada para el {$a->day} a las {$a->time}, «{$a->reason}», no se abrió.';
 $string['doormissed'] = 'Estaba acordada de {$a->from} a {$a->to}.';
-$string['doormonthone'] = '1 visita · abierta {$a}';
-$string['doormonthtotal'] = '{$a->n} visitas · abierta {$a->spent}';
+$string['doormonthone'] = '1 visita, con la puerta abierta {$a}';
+$string['doormonthtotal'] = '{$a->n} visitas, con la puerta abierta {$a->spent}';
 $string['doornext'] = 'Se abre sola el {$a->day} a las {$a->time} y se cierra a las {$a->until}, para «{$a->reason}».';
 $string['doornoaccount'] = 'Las cuentas del proveedor no están configuradas.';
 $string['doornobody'] = 'Las cuentas de {$a} están suspendidas: nadie puede entrar con ellas.';

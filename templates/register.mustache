@@ -29,7 +29,7 @@
         "failed": false,
         "notice": {"label": "Sample", "text": "Sample data: on your platform you will see the real hours and work of your contract."},
         "bag": {"remainingmain": "3 h", "remainingrest": "30 min", "of": "of 10 h",
-            "line": "3 h 30 min left of 10 h · 6 h 30 min used", "percent": 35, "state": "low", "statusword": "Low balance"},
+            "line": "3 h 30 min left of 10 h, and 6 h 30 min used", "percent": 35, "state": "low", "statusword": "Low balance"},
         "intervention": {"label": "Interventions for November 2026", "text": "1 of 2", "pips": [{"used": true}, {"used": false}]},
         "usage": {"rows": [{"label": "Active users (30 days)", "text": "120 of 200", "percent": 60, "percenttext": "60%", "state": ""}]},
         "hasmonths": true,
@@ -116,7 +116,7 @@
         </section>
     {{/hasentries}}
     {{#centraladminurl}}
-        <p class="aravo-central"><a class="btn aravo-more" href="{{centraladminurl}}">{{#str}} centraladmin, block_oksigeniaaravo {{/str}} →</a></p>
+        <p class="aravo-central"><a class="btn aravo-more" href="{{centraladminurl}}">{{#str}} centraladmin, block_oksigeniaaravo {{/str}}</a></p>
     {{/centraladminurl}}
-    <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span> · {{/brand}}{{updated}}</p>
+    <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span>{{/brand}}<span>{{updated}}</span></p>
 </div>

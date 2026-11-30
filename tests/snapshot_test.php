@@ -208,7 +208,7 @@ final class snapshot_test extends \advanced_testcase {
         $this->assertArrayHasKey('summaryline', $context);
         // It leads with the bag balance and names this month's interventions.
         $this->assertStringContainsString("3\u{00A0}h\u{00A0}45\u{00A0}min", $context['summaryline']);
-        $this->assertStringContainsString('·', $context['summaryline']);
+        $this->assertStringContainsString(', ', $context['summaryline']);
     }
 
     public function test_the_summary_line_falls_back_without_a_bag_or_interventions(): void {

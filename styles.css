@@ -53,10 +53,8 @@
     border-radius: 999px;
     background: var(--bs-warning, #ffc107);
     color: #000;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     vertical-align: 0.05rem;
 }
 
@@ -64,10 +62,8 @@
 .block-oksigeniaaravo .aravo-label {
     margin-bottom: 0.5rem;
     color: var(--aravo-muted);
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 /* --- The bag: the ring and its facts -------------------------------------------------------------------------------- */
@@ -378,6 +374,10 @@
 }
 
 .block-oksigeniaaravo .aravo-work-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
     color: var(--aravo-muted);
     font-size: 0.8rem;
 }
@@ -424,11 +424,20 @@
 
 /* Oksigenia in sight: its symbol before "Oksigenia support", in the theme text colour (light and dark). */
 .block-oksigeniaaravo .aravo-sign {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.75rem;
     margin: 0.75rem 0 0;
     padding-top: 0.75rem;
     border-top: 1px solid var(--aravo-track);
     color: var(--aravo-muted);
     font-size: 0.8rem;
+}
+
+/* The symbol sits close to the name; the gap of the line keeps the name and the time apart. */
+.block-oksigeniaaravo .aravo-sign .aravo-oks {
+    margin-right: -0.4rem;
 }
 
 .block-oksigeniaaravo .aravo-oks {
@@ -555,12 +564,10 @@
 @keyframes aravo-fade {
     from {
         opacity: 0;
-        transform: translateY(4px);
     }
 
     to {
         opacity: 1;
-        transform: none;
     }
 }
 
@@ -885,10 +892,8 @@
 
 .block-oksigeniaaravo-register .aravo-entry-weekday {
     color: var(--aravo-muted);
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
 }
 
 .block-oksigeniaaravo-register .aravo-entry-number {
@@ -1299,9 +1304,8 @@
 }
 
 .block-oksigeniaaravo .aravo-door-sheet-weekday {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
-    text-transform: uppercase;
 }
 
 .block-oksigeniaaravo .aravo-door-sheet-day {
@@ -1741,10 +1745,8 @@
 
 .block-oksigeniaaravo .aravo-door .aravo-entry-weekday {
     color: inherit;
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
 }
 
 .block-oksigeniaaravo .aravo-door .aravo-entry-number {
@@ -2104,14 +2106,13 @@
 }
 
 .block-oksigeniaaravo-register .aravo-visit-did {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
     font-size: 0.9rem;
     line-height: 1.6;
 }
 
-.block-oksigeniaaravo-register .aravo-visit-action::before {
-    content: "· ";
-    color: var(--aravo-muted);
-}
 
 .block-oksigeniaaravo-register .aravo-visit-action > span {
     color: var(--aravo-muted);

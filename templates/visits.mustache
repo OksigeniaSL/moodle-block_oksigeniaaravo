@@ -36,9 +36,9 @@
     Example context (json):
     {
         "door": false, "chain": {"whole": true, "text": "The seals of the 4 visits match one another."},
-        "months": [{"name": "November 2026", "total": "1 visit · open 2 h", "visits": [{"weekday": "Mon", "day": "16",
+        "months": [{"name": "November 2026", "total": "1 visit, the door open for 2 h", "visits": [{"weekday": "Mon", "day": "16",
             "date": "16 November 2026", "ismissed": false, "thread": true, "isnow": false, "isemergency": false, "isbroken": false, "kind": "The review",
-            "reason": "Review of November", "who": "Oksigenia Support", "opened": "It opened by itself, on the day agreed",
+            "reason": "Review of November", "who": "Oksigenia Support", "opened": "it opened by itself, on the day agreed",
             "times": "9:00 to 11:00", "spent": "2 h of 2 h", "percent": 100, "istimer": true, "isclient": false,
             "isprovider": false, "howtext": "The clock closed it",
             "did": {"total": "41 actions", "actions": [{"name": "Course viewed", "count": 22}]}, "nothing": "",
@@ -81,12 +81,12 @@
                             </span>{{/ismissed}}
                             <div class="aravo-visit-main">
                                 <p class="aravo-visit-kind">{{#isemergency}}<span class="aravo-visit-tag">{{#str}} doortag_emergency, block_oksigeniaaravo {{/str}}</span> {{/isemergency}}{{#isnow}}<span class="aravo-visit-tag">{{#str}} doortag_now, block_oksigeniaaravo {{/str}}</span> {{/isnow}}{{#ismissed}}<span class="aravo-visit-tag">{{#str}} doortag_missed, block_oksigeniaaravo {{/str}}</span> {{/ismissed}}{{#isbroken}}<span class="aravo-visit-tag">{{#str}} doortag_broken, block_oksigeniaaravo {{/str}}</span> {{/isbroken}}<b>{{reason}}</b></p>
-                                {{^ismissed}}<p class="aravo-visit-who">{{who}} · {{opened}}</p>{{/ismissed}}
+                                {{^ismissed}}<p class="aravo-visit-who">{{who}}; {{opened}}</p>{{/ismissed}}
                                 {{#did}}
                                     <p class="aravo-visit-did"><b>{{total}}</b>{{#actions}} <span class="aravo-visit-action">{{name}}&nbsp;<span>{{count}}</span></span>{{/actions}}</p>
                                 {{/did}}
                                 {{#nothing}}<p class="aravo-visit-did">{{nothing}}</p>{{/nothing}}
-                                {{#work}}<p class="aravo-visit-work"><a class="btn aravo-more" href="{{url}}">{{text}} →</a></p>{{/work}}
+                                {{#work}}<p class="aravo-visit-work"><a class="btn aravo-more" href="{{url}}">{{text}}</a></p>{{/work}}
                                 {{#seal}}
                                     <details class="aravo-seal">
                                         <summary class="btn aravo-more">{{#str}} doorseal, block_oksigeniaaravo, {{number}} {{/str}} <code>{{short}}</code></summary>
@@ -110,5 +110,5 @@
             </section>
         {{/months}}
     </section>
-    <p class="aravo-visits-scope">{{scope}}{{#registerurl}} <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}} →</a>{{/registerurl}}</p>
+    <p class="aravo-visits-scope">{{scope}}{{#registerurl}} <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}}</a>{{/registerurl}}</p>
 </div>

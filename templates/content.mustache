@@ -25,14 +25,14 @@
 
     Example context (json):
     {
-        "subtitle": "The support time spent on your services · only the management sees it",
+        "subtitle": "The support time spent on your services. Only the management sees it",
         "notice": {"label": "Sample", "text": "Sample data: on your platform you will see the real hours and work of your contract."},
         "brand": "Oksigenia support",
         "updated": "Updated on 4 November 2026 at 09:12",
         "failed": false, "door": false,
         "bag": {
             "remainingmain": "3 h", "remainingrest": "30 min", "of": "of 10 h",
-            "line": "3 h 30 min left of 10 h · 6 h 30 min used",
+            "line": "3 h 30 min left of 10 h, and 6 h 30 min used",
             "percent": 35, "state": "low", "statusword": "Low balance"
         },
         "gifts": {
@@ -80,13 +80,13 @@
                 {{#recent}}
                     <li class="aravo-work">
                         <div class="aravo-work-main">{{description}}</div>
-                        <div class="aravo-work-meta">{{date}} · {{minutes}} · <span class="aravo-type"><span class="aravo-dot {{typedot}}" aria-hidden="true"></span>{{type}}</span></div>
+                        <div class="aravo-work-meta"><span>{{date}}</span><span>{{minutes}}</span><span class="aravo-type"><span class="aravo-dot {{typedot}}" aria-hidden="true"></span>{{type}}</span></div>
                     </li>
                 {{/recent}}
             </ul>
         {{/hasrecent}}
-        <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}} →</a>
-        <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span> · {{/brand}}{{updated}}</p>
+        <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}}</a>
+        <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span>{{/brand}}<span>{{updated}}</span></p>
     </div>
     {{/empty}}
 </div>

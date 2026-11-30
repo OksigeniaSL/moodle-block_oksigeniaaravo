@@ -112,7 +112,7 @@
         {{#just}}<p class="aravo-door-just" role="status">{{just}}</p>{{/just}}
         {{#isopen}}
             <p class="aravo-door-what">{{what}}</p>
-            <p class="aravo-door-who">{{who}} · {{opened}}</p>
+            <p class="aravo-door-who">{{who}}; {{opened}}</p>
         {{/isopen}}
         {{^isopen}}
             {{^just}}<p class="aravo-door-nobody">{{nobody}}</p>{{/just}}
@@ -181,7 +181,7 @@
                 </details>
             {{/open}}
         {{/isopen}}
-        {{#visitsurl}}<p class="aravo-door-foot"><span class="aravo-door-scope">{{scope}}</span> <a class="btn aravo-more" href="{{visitsurl}}">{{#str}} doorallvisits, block_oksigeniaaravo {{/str}} →</a></p>{{/visitsurl}}
+        {{#visitsurl}}<p class="aravo-door-foot"><span class="aravo-door-scope">{{scope}}</span> <a class="btn aravo-more" href="{{visitsurl}}">{{#str}} doorallvisits, block_oksigeniaaravo {{/str}}</a></p>{{/visitsurl}}
     </div>
 </section>
 {{#isopen}}

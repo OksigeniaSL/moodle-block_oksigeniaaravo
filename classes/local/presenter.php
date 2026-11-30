@@ -90,7 +90,7 @@ class presenter {
         if (!$parts) {
             return get_string('summarydefault', 'block_oksigeniaaravo');
         }
-        return implode(' · ', $parts);
+        return implode(get_string('listsep', 'langconfig') . ' ', $parts);
     }
 
     /**
@@ -134,7 +134,7 @@ class presenter {
                     'level' => 'today'];
             }
         }
-        return ['status' => implode(' · ', $parts), 'alerts' => $alerts];
+        return ['status' => implode(get_string('listsep', 'langconfig') . ' ', $parts), 'alerts' => $alerts];
     }
 
     /**

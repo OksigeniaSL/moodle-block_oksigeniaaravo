@@ -35,6 +35,37 @@ del contrato), para las mismas personas que ven el bloque:
 
 Lee solo la copia local, nunca la red, y sin «Tu trabajo» instalado nadie la llama.
 
+## La puerta de acceso
+
+Opcional, y apagada hasta que se configura. Las cuentas del proveedor en el sitio, una por persona, están suspendidas
+mientras la puerta está cerrada y tienen su rol solo mientras está abierta, y cada visita queda escrita. El sitio es del
+cliente: la abre el cliente, o se abre sola el día acordado antes.
+
+- **La abre el cliente** desde la tarjeta o desde la página de las visitas: para qué (algo que ha pedido, la revisión,
+  otra cosa, con una nota si quiere) y cuánto rato (1, 2 o 4 horas). Se cierra sola al acabar el tiempo, o cuando la
+  cierra él.
+- **Una visita acordada**, como la revisión del mes, se pone desde el servidor
+  (`php blocks/oksigeniaaravo/cli/door.php --plan="2026-12-15 09:00" --hours=2`). El cliente la ve venir en la tarjeta y
+  puede moverla, y se abre y se cierra sola.
+- **En una emergencia** la abre el proveedor desde el servidor
+  (`php blocks/oksigeniaaravo/cli/door.php --open --reason="..." --hours=2`), y a la gente del cliente se le avisa en el
+  momento.
+- **La página de las visitas** va por meses: quién entró, quién abrió la puerta, para qué, cuánto rato y qué hizo la
+  cuenta mientras estuvo abierta, como resumen de los registros del sitio. También las visitas acordadas que nadie abrió
+  a tiempo. Descarga en CSV y Excel.
+- **Cada visita cerrada lleva un sello** con la huella de la anterior, y la gente del cliente recibe un mensaje con la
+  visita y su sello. La cadena enseña una visita cambiada después por su cuenta. No prueba que nadie tocara nada: quien
+  tenga la base de datos puede rehacer la cadena entera, pero no los mensajes ya enviados.
+- **Un administrador del sitio nunca es una cuenta de la puerta**, porque la puerta lo suspendería; si el ajuste nombra
+  uno, o un nombre que no es de nadie, la tarjeta lo dice. Cuando el administrador principal, con el que corren las
+  órdenes de consola y el cron, tiene la autenticación «nologin», la página de las visitas lo nombra: lo que se hace
+  desde el servidor queda a nombre de esa cuenta, que no puede entrar por la web.
+- **Entrar en el servidor** (SSH) no pasa por esta puerta, y la tarjeta y la página lo dicen.
+
+La abre y la cierra quien tiene `block/oksigeniaaravo:door` (el arquetipo `manager`); las cuentas del proveedor, nunca.
+Dos mensajes, que cada persona enciende o apaga en sus preferencias: la puerta abierta sola o en una emergencia, y una
+visita cerrada con su sello.
+
 ## Requisitos
 
 - Moodle 4.1 a 5.3.
@@ -55,14 +86,18 @@ registro lo pide, una clave de acceso. Añade el bloque al Área personal.
 | Dirección del registro central | La dirección HTTPS completa de la que lee el bloque. |
 | Clave de acceso | Opcional. Solo para un servidor que el registro no reconozca por su IP. |
 | Nombre del proveedor | El título del bloque cuando el central no envía uno. |
+| Cuentas del proveedor | Los nombres de usuario de las cuentas del proveedor, una por persona, separados por comas. Vacío: no hay puerta. Se suspenden siempre que la puerta está cerrada. |
+| Rol mientras la puerta está abierta | El rol que esas cuentas tienen en todo el sitio mientras está abierta; se les quita al cerrarse. |
 | Refrescar al abrir | Al abrir el registro, si la copia local es más antigua que estos minutos, se vuelve a leer. |
 
 Una tarea programada refresca además la copia local en segundo plano.
 
 ## Privacidad
 
-El bloque no guarda datos personales de los usuarios del sitio. Conserva una copia local de los datos de soporte que
-guarda el registro central externo y los muestra. Consulta el proveedor de privacidad para la declaración.
+El bloque conserva una copia local de los datos de soporte que guarda el registro central externo y los muestra; esa copia
+no lleva datos personales de los usuarios del sitio. La puerta de acceso, si se configura, guarda sus visitas en el sitio:
+quién abrió la puerta, cuándo, para qué y qué hizo la cuenta del proveedor mientras estuvo abierta. Consulta el proveedor
+de privacidad para la declaración.
 
 ## Licencia
 

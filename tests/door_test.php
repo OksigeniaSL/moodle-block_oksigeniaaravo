@@ -315,6 +315,18 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * The server agrees a visit with a time in the site's timezone (cli/door.php --plan); anything else is not a time.
+     */
+    public function test_a_time_for_the_server(): void {
+        $this->setTimezone('Atlantic/Canary');
+        $this->assertSame(make_timestamp(2026, 12, 15, 9, 0), door::parse_time('2026-12-15 09:00'));
+        $this->assertSame(make_timestamp(2026, 12, 15, 9, 0), door::parse_time(' 2026-12-15 09:00 '));
+        foreach (['2026-12-15', '15/12/2026 09:00', '2026-02-30 09:00', '2026-12-15 25:00', 'mañana', ''] as $text) {
+            $this->assertSame(0, door::parse_time($text), $text);
+        }
+    }
+
+    /**
      * An emergency is written down as one, and the client is told at once, with the reason.
      */
     public function test_emergency(): void {

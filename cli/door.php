@@ -15,12 +15,16 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Opens or closes the provider's access door from the server, for emergencies: the opening is written down as an
- * emergency, with its reason, and the client's people are told at once.
+ * The provider's access door from the server. Agrees a visit for later, such as the monthly review, which the client sees
+ * coming on the card and can move, and which opens and closes by itself; and, for emergencies, opens or closes it now:
+ * the opening is written down as an emergency, with its reason, and the client's people are told at once.
  *
+ *   php blocks/oksigeniaaravo/cli/door.php --plan="2026-12-15 09:00" --reason="The December review" --hours=2
  *   php blocks/oksigeniaaravo/cli/door.php --open --reason="The site does not let anyone in" --hours=2
  *   php blocks/oksigeniaaravo/cli/door.php --close
  *   php blocks/oksigeniaaravo/cli/door.php --status
+ *
+ * The time of --plan is the site's, as YYYY-MM-DD HH:MM.
  *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -35,18 +39,26 @@ require_once($CFG->libdir . '/clilib.php');
 use block_oksigeniaaravo\local\door;
 
 [$options, $unrecognized] = cli_get_params(
-    ['open' => false, 'close' => false, 'status' => false, 'reason' => '', 'hours' => 2, 'help' => false],
+    ['plan' => '', 'open' => false, 'close' => false, 'status' => false, 'reason' => '', 'hours' => 2, 'help' => false],
     ['h' => 'help']
 );
 if ($unrecognized) {
     cli_error(get_string('cliunknowoption', 'admin', implode("\n  ", $unrecognized)));
 }
-if ($options['help'] || (!$options['open'] && !$options['close'] && !$options['status'])) {
-    cli_writeln('Options: --open --reason="..." [--hours=1|2|4], --close, --status');
+if ($options['help'] || ($options['plan'] === '' && !$options['open'] && !$options['close'] && !$options['status'])) {
+    cli_writeln('Options: --plan="YYYY-MM-DD HH:MM" [--reason="..."] [--hours=1|2|4], --open --reason="..." [--hours=1|2|4], '
+        . '--close, --status');
     exit(0);
 }
 $current = door::current();
-if ($options['open']) {
+if ($options['plan'] !== '') {
+    $when = door::parse_time((string) $options['plan']);
+    if (!$when) {
+        cli_error('The time of --plan is the site\'s, as YYYY-MM-DD HH:MM.');
+    }
+    $id = door::schedule($when, (string) $options['reason'], (int) $options['hours'], 0);
+    cli_writeln('Agreed: visit ' . $id . ', ' . userdate($when) . '.');
+} else if ($options['open']) {
     $id = door::open('emergency', (string) $options['reason'], (int) $options['hours'], 0);
     cli_writeln('Open: visit ' . $id . '.');
 } else if ($options['close']) {
@@ -58,4 +70,7 @@ if ($options['open']) {
     }
 } else {
     cli_writeln($current ? 'Open until ' . userdate($current->closesat) . '.' : 'Closed.');
+    foreach (door::planned() as $visit) {
+        cli_writeln('Agreed: visit ' . $visit->id . ', ' . userdate($visit->scheduledat) . ', ' . $visit->hours . ' h.');
+    }
 }

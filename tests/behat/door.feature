@@ -38,8 +38,8 @@ Feature: Open and close the provider's access door
     Then I should see "Daniel Ferrer"
     And I press "Close the door now"
     And I log out
-    And I am on site homepage
-    And I follow "Log in"
+    # Straight to the login page: on 5.3 the site home of a visitor already is the login page, with no link to follow.
+    And I visit "/login/index.php"
     And I set the field "Username" to "provdaniel"
     And I set the field "Password" to "provdaniel"
     And I press "Log in"

@@ -5,6 +5,31 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+### Added
+- The access door, optional and off until it is set up: the provider's accounts in the site, one per person, suspended
+  while it is closed and with their role only while it is open. The client opens it from the card or the page of the
+  visits, for 1, 2 or 4 hours; a visit agreed for later opens and closes by itself (`cli/door.php --plan`), and the client
+  can move it; in an emergency the provider opens it from the server and the client is told at once. Each visit is
+  written down with who came in, who opened it, what for and what the account did, sealed with the hash of the one
+  before and sent to the client when it closes; a page of the visits by month, with CSV and Excel download.
+- When the main administrator has the «nologin» authentication, the page of the visits names it as the account that
+  work done from the server is logged under.
+
+### Changed
+- Without an hours bag, the card and the register still show the month's included interventions and what is included
+  at no cost (the interventions as the last row of that card); before, they went away with the bag.
+- The folded card says what it counts and which month: «Interventions for November: 1 of 1». The included card's
+  «This month» names the month too, and so does the line of «Your work».
+- No middle dots joining data, no arrows after links and no spaced capitals in labels.
+- On the register page, the plan's gauges are cards, like the months.
+
+### Fixed
+- Folded, the card's hidden content could still be read by a screen reader and reached with Tab; it is now out of
+  reach until the card unfolds, and the toggle says which part it controls.
+- The bag's ring and the plan's gauges were read twice by a screen reader, as a picture and as text.
+
 ## [0.10.1] - 2026-11-21
 
 ### Fixed

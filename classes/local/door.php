@@ -259,6 +259,20 @@ class door {
     }
 
     /**
+     * A time written as YYYY-MM-DD HH:MM in the site's timezone, as a Unix time; 0 when it is not one.
+     *
+     * @param string $text The time.
+     * @return int
+     */
+    public static function parse_time(string $text): int {
+        $time = \DateTime::createFromFormat('!Y-m-d H:i', trim($text), \core_date::get_server_timezone_object());
+        if (!$time || $time->format('Y-m-d H:i') !== trim($text)) {
+            return 0;
+        }
+        return $time->getTimestamp();
+    }
+
+    /**
      * Moves a planned visit to another time.
      *
      * @param int $id The visit.

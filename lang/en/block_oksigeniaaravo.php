@@ -80,7 +80,8 @@ $string['centraladmin'] = 'Open in the central registry (administrators)';
 
 // Collapsible card.
 $string['summarybag'] = '{$a} in the bank';
-$string['summarymonth'] = '{$a->used} of {$a->allowed} this month';
+$string['summarymonth'] = 'Interventions for {$a->month}: {$a->used} of {$a->allowed}';
+$string['summarymonthnext'] = 'interventions for {$a->month}: {$a->used} of {$a->allowed}';
 $string['summarydefault'] = 'See the support provided';
 $string['cardintro'] = 'Only the platform management sees this: the support time we spend on your services.';
 
@@ -89,14 +90,14 @@ $string['alertbagempty'] = 'The hours bank is used up';
 $string['alertlimitdisk'] = 'The disk has reached the plan limit: {$a}';
 $string['alertlimitusers'] = 'Active users have reached the plan limit: {$a}';
 $string['doorbaglow'] = 'Low balance: {$a} in the bank';
-$string['doormonth'] = '{$a->used} of {$a->allowed} interventions this month';
+$string['doormonth'] = '{$a->used} of {$a->allowed} interventions for {$a->month}';
 $string['doorweek'] = '{$a} tasks this week';
 $string['doorweekone'] = '1 task this week';
 
 // At no cost: included (the contract) and courtesy (discretionary).
 $string['includednotbag'] = 'Not taken from your bag';
 $string['includedplan'] = 'What your plan includes';
-$string['includedmonth'] = 'This month';
+$string['includedmonth'] = 'In {$a}';
 $string['includedsince'] = 'Since {$a}';
 $string['courtesytitle'] = 'Courtesy';
 $string['courtesynote'] = 'Outside the contract, free of charge';

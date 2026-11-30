@@ -74,14 +74,19 @@ class presenter {
 
     /**
      * Whether the top section is drawn, and its facts: with a bag, the ring and its facts; without one (a client of the
-     * hosting who has not bought hours), still this month's included interventions and what is included at no cost.
+     * hosting who has not bought hours), still this month's included interventions and what is included at no cost; the
+     * interventions then go into the card of what is included, as its last row.
      *
      * @param array $context The context with bag, intervention and gifts, as there are.
      * @return array The same, with bagsection and bagfacts
      */
     private static function bag_section(array $context): array {
         $context['bagsection'] = isset($context['bag']) || isset($context['intervention']) || isset($context['gifts']);
-        $context['bagfacts'] = isset($context['bag']) || isset($context['intervention']);
+        $inincluded = !isset($context['bag']) && isset($context['intervention']) && isset($context['gifts']['included']);
+        $context['bagfacts'] = isset($context['bag']) || (isset($context['intervention']) && !$inincluded);
+        if ($inincluded) {
+            $context['gifts']['included']['monthinterventions'] = $context['intervention'];
+        }
         return $context;
     }
 
@@ -98,8 +103,9 @@ class presenter {
         }
         $in = $snap->interventions();
         if ((int) $in['allowed'] > 0) {
-            $a = ['used' => (int) $in['used'], 'allowed' => (int) $in['allowed']];
-            $parts[] = get_string('summarymonth', 'block_oksigeniaaravo', $a);
+            $a = ['used' => (int) $in['used'], 'allowed' => (int) $in['allowed'], 'month' => self::month_only($in['month'])];
+            // After the bag and the list separator it goes on in lower case.
+            $parts[] = get_string($parts ? 'summarymonthnext' : 'summarymonth', 'block_oksigeniaaravo', $a);
         }
         if (!$parts) {
             return get_string('summarydefault', 'block_oksigeniaaravo');
@@ -135,7 +141,7 @@ class presenter {
         }
         $in = $snap->interventions();
         if ((int) $in['allowed'] > 0) {
-            $a = ['used' => (int) $in['used'], 'allowed' => (int) $in['allowed']];
+            $a = ['used' => (int) $in['used'], 'allowed' => (int) $in['allowed'], 'month' => self::month_only($in['month'])];
             $parts[] = get_string('doormonth', 'block_oksigeniaaravo', $a);
         }
         // Two figures at most, like every door, so the line fits a narrow door and a phone: the bag first, then this
@@ -630,6 +636,7 @@ class presenter {
                 'hasparts' => count($parts) >= 2, 'parts' => $parts];
             if ($monthmin > 0) {
                 $included['month'] = minutes::format($monthmin);
+                $included['monthlabel'] = get_string('includedmonth', 'block_oksigeniaaravo', self::month_only($currentmonth));
             }
             $gifts['included'] = $included;
         }
@@ -777,13 +784,27 @@ class presenter {
         }
         return [
             'label' => get_string('interventionmonth', 'block_oksigeniaaravo', self::month_name($in['month'])),
+            'shortlabel' => get_string('interventionmonth', 'block_oksigeniaaravo', self::month_only($in['month'])),
             'text' => get_string('nofn', 'block_oksigeniaaravo', ['a' => $in['used'], 'b' => $in['allowed']]),
             'pips' => $pips,
         ];
     }
 
     /**
-     * A month name from a YYYY-MM string, or the string itself if it is not one.
+     * The name of a month from a YYYY-MM string, without its year («octubre»), or the string itself if it is not one.
+     *
+     * @param string $month The month as YYYY-MM.
+     * @return string
+     */
+    private static function month_only(string $month): string {
+        if (!preg_match('/^(\d{4})-(\d{2})$/', $month, $parts)) {
+            return $month;
+        }
+        return userdate(make_timestamp((int) $parts[1], (int) $parts[2], 1), '%B');
+    }
+
+    /**
+     * A month name with its year from a YYYY-MM string, or the string itself if it is not one.
      *
      * @param string $month The month as YYYY-MM.
      * @return string

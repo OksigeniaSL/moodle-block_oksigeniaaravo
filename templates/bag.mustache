@@ -83,21 +83,28 @@
                 {{#included}}
                     <section class="aravo-gift aravo-included-card" aria-label="{{#str}} includedtitle, block_oksigeniaaravo {{/str}}">
                         <div class="aravo-label"><span class="aravo-tick" aria-hidden="true"></span>{{#str}} includedtitle, block_oksigeniaaravo {{/str}}</div>
-                        <p class="aravo-gift-total">{{total}}</p>
-                        <p class="aravo-gift-period">{{period}}{{#bag}}<br>{{#str}} includednotbag, block_oksigeniaaravo {{/str}}{{/bag}}</p>
-                        {{#hasparts}}
-                            <div class="aravo-included-bar" aria-hidden="true">
-                                {{#parts}}<span class="aravo-included-seg aravo-kind-{{kind}}" style="flex-grow: {{minutes}};"></span>{{/parts}}
-                            </div>
-                        {{/hasparts}}
-                        <ul class="aravo-included-parts list-unstyled">
-                            {{#parts}}
-                                <li><span class="aravo-included-key aravo-kind-{{kind}}" aria-hidden="true"></span><span class="aravo-included-name">{{label}}</span> <strong>{{text}}</strong></li>
-                            {{/parts}}
-                        </ul>
-                        {{#month}}
-                            <p class="aravo-included-month"><span class="aravo-included-name">{{#str}} includedmonth, block_oksigeniaaravo {{/str}}</span> <strong>{{.}}</strong></p>
-                        {{/month}}
+                        <div class="aravo-included-main">
+                            <p class="aravo-gift-total">{{total}}</p>
+                            <p class="aravo-gift-period">{{period}}{{#bag}}<br>{{#str}} includednotbag, block_oksigeniaaravo {{/str}}{{/bag}}</p>
+                            {{#hasparts}}
+                                <div class="aravo-included-bar" aria-hidden="true">
+                                    {{#parts}}<span class="aravo-included-seg aravo-kind-{{kind}}" style="flex-grow: {{minutes}};"></span>{{/parts}}
+                                </div>
+                            {{/hasparts}}
+                        </div>
+                        <div class="aravo-included-rows">
+                            <ul class="aravo-included-parts list-unstyled">
+                                {{#parts}}
+                                    <li><span class="aravo-included-key aravo-kind-{{kind}}" aria-hidden="true"></span><span class="aravo-included-name">{{label}}</span> <strong>{{text}}</strong></li>
+                                {{/parts}}
+                            </ul>
+                            {{#month}}
+                                <p class="aravo-included-month"><span class="aravo-included-name">{{monthlabel}}</span> <strong>{{.}}</strong></p>
+                            {{/month}}
+                            {{#monthinterventions}}
+                                <p class="aravo-included-month"><span class="aravo-included-name">{{shortlabel}}</span> <strong>{{text}}</strong></p>
+                            {{/monthinterventions}}
+                        </div>
                     </section>
                 {{/included}}
             </div>

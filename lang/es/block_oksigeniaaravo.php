@@ -80,7 +80,8 @@ $string['centraladmin'] = 'Abrir en el registro central (administradores)';
 
 // Tarjeta plegable.
 $string['summarybag'] = '{$a} en la bolsa';
-$string['summarymonth'] = '{$a->used} de {$a->allowed} este mes';
+$string['summarymonth'] = 'Intervenciones de {$a->month}: {$a->used} de {$a->allowed}';
+$string['summarymonthnext'] = 'intervenciones de {$a->month}: {$a->used} de {$a->allowed}';
 $string['summarydefault'] = 'Ver el soporte dedicado';
 $string['cardintro'] = 'Esto solo lo ve la gestión de la plataforma: el tiempo de soporte que dedicamos a tus servicios.';
 
@@ -89,14 +90,14 @@ $string['alertbagempty'] = 'La bolsa de horas está agotada';
 $string['alertlimitdisk'] = 'El disco ha llegado al límite del plan: {$a}';
 $string['alertlimitusers'] = 'Los usuarios activos han llegado al límite del plan: {$a}';
 $string['doorbaglow'] = 'Saldo bajo: {$a} en la bolsa';
-$string['doormonth'] = '{$a->used} de {$a->allowed} intervenciones este mes';
+$string['doormonth'] = '{$a->used} de {$a->allowed} intervenciones de {$a->month}';
 $string['doorweek'] = '{$a} trabajos esta semana';
 $string['doorweekone'] = '1 trabajo esta semana';
 
 // Sin coste: incluido (el contrato) y cortesía (a criterio de Oksigenia).
 $string['includednotbag'] = 'No descuenta de tu bolsa';
 $string['includedplan'] = 'Lo incluido en tu plan';
-$string['includedmonth'] = 'Este mes';
+$string['includedmonth'] = 'En {$a}';
 $string['includedsince'] = 'Desde el {$a}';
 $string['courtesytitle'] = 'Cortesía';
 $string['courtesynote'] = 'Fuera del contrato y sin cargo';

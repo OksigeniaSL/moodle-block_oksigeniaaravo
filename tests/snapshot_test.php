@@ -113,10 +113,13 @@ final class snapshot_test extends \advanced_testcase {
         foreach ($contexts as $context) {
             $this->assertArrayNotHasKey('bag', $context);
             $this->assertTrue($context['bagsection']);
-            $this->assertTrue($context['bagfacts']);
             $html = $OUTPUT->render_from_template('block_oksigeniaaravo/bag', $context);
             $this->assertStringContainsString('aravo-bag-none', $html);
+            // The month's interventions, as the last row of what is included, and no column of facts.
+            $this->assertFalse($context['bagfacts']);
+            $this->assertStringContainsString($context['intervention']['shortlabel'], $html);
             $this->assertStringContainsString($context['intervention']['text'], $html);
+            $this->assertStringNotContainsString('aravo-bag-facts', $html);
             $this->assertStringNotContainsString('aravo-ring', $html);
             $this->assertStringNotContainsString(get_string('includednotbag', 'block_oksigeniaaravo'), $html);
         }
@@ -227,6 +230,8 @@ final class snapshot_test extends \advanced_testcase {
         // It leads with the bag balance and names this month's interventions.
         $this->assertStringContainsString("3\u{00A0}h\u{00A0}45\u{00A0}min", $context['summaryline']);
         $this->assertStringContainsString(', ', $context['summaryline']);
+        // What it counts and the month it counts, the month the card unfolds to; in lower case after the separator.
+        $this->assertMatchesRegularExpression('/, interventions for [A-Z][a-z]+: \d+ of \d+$/', $context['summaryline']);
     }
 
     public function test_the_summary_line_falls_back_without_a_bag_or_interventions(): void {

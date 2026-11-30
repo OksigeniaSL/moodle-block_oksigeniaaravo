@@ -961,6 +961,25 @@
     padding-top: 0.9rem;
 }
 
+/* Without a bag, what is included takes the whole width and also holds the month's interventions: on a wide screen,
+   its figure on the left and its rows on the right; on a phone, one column. */
+.block-oksigeniaaravo .aravo-bag-none .aravo-gifts {
+    flex-basis: 100%;
+}
+
+@media (min-width: 768px) {
+    .block-oksigeniaaravo .aravo-bag-none .aravo-gifts:not(.aravo-gifts-two) .aravo-included-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 0 2rem;
+    }
+
+    .block-oksigeniaaravo .aravo-bag-none .aravo-gifts:not(.aravo-gifts-two) .aravo-included-card > .aravo-label {
+        grid-column: 1 / -1;
+    }
+}
+
 .block-oksigeniaaravo .aravo-gifts {
     display: flex;
     flex: 1 1 13rem;

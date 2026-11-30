@@ -127,7 +127,7 @@ final class work_test extends \advanced_testcase {
         $this->assertSame('Support hours', $door['title']);
         $this->assertStringEndsWith('/blocks/oksigeniaaravo/index.php', $door['url']);
         $this->assertStringContainsString("3\u{00A0}h\u{00A0}45\u{00A0}min in the bank", $door['status']);
-        $this->assertStringContainsString('0 of 1 interventions this month', $door['status']);
+        $this->assertStringContainsString('0 of 1 interventions for November', $door['status']);
         // A healthy bag and no plan limit reached: nothing to sort out, and never an «all fine».
         $this->assertSame([], $door['alerts']);
     }
@@ -193,7 +193,7 @@ final class work_test extends \advanced_testcase {
         $this->store($data);
         $status = work::for_user(2, self::NOW)[0]['status'];
         $this->assertStringNotContainsString('this week', $status);
-        $this->assertStringContainsString('0 of 1 interventions this month', $status);
+        $this->assertStringContainsString('0 of 1 interventions for November', $status);
     }
 
     public function test_without_a_bag_or_interventions_the_door_has_no_state(): void {

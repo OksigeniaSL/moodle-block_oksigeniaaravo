@@ -43,7 +43,9 @@ Feature: Open and close the provider's access door
     And I set the field "Username" to "provdaniel"
     And I set the field "Password" to "provdaniel"
     And I press "Log in"
-    And I should see "Invalid login"
+    # The login error, whatever its words: «Invalid login» up to 5.0, «Unable to log in» on 5.3.
+    Then "#loginerrormessage" "css_element" should exist
+    And "Log out" "link" should not exist
 
   @javascript @accessibility
   Scenario: The page of the visits is accessible with the door closed and open

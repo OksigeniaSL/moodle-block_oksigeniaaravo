@@ -28,6 +28,7 @@
         "updated": "Updated on 4 November 2026 at 09:12",
         "failed": false,
         "notice": {"label": "Sample", "text": "Sample data: on your platform you will see the real hours and work of your contract."},
+        "bagsection": true, "bagfacts": true,
         "bag": {"remainingmain": "3 h", "remainingrest": "30 min", "of": "of 10 h",
             "line": "3 h 30 min left of 10 h, and 6 h 30 min used", "percent": 35, "state": "low", "statusword": "Low balance"},
         "intervention": {"label": "Interventions for November 2026", "text": "1 of 2", "pips": [{"used": true}, {"used": false}]},
@@ -99,7 +100,7 @@
             {{#groups}}
                 <section class="aravo-logmonth"{{#month}} aria-label="{{.}}"{{/month}}>
                     {{#month}}
-                        <h3 class="aravo-logmonth-head"><span>{{month}}</span> <span class="aravo-logmonth-total">{{total}}</span></h3>
+                        <h3 class="aravo-logmonth-head"><span>{{month}}</span>{{#total}}<span class="sr-only visually-hidden">,&nbsp;</span> <span class="aravo-logmonth-total">{{total}}</span>{{/total}}</h3>
                     {{/month}}
                     <ol class="aravo-entries list-unstyled">
                         {{#entries}}

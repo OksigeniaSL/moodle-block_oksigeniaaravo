@@ -94,6 +94,23 @@ class door {
     }
 
     /**
+     * The account that work done from the server is logged under, when it cannot sign in: the main administrator, the one
+     * command-line scripts and the cron run as, with the «nologin» authentication. Null when it can sign in, since then
+     * it is somebody's account and not only the server's.
+     *
+     * @return string|null Its full name
+     */
+    public static function server_account(): ?string {
+        // Read again: get_admin() keeps the record of its first call.
+        $admin = get_admin();
+        $admin = $admin ? \core_user::get_user($admin->id) : false;
+        if (!$admin || $admin->auth !== 'nologin') {
+            return null;
+        }
+        return fullname($admin);
+    }
+
+    /**
      * The names of the setting that the door does not close: those of site administrators (or the guest), and those that are
      * nobody's. What the screen says of the accounts is not true of them, so it has to be said.
      *

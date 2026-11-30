@@ -107,7 +107,7 @@ class block_oksigeniaaravo extends block_base {
         $this->page->requires->js_amd_inline(<<<'JS'
 require([], function() {
     var roots = document.querySelectorAll('.block-oksigeniaaravo[data-aravo-summary]');
-    Array.prototype.forEach.call(roots, function(root) {
+    Array.prototype.forEach.call(roots, function(root, n) {
         if (root.dataset.aravoReady) {
             return;
         }
@@ -141,6 +141,8 @@ require([], function() {
 
         var wrap = document.createElement('div');
         wrap.className = 'aravo-detail-wrap';
+        wrap.id = root.id ? root.id + '-detail' : 'aravo-detail-' + n;
+        toggle.setAttribute('aria-controls', wrap.id);
         root.insertBefore(wrap, detail);
         wrap.appendChild(detail);
 
@@ -148,12 +150,22 @@ require([], function() {
         var timer = null;
         var acted = false;
 
+        // Folded, what is out of sight is out of reach too: a screen reader does not read it and Tab does not go into it.
+        var hide = function() {
+            if (!open) {
+                wrap.style.visibility = 'hidden';
+            }
+        };
         var setOpen = function(value, animate) {
             open = value;
             toggle.setAttribute('aria-expanded', value ? 'true' : 'false');
             root.classList.toggle('aravo-collapsed', !value);
+            if (value) {
+                wrap.style.visibility = '';
+            }
             if (reduce || !animate) {
                 wrap.style.height = value ? 'auto' : '0px';
+                hide();
                 return;
             }
             var from = wrap.offsetHeight;
@@ -172,6 +184,13 @@ require([], function() {
                 wrap.style.height = from + 'px';
                 void wrap.offsetHeight;
                 wrap.style.height = '0px';
+                var folded = function(e) {
+                    if (e.target === wrap) {
+                        wrap.removeEventListener('transitionend', folded);
+                        hide();
+                    }
+                };
+                wrap.addEventListener('transitionend', folded);
             }
         };
 

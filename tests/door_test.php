@@ -121,6 +121,28 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * The page of the visits names the account that work from the server is logged under only when that account (the main
+     * administrator, as the command line and the cron run) cannot sign in; otherwise it is somebody's account.
+     */
+    public function test_the_server_account_is_named(): void {
+        global $DB;
+        $this->assertNull(door::server_account());
+        $scope = doorview::page((int) $this->manager->id)['scope'];
+        $this->assertSame(get_string('doorscope', 'block_oksigeniaaravo'), $scope);
+        $admin = get_admin();
+        $DB->update_record('user', (object) [
+            'id' => $admin->id,
+            'auth' => 'nologin',
+            'firstname' => 'Proveedor',
+            'lastname' => '(servidor)',
+        ]);
+        $this->assertSame('Proveedor (servidor)', door::server_account());
+        $scope = doorview::page((int) $this->manager->id)['scope'];
+        $server = get_string('doorscopeserver', 'block_oksigeniaaravo', 'Proveedor (servidor)');
+        $this->assertStringContainsString($server, $scope);
+    }
+
+    /**
      * A closed door is really closed: accounts that nobody suspended, or brought back by hand, are suspended.
      */
     public function test_a_closed_door_is_closed(): void {

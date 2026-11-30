@@ -95,6 +95,7 @@ $string['doorweekone'] = '1 trabajo esta semana';
 
 // Sin coste: incluido (el contrato) y cortesía (a criterio de Oksigenia).
 $string['includednotbag'] = 'No descuenta de tu bolsa';
+$string['includedplan'] = 'Lo incluido en tu plan';
 $string['includedmonth'] = 'Este mes';
 $string['includedsince'] = 'Desde el {$a}';
 $string['courtesytitle'] = 'Cortesía';
@@ -216,6 +217,7 @@ $string['doorprovider'] = 'el proveedor';
 $string['doorrole'] = 'Rol mientras la puerta está abierta';
 $string['doorrole_desc'] = 'El rol que tiene la cuenta en todo el sitio mientras la puerta está abierta. Se le quita al cerrarse.';
 $string['doorscope'] = 'Esta puerta es la de nuestras cuentas en tu plataforma. Las entradas al servidor no pasan por aquí; los trabajos que hacemos en él se apuntan en el registro.';
+$string['doorscopeserver'] = 'En los registros de actividad de tu plataforma, lo que hacemos desde el servidor sale a nombre de «{$a}», una cuenta que no puede entrar por la web.';
 $string['doorscopeshort'] = 'Es la puerta de nuestras cuentas; el servidor va aparte.';
 $string['doorseal'] = 'Sello n.º {$a}';
 $string['doorsealed'] = 'Visita n.º {$a->number}: {$a->reason}

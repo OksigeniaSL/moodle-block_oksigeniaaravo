@@ -952,6 +952,15 @@
     flex: 1 1 13rem;
 }
 
+/* Without a bag there is no ring to stand beside: the month's line goes at the top, where it is read first. */
+.block-oksigeniaaravo .aravo-bag-none.aravo-bag-has-gifts {
+    align-items: flex-start;
+}
+
+.block-oksigeniaaravo .aravo-bag-none .aravo-bag-facts {
+    padding-top: 0.9rem;
+}
+
 .block-oksigeniaaravo .aravo-gifts {
     display: flex;
     flex: 1 1 13rem;

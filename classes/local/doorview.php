@@ -325,8 +325,20 @@ class doorview {
         return ['door' => self::door(true, $userid), 'doorbroken' => self::broken_setup($userid), 'chain' => $chain,
             'months' => $list, 'downloads' => [],
             'empty' => $visits ? '' : get_string('doorempty', 'block_oksigeniaaravo'),
-            'scope' => get_string('doorscope', 'block_oksigeniaaravo'),
+            'scope' => self::scope(),
             'registerurl' => (new \moodle_url('/blocks/oksigeniaaravo/index.php'))->out(false)];
+    }
+
+    /**
+     * What this door covers, and whose name the work done from the server goes under in the logs when that account cannot
+     * sign in.
+     *
+     * @return string
+     */
+    private static function scope(): string {
+        $scope = get_string('doorscope', 'block_oksigeniaaravo');
+        $server = door::server_account();
+        return $server === null ? $scope : $scope . ' ' . get_string('doorscopeserver', 'block_oksigeniaaravo', $server);
     }
 
     /**

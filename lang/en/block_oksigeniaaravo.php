@@ -95,6 +95,7 @@ $string['doorweekone'] = '1 task this week';
 
 // At no cost: included (the contract) and courtesy (discretionary).
 $string['includednotbag'] = 'Not taken from your bag';
+$string['includedplan'] = 'What your plan includes';
 $string['includedmonth'] = 'This month';
 $string['includedsince'] = 'Since {$a}';
 $string['courtesytitle'] = 'Courtesy';
@@ -216,6 +217,7 @@ $string['doorprovider'] = 'the provider';
 $string['doorrole'] = 'Role while the door is open';
 $string['doorrole_desc'] = 'The role the account has in the whole site while the door is open. It is taken away when it closes.';
 $string['doorscope'] = 'This is the door of our accounts in your platform. Entering the server does not go through here; the work we do in it is written down in the register.';
+$string['doorscopeserver'] = 'In your platform\'s activity logs, what we do from the server shows under “{$a}”, an account that cannot sign in on the web.';
 $string['doorscopeshort'] = 'It is the door of our accounts; the server goes apart.';
 $string['doorseal'] = 'Seal no. {$a}';
 $string['doorsealed'] = 'Visit no. {$a->number}: {$a->reason}

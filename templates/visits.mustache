@@ -67,7 +67,7 @@
         {{#empty}}<p class="aravo-visits-empty">{{empty}}</p>{{/empty}}
         {{#months}}
             <section class="aravo-logmonth" aria-label="{{name}}">
-                <h3 class="aravo-logmonth-head"><span>{{name}}</span> <span class="aravo-logmonth-total">{{total}}</span></h3>
+                <h3 class="aravo-logmonth-head"><span>{{name}}</span>{{#total}}<span class="sr-only visually-hidden">,&nbsp;</span> <span class="aravo-logmonth-total">{{total}}</span>{{/total}}</h3>
                 <ol class="aravo-visits list-unstyled">
                     {{#visits}}
                         <li class="aravo-visit{{#isnow}} is-now{{/isnow}}{{#isemergency}} is-emergency{{/isemergency}}{{#isbroken}} is-broken{{/isbroken}}{{#ismissed}} is-missed{{/ismissed}}{{#thread}} has-thread{{/thread}}">

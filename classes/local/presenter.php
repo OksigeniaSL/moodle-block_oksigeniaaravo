@@ -59,6 +59,7 @@ class presenter {
         if ($gifts !== null) {
             $context['gifts'] = $gifts;
         }
+        $context = self::bag_section($context);
         $recent = [];
         foreach (array_slice($snap->entries(), 0, 3) as $entry) {
             $recent[] = self::entry_row($entry);
@@ -68,6 +69,19 @@ class presenter {
             $context['recent'] = $recent;
         }
         $context['summaryline'] = self::summary_line($snap);
+        return $context;
+    }
+
+    /**
+     * Whether the top section is drawn, and its facts: with a bag, the ring and its facts; without one (a client of the
+     * hosting who has not bought hours), still this month's included interventions and what is included at no cost.
+     *
+     * @param array $context The context with bag, intervention and gifts, as there are.
+     * @return array The same, with bagsection and bagfacts
+     */
+    private static function bag_section(array $context): array {
+        $context['bagsection'] = isset($context['bag']) || isset($context['intervention']) || isset($context['gifts']);
+        $context['bagfacts'] = isset($context['bag']) || isset($context['intervention']);
         return $context;
     }
 
@@ -221,6 +235,7 @@ class presenter {
         if ($gifts !== null) {
             $context['gifts'] = $gifts;
         }
+        $context = self::bag_section($context);
         $months = self::months($snap->monthly_summary(), $snap->entries());
         $context['hasmonths'] = !empty($months);
         if ($months) {

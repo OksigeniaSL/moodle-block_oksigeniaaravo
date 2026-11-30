@@ -102,14 +102,32 @@ final class snapshot_test extends \advanced_testcase {
         $this->assertEquals(0, $snap->bag()['remaining']);
     }
 
-    public function test_without_a_bag_that_section_is_not_shown(): void {
+    public function test_without_a_bag_the_month_and_what_is_included_stay(): void {
+        global $OUTPUT;
         $data = $this->example();
         $data['bag'] = ['has_bag' => false];
         $snap = new snapshot($data);
         $this->assertFalse($snap->has_bag());
-        $context = presenter::card($snap, (object) ['status' => 'ok', 'fetchedat' => time()]);
-        $this->assertArrayNotHasKey('bag', $context);
-        $this->assertTrue($context['hasrecent']);
+        $meta = (object) ['status' => 'ok', 'fetchedat' => time()];
+        $contexts = [presenter::card($snap, $meta), presenter::page($snap, $meta, false)];
+        foreach ($contexts as $context) {
+            $this->assertArrayNotHasKey('bag', $context);
+            $this->assertTrue($context['bagsection']);
+            $this->assertTrue($context['bagfacts']);
+            $html = $OUTPUT->render_from_template('block_oksigeniaaravo/bag', $context);
+            $this->assertStringContainsString('aravo-bag-none', $html);
+            $this->assertStringContainsString($context['intervention']['text'], $html);
+            $this->assertStringNotContainsString('aravo-ring', $html);
+            $this->assertStringNotContainsString(get_string('includednotbag', 'block_oksigeniaaravo'), $html);
+        }
+        $this->assertTrue(presenter::card($snap, (object) ['status' => 'ok', 'fetchedat' => time()])['hasrecent']);
+        // Nothing of the month either: no section at all.
+        $data['interventions'] = ['month' => '2026-11', 'allowed' => 0, 'used' => 0, 'items' => []];
+        $data['entries'] = [];
+        $context = presenter::card(new snapshot($data), (object) ['status' => 'ok', 'fetchedat' => time()]);
+        $this->assertArrayNotHasKey('gifts', $context);
+        $this->assertFalse($context['bagsection']);
+        $this->assertSame('', trim($OUTPUT->render_from_template('block_oksigeniaaravo/bag', $context)));
     }
 
     public function test_the_card_shows_the_bag_and_the_intervention(): void {

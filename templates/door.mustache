@@ -40,7 +40,8 @@
       the hour agreed, or empty), or false; several - whether there is more than one, and each has its own leaf of the
       calendar; open - action, sesskey, kinds (value, name) and hours (value, name, until), or false
     * warnings - the accounts of the setting that this door does not close, one text each; none, most times
-    * server - who of the provider is in the server now, one line each, whatever the door; none, most times
+    * server - who of the provider is in the server now, one line each, whatever the door; none, most times. At the end
+      of what the door says, under a hairline, each with the postmark of a visit not sealed yet; also with the card folded
     * scope - what this door covers; visitsurl - the page of the visits, or empty (the page itself, which says the scope at its foot)
 
     Example context (json):
@@ -58,7 +59,7 @@
         "scope": "This is the door of our account in your Moodle.", "visitsurl": "https://example.com/visits.php"
     }
 }}
-<section class="aravo-door is-{{state}}{{#isopen}} is-inside{{/isopen}}{{#next}} has-next{{/next}}{{#several}} has-several{{/several}}" aria-labelledby="aravo-door-{{uniqid}}"{{#isopen}} data-aravo-door="{{uniqid}}" data-until="{{until}}" data-now="{{now}}" data-total="{{total}}" data-hm="{{format.hm}}" data-h="{{format.h}}" data-m="{{format.m}}" data-s="{{format.s}}" data-closing="{{closing}}"{{/isopen}}>
+<section class="aravo-door is-{{state}}{{#isopen}} is-inside{{/isopen}}{{#next}} has-next{{/next}}{{#several}} has-several{{/several}}{{#server.0}} has-server{{/server.0}}" aria-labelledby="aravo-door-{{uniqid}}"{{#isopen}} data-aravo-door="{{uniqid}}" data-until="{{until}}" data-now="{{now}}" data-total="{{total}}" data-hm="{{format.hm}}" data-h="{{format.h}}" data-m="{{format.m}}" data-s="{{format.s}}" data-closing="{{closing}}"{{/isopen}}>
     {{#warnings.0}}<div class="aravo-door-warnings">{{#warnings}}<p class="aravo-door-warning">{{.}}</p>{{/warnings}}</div>{{/warnings.0}}
     <div class="aravo-door-art" aria-hidden="true">
         <svg viewBox="0 -18 132 244" focusable="false">
@@ -118,7 +119,6 @@
         {{^isopen}}
             {{^just}}<p class="aravo-door-nobody">{{nobody}}</p>{{/just}}
         {{/isopen}}
-        {{#server}}<p class="aravo-door-server">{{.}}</p>{{/server}}
     </div>
     <div class="aravo-door-body">
         {{#isopen}}
@@ -184,6 +184,7 @@
             {{/open}}
         {{/isopen}}
         {{#visitsurl}}<p class="aravo-door-foot"><span class="aravo-door-scope">{{scope}}</span> <a class="btn aravo-more" href="{{visitsurl}}">{{#str}} doorallvisits, block_oksigeniaaravo {{/str}}</a></p>{{/visitsurl}}
+        {{#server.0}}<ul class="aravo-door-now">{{#server}}<li>{{.}}</li>{{/server}}</ul>{{/server.0}}
     </div>
 </section>
 {{#isopen}}

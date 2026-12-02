@@ -397,6 +397,8 @@ class doorview {
             'isemergency' => false,
             'isbroken' => false,
             'reason' => $visit->reason,
+            'noreason' => false,
+            'iskeyless' => false,
             'did' => false,
             'nothing' => get_string('doormissed', 'block_oksigeniaaravo', (object) [
                 'from' => self::clock($when), 'to' => self::clock($when + $visit->hours * HOURSECS)]),
@@ -442,6 +444,8 @@ class doorview {
             'isbroken' => in_array((int) $visit->seq, $broken, true),
             'kind' => get_string('doorkind_' . $visit->kind, 'block_oksigeniaaravo'),
             'reason' => $visit->reason,
+            'noreason' => false,
+            'iskeyless' => false,
             'who' => $summary['people'] ? implode(', ', $summary['people']) : $nobody,
             'opened' => self::opened($visit, $isnow),
             'times' => get_string('doortimes', 'block_oksigeniaaravo', (object) [
@@ -457,7 +461,7 @@ class doorview {
             'nothing' => !$isnow && !$did && $summary['people'] ? get_string($nothing, 'block_oksigeniaaravo') : '',
             'work' => false,
             'seal' => $visit->seq ? ['number' => (int) $visit->seq, 'hash' => $visit->hash, 'prev' => $visit->prevhash,
-                'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4)] : false,
+                'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4), 'key' => ''] : false,
         ];
     }
 
@@ -544,11 +548,14 @@ class doorview {
      * Who came into the server, with which key and from where.
      *
      * @param array $summary The entry's facts.
+     * @param bool $end Whether the key is said by how it ends (on the page, where the seal carries it whole).
      * @return string
      */
-    public static function server_by(array $summary): string {
-        $facts = (object) ['name' => implode(', ', $summary['people']), 'key' => $summary['key'], 'from' => $summary['from']];
-        return get_string($summary['people'] ? 'doorserverby' : 'doorserverbykeyless', 'block_oksigeniaaravo', $facts);
+    public static function server_by(array $summary, bool $end = false): string {
+        $facts = (object) ['name' => implode(', ', $summary['people']), 'from' => $summary['from'],
+            'key' => $end ? substr($summary['key'], -6) : $summary['key']];
+        $text = ($summary['people'] ? 'doorserverby' : 'doorserverbykeyless') . ($end ? 'end' : '');
+        return get_string($text, 'block_oksigeniaaravo', $facts);
     }
 
     /**
@@ -605,7 +612,9 @@ class doorview {
             'isbroken' => in_array((int) $visit->seq, $broken, true),
             'kind' => get_string('doorkind_server', 'block_oksigeniaaravo'),
             'reason' => self::server_what($visit, $summary),
-            'who' => self::server_by($summary),
+            'noreason' => $visit->reason === '' && $summary['command'] === '',
+            'iskeyless' => !$summary['people'],
+            'who' => self::server_by($summary, true),
             'opened' => '',
             'times' => $isnow ? get_string('doortimesfrom', 'block_oksigeniaaravo', $from)
                 : get_string('doortimes', 'block_oksigeniaaravo', (object) ['from' => $from,
@@ -621,7 +630,7 @@ class doorview {
             'nothing' => self::server_queued($summary),
             'work' => false,
             'seal' => $visit->seq ? ['number' => (int) $visit->seq, 'hash' => $visit->hash, 'prev' => $visit->prevhash,
-                'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4)] : false,
+                'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4), 'key' => $summary['key']] : false,
         ];
     }
 

@@ -1404,15 +1404,38 @@
     color: var(--bs-body-color, #1d2125);
 }
 
-/* Someone of the provider in the server now, whatever the door: said in the body's colour, with a mark of its own. */
-.block-oksigeniaaravo .aravo-door-server {
-    margin-top: 0.4rem;
-    padding-left: 0.6rem;
-    border-left: 3px solid var(--bs-info, #0dcaf0);
+/* Someone of the provider in the server now, whatever the door: at the end of what the door says, under a hairline, since
+   the door does not close the server. Each with the postmark of a visit not sealed yet, in dashes, as on the page of the
+   visits. With the card folded it stays, alone under the title. */
+.block-oksigeniaaravo .aravo-door-now {
+    margin: 0.75rem 0 0;
+    padding: 0.75rem 0 0;
+    list-style: none;
+    box-shadow: inset 0 1px 0 var(--aravo-door-hair);
     color: var(--bs-body-color, #1d2125);
     font-size: 0.875rem;
     line-height: 1.45;
+}
+
+.block-oksigeniaaravo .aravo-door-now li {
+    position: relative;
+    padding-left: 1.6rem;
     overflow-wrap: break-word;
+}
+
+.block-oksigeniaaravo .aravo-door-now li + li {
+    margin-top: 0.4rem;
+}
+
+.block-oksigeniaaravo .aravo-door-now li::before {
+    content: "";
+    position: absolute;
+    top: 0.1rem;
+    left: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 2px dashed var(--aravo-low);
+    border-radius: 50%;
 }
 
 .block-oksigeniaaravo .aravo-door-time {
@@ -1816,7 +1839,7 @@
 }
 
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-nobody,
-.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-body > *:not(.aravo-door-next),
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-body > *:not(.aravo-door-next):not(.aravo-door-now),
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-fold,
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-next > .aravo-sheet {
     display: none;
@@ -1833,12 +1856,18 @@
 }
 
 /* Nothing in its body to show: no empty line under the title. */
-.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside):not(.has-next) .aravo-door-body {
+.block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside):not(.has-next):not(.has-server) .aravo-door-body {
     display: none;
 }
 
-.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-next:not(.is-inside) .aravo-door-body {
+.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-next:not(.is-inside) .aravo-door-body,
+.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-server:not(.is-inside) .aravo-door-body {
     flex-basis: 100%;
+}
+
+/* Folded with nobody agreed: the people in the server alone, right under the title. */
+.block-oksigeniaaravo.aravo-collapsed .aravo-door.has-server:not(.is-inside):not(.has-next) .aravo-door-now {
+    margin-top: 0;
 }
 
 .block-oksigeniaaravo.aravo-collapsed .aravo-door:not(.is-inside) .aravo-door-next > p {
@@ -2153,6 +2182,17 @@
 .block-oksigeniaaravo-register .aravo-visit .aravo-visit-tag-server {
     background: var(--bs-info-bg-subtle, #cff4fc);
     color: var(--bs-info-text-emphasis, #055160);
+}
+
+/* An entry to the server that has not said what for: in the place of the reason, but not as if it were one. */
+.block-oksigeniaaravo-register .aravo-visit-noreason {
+    color: var(--aravo-muted);
+}
+
+/* A key that is nobody's of the provider: who came in is the first thing to read, not a grey line. */
+.block-oksigeniaaravo-register .aravo-visit.is-keyless .aravo-visit-who {
+    color: var(--bs-body-color, #1d2125);
+    font-weight: 600;
 }
 
 .block-oksigeniaaravo-register .aravo-visit-did {

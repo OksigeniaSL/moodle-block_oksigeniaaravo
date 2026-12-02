@@ -234,6 +234,7 @@ Keep this message. In the page of the visits, this visit has to carry this same 
 $string['doorsealed_subject'] = 'The access door has closed: visit no. {$a}';
 $string['doorsealhash'] = 'Its mark';
 $string['doorsealhelp'] = 'The mark comes from the facts of the visit and from the mark of the one before it. If a visit is changed and all the ones after it are not made again, it stops matching. When each visit ends, the mark is also sent to whoever looks after the door: compare it with that message.';
+$string['doorsealkey'] = 'The key it came in with';
 $string['doorsealprev'] = 'The mark of the visit before';
 $string['doorseconds'] = '{$a} s';
 $string['doorsetadmin'] = 'The door does not close these accounts, because they are site administrators: {$a}';
@@ -287,7 +288,9 @@ $string['doorsealed_serversubject'] = 'Someone has left the server of your site:
 $string['doorscopeshortserver'] = 'It is the door of our accounts; our entries to the server are written down here too.';
 $string['doorscopewithserver'] = 'This is the door of our accounts in your site. Our entries to its server are written down here too, with who, which key, when and what for, and we tell you at the time; what is done inside is not written down command by command. The company where the server is can come in from its own console, and that does not go through here.';
 $string['doorserverby'] = '{$a->name}, with the key {$a->key}, from {$a->from}';
+$string['doorserverbyend'] = '{$a->name}, with the key ending in {$a->key}, from {$a->from}';
 $string['doorserverbykeyless'] = 'A key with no name, {$a->key}, from {$a->from}';
+$string['doorserverbykeylessend'] = 'A key with no name, ending in {$a->key}, from {$a->from}';
 $string['doorservercommand'] = 'Without a terminal: {$a}';
 $string['doorserverkeyless'] = 'Someone with a key with no name';
 $string['doorserverkeylesskey'] = 'Someone with a key with no name ({$a})';

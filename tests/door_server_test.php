@@ -254,6 +254,11 @@ final class door_server_test extends \advanced_testcase {
             'block_oksigeniaaravo',
             (object) ['key' => self::KEY, 'from' => '203.0.113.7']
         ), doorview::server_by($summary));
+        $this->assertEquals(get_string(
+            'doorserverbykeylessend',
+            'block_oksigeniaaravo',
+            (object) ['key' => 'AihbdA', 'from' => '203.0.113.7']
+        ), doorview::server_by($summary, true));
         $id = door::server_open('r11', time() - 60, '203.0.113.7', self::KEY, 'nueva.persona', '', false);
         $summary = json_decode($DB->get_field(door::TABLE, 'summary', ['id' => $id]), true);
         $this->assertEquals(['nueva.persona'], $summary['people']);
@@ -280,6 +285,12 @@ final class door_server_test extends \advanced_testcase {
         $this->assertEquals(get_string('doorhow_lost', 'block_oksigeniaaravo'), $rows[0]['howtext']);
         $this->assertEquals(get_string('doorserverqueued_both', 'block_oksigeniaaravo'), $rows[0]['nothing']);
         $this->assertEquals(get_string('doorservernoreason', 'block_oksigeniaaravo'), $rows[0]['reason']);
+        // No reason is said quieter than a reason; the key, by how it ends, and whole in the seal.
+        $this->assertTrue($rows[0]['noreason']);
+        $this->assertFalse($rows[0]['iskeyless']);
+        $this->assertStringContainsString('AihbdA', $rows[0]['who']);
+        $this->assertStringNotContainsString(self::KEY, $rows[0]['who']);
+        $this->assertEquals(self::KEY, $rows[0]['seal']['key']);
     }
 
     /**

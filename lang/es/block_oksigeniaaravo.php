@@ -234,6 +234,7 @@ Guarda este mensaje. En la página de las visitas, esta visita tiene que llevar 
 $string['doorsealed_subject'] = 'La puerta de acceso se ha cerrado: visita n.º {$a}';
 $string['doorsealhash'] = 'Su huella';
 $string['doorsealhelp'] = 'La huella sale de los datos de la visita y de la huella de la anterior. Si se cambia una visita y no se rehacen todas las de después, deja de cuadrar. Al acabar cada visita, la huella se manda también a quien lleva la puerta: compárala con la de ese mensaje.';
+$string['doorsealkey'] = 'La clave con la que entró';
 $string['doorsealprev'] = 'La huella de la visita anterior';
 $string['doorseconds'] = '{$a} s';
 $string['doorsetadmin'] = 'La puerta no cierra estas cuentas, porque son de administración del sitio: {$a}';
@@ -287,7 +288,9 @@ $string['doorsealed_serversubject'] = 'Alguien ha salido del servidor de tu plat
 $string['doorscopeshortserver'] = 'Es la puerta de nuestras cuentas; aquí se apuntan también nuestras entradas al servidor.';
 $string['doorscopewithserver'] = 'Esta puerta es la de nuestras cuentas en tu plataforma. Nuestras entradas a su servidor también se apuntan aquí, con quién, con qué clave, cuándo y para qué, y te avisamos en el momento; lo que se hace dentro no queda escrito orden por orden. La empresa donde está el servidor puede entrar desde su propia consola, y eso no pasa por aquí.';
 $string['doorserverby'] = '{$a->name}, con la clave {$a->key}, desde {$a->from}';
+$string['doorserverbyend'] = '{$a->name}, con la clave que acaba en {$a->key}, desde {$a->from}';
 $string['doorserverbykeyless'] = 'Una clave sin nombre, {$a->key}, desde {$a->from}';
+$string['doorserverbykeylessend'] = 'Una clave sin nombre, que acaba en {$a->key}, desde {$a->from}';
 $string['doorservercommand'] = 'Sin terminal: {$a}';
 $string['doorserverkeyless'] = 'Alguien con una clave sin nombre';
 $string['doorserverkeylesskey'] = 'Alguien con una clave sin nombre ({$a})';

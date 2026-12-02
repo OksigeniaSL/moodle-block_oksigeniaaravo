@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_oksigeniaaravo';
-$plugin->version   = 2026113000;
-$plugin->release   = '0.11.0';
+$plugin->version   = 2026120200;
+$plugin->release   = '0.12.0';
 $plugin->maturity  = MATURITY_ALPHA;
 $plugin->requires  = 2022112800; // Moodle 4.1, the oldest branch Aravo supports.
 $plugin->supported = [401, 503];

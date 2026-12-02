@@ -233,7 +233,7 @@ Su huella: {$a->hash}
 Guarda este mensaje. En la página de las visitas, esta visita tiene que llevar esta misma huella: si un día lleva otra o la visita no está, se cambió o se quitó después de cerrarse.';
 $string['doorsealed_subject'] = 'La puerta de acceso se ha cerrado: visita n.º {$a}';
 $string['doorsealhash'] = 'Su huella';
-$string['doorsealhelp'] = 'La huella sale de los datos de la visita y de la huella de la anterior. Si se cambia una visita y no se rehacen todas las de después, deja de cuadrar. Al cerrarse la puerta, la huella se manda también a quien la lleva: compárala con la de ese mensaje.';
+$string['doorsealhelp'] = 'La huella sale de los datos de la visita y de la huella de la anterior. Si se cambia una visita y no se rehacen todas las de después, deja de cuadrar. Al acabar cada visita, la huella se manda también a quien lleva la puerta: compárala con la de ese mensaje.';
 $string['doorsealprev'] = 'La huella de la visita anterior';
 $string['doorseconds'] = '{$a} s';
 $string['doorsetadmin'] = 'La puerta no cierra estas cuentas, porque son de administración del sitio: {$a}';
@@ -261,5 +261,49 @@ $string['privacy:metadata:door'] = 'Las visitas por la puerta de acceso del prov
 $string['privacy:metadata:door:openedat'] = 'Cuándo se abrió la puerta.';
 $string['privacy:metadata:door:openedby'] = 'Quién del sitio abrió la puerta.';
 $string['privacy:metadata:door:reason'] = 'Para qué se abrió la puerta.';
-$string['privacy:metadata:door:summary'] = 'Lo que hizo la cuenta del proveedor con la puerta abierta.';
+$string['privacy:metadata:door:summary'] = 'Lo que hizo la cuenta del proveedor con la puerta abierta; en una entrada al servidor, quién del proveedor entró, con qué clave y desde qué dirección.';
 $string['task_door'] = 'El reloj de la puerta de acceso';
+$string['doorcol_command'] = 'Orden';
+$string['doorcol_from'] = 'Desde dónde';
+$string['doorcol_key'] = 'Clave';
+$string['doorcol_queued'] = 'Con la plataforma caída';
+$string['doorhow_lost'] = 'La sesión se cortó; la hora del final es aproximada';
+$string['doorhow_server'] = 'Salió del servidor';
+$string['doorkind_server'] = 'Una entrada al servidor';
+$string['doornotice_server'] = '{$a->who} ha entrado en el servidor de tu plataforma el {$a->time}, desde {$a->from}.';
+$string['doornotice_serverafter'] = 'Cuando salga, te llegará la entrada con su motivo y su huella.';
+$string['doornotice_servercommand'] = 'Ha entrado sin terminal, para ejecutar: {$a}';
+$string['doornotice_serverqueued'] = 'La plataforma estaba caída: te avisamos ahora que ha vuelto.';
+$string['doornotice_serversubject'] = 'Alguien ha entrado en el servidor de tu plataforma';
+$string['doorsealed_keep'] = 'Guarda este mensaje. En la página de las visitas, esta entrada tiene que llevar esta misma huella: si un día lleva otra o la entrada no está, se cambió o se quitó después de apuntarse.';
+$string['doorsealed_server'] = 'Entrada al servidor n.º {$a->number}: {$a->reason}
+
+Quién: {$a->who}
+Desde: {$a->opened}
+Hasta: {$a->closed}. {$a->how}.
+
+Su huella: {$a->hash}';
+$string['doorsealed_serversubject'] = 'Alguien ha salido del servidor de tu plataforma: entrada n.º {$a}';
+$string['doorscopeshortserver'] = 'Es la puerta de nuestras cuentas; aquí se apuntan también nuestras entradas al servidor.';
+$string['doorscopewithserver'] = 'Esta puerta es la de nuestras cuentas en tu plataforma. Nuestras entradas a su servidor también se apuntan aquí, con quién, con qué clave, cuándo y para qué, y te avisamos en el momento; lo que se hace dentro no queda escrito orden por orden. La empresa donde está el servidor puede entrar desde su propia consola, y eso no pasa por aquí.';
+$string['doorserverby'] = '{$a->name}, con la clave {$a->key}, desde {$a->from}';
+$string['doorserverbykeyless'] = 'Una clave sin nombre, {$a->key}, desde {$a->from}';
+$string['doorservercommand'] = 'Sin terminal: {$a}';
+$string['doorserverkeyless'] = 'Alguien con una clave sin nombre';
+$string['doorserverkeylesskey'] = 'Alguien con una clave sin nombre ({$a})';
+$string['doorservernoreason'] = 'Sin motivo';
+$string['doorservernoreasonyet'] = 'Todavía sin motivo';
+$string['doorservernow'] = '{$a->who} está en el servidor desde las {$a->time}, para «{$a->reason}».';
+$string['doorservernowcommand'] = '{$a->who} está en el servidor desde las {$a->time}, sin terminal, para ejecutar {$a->command}.';
+$string['doorservernowwhy'] = '{$a->who} está en el servidor desde las {$a->time}; todavía no ha dicho para qué.';
+$string['doorserverqueued_both'] = 'La plataforma estaba caída al entrar y al salir: se apuntó cuando volvió.';
+$string['doorserverqueued_close'] = 'La plataforma estaba caída al salir: la salida se apuntó cuando volvió.';
+$string['doorserverqueued_open'] = 'La plataforma estaba caída al entrar: la entrada se apuntó cuando volvió.';
+$string['doorserverrefused'] = 'Entrada al servidor rechazada: {$a}';
+$string['doortag_server'] = 'Servidor';
+$string['doortimesfrom'] = 'desde las {$a}';
+$string['privacy:metadata:door:ref'] = 'El identificador que da el servidor a cada sesión, para no apuntar dos veces la misma entrada.';
+$string['serverentries'] = 'Entradas al servidor';
+$string['serverentries_desc'] = 'Márcalo si el servidor de esta plataforma apunta aquí cada entrada de las personas del proveedor (con cli/door.php --server-open). La puerta y la página de las visitas lo dicen.';
+$string['doormonthserverone'] = '1 entrada al servidor, {$a}';
+$string['doormonthservertotal'] = '{$a->n} entradas al servidor, {$a->spent}';

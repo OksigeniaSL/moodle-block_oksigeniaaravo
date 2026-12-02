@@ -19,14 +19,16 @@
 
     The visits through the access door, in the language of the register: on top, the door as the card draws it, wider;
     then every visit by month, each with its day as a postmark (the date, sealed), who came in, what for, how long of what
-    was agreed, what the account did and how the door closed. A thread runs from postmark to postmark: each visit carries
+    was agreed, what the account did and how the door closed. An entry to the server goes among them, with its own tag: who
+    came in with which key and from where, what for, from when to when and how it ended. A thread runs from postmark to postmark: each visit carries
     the mark of the one before it, so it breaks where something was changed afterwards. No table, no script.
 
     Context variables required for this template:
     * door - as block_oksigeniaaravo/door; doorbroken - what is said when no account of the setting can be closed, or empty
     * chain - whole (true or false) and text: whether the postmarks match; or false with no closed visit yet
-    * months - name, total and visits: weekday, day, date, ismissed, isnow, isemergency, isbroken, kind (its name), reason, who, opened
-      (who opened the door), times, spent, percent (of the time agreed), how (timer, client or provider) and howtext, did
+    * months - name, total and visits: weekday, day, date, ismissed, isnow, isserver, isemergency, isbroken, kind (its name), reason,
+      who, opened (who opened the door, or empty), times, spent, percent (of the time agreed; not for an entry to the server),
+      how (timer, client, provider, or lost for a session to the server that was cut) and howtext, did
       (total, and actions: name and count, the most frequent first) or nothing (what is said instead), work (url and text)
       or false, seal (number, short, hash, prev) or false, thread (whether the thread to the one before starts here or, in a
       missed one, goes past it). A missed one has only its day, reason and what is said of it: a leaf of the calendar, no postmark
@@ -42,7 +44,13 @@
             "times": "9:00 to 11:00", "spent": "2 h of 2 h", "percent": 100, "istimer": true, "isclient": false,
             "isprovider": false, "howtext": "The clock closed it",
             "did": {"total": "41 actions", "actions": [{"name": "Course viewed", "count": 22}]}, "nothing": "",
-            "work": false, "seal": {"number": 3, "short": "a1b2 c3d4", "hash": "a1b2c3d4", "prev": "9f8e7d6c"} } ] } ],
+            "work": false, "seal": {"number": 3, "short": "a1b2 c3d4", "hash": "a1b2c3d4", "prev": "9f8e7d6c"} },
+            {"weekday": "Fri", "day": "13", "date": "13 November 2026", "ismissed": false, "thread": false, "isnow": false,
+            "isserver": true, "isemergency": false, "isbroken": false, "kind": "An entry to the server",
+            "reason": "Checking last night's backup", "who": "Daniel Ferrer, with the key SHA256:x, from 203.0.113.7",
+            "opened": "", "times": "18:02 to 18:20", "spent": "18 min", "percent": 0, "istimer": false, "isclient": false,
+            "isprovider": true, "islost": false, "howtext": "Left the server", "did": false, "nothing": "", "work": false,
+            "seal": {"number": 2, "short": "9f8e 7d6c", "hash": "9f8e7d6c", "prev": ""} } ] } ],
         "downloads": [{"url": "https://example.com/visits.php", "name": "CSV"}], "empty": "",
         "scope": "This is the door of our account in your Moodle. We enter the server apart, and that is written down elsewhere.",
         "registerurl": "https://example.com/blocks/oksigeniaaravo/index.php"
@@ -70,7 +78,7 @@
                 <h3 class="aravo-logmonth-head"><span>{{name}}</span>{{#total}}<span class="sr-only visually-hidden">,&nbsp;</span> <span class="aravo-logmonth-total">{{total}}</span>{{/total}}</h3>
                 <ol class="aravo-visits list-unstyled">
                     {{#visits}}
-                        <li class="aravo-visit{{#isnow}} is-now{{/isnow}}{{#isemergency}} is-emergency{{/isemergency}}{{#isbroken}} is-broken{{/isbroken}}{{#ismissed}} is-missed{{/ismissed}}{{#thread}} has-thread{{/thread}}">
+                        <li class="aravo-visit{{#isnow}} is-now{{/isnow}}{{#isserver}} is-server{{/isserver}}{{#isemergency}} is-emergency{{/isemergency}}{{#isbroken}} is-broken{{/isbroken}}{{#ismissed}} is-missed{{/ismissed}}{{#thread}} has-thread{{/thread}}">
                             {{#ismissed}}
                                 <span class="aravo-sheet"><span class="aravo-entry-weekday" aria-hidden="true">{{weekday}}</span><span class="aravo-entry-number" aria-hidden="true">{{day}}</span><span class="sr-only visually-hidden">{{date}}</span></span>
                             {{/ismissed}}
@@ -80,8 +88,8 @@
                                 <span class="sr-only visually-hidden">{{date}}</span>
                             </span>{{/ismissed}}
                             <div class="aravo-visit-main">
-                                <p class="aravo-visit-kind">{{#isemergency}}<span class="aravo-visit-tag">{{#str}} doortag_emergency, block_oksigeniaaravo {{/str}}</span> {{/isemergency}}{{#isnow}}<span class="aravo-visit-tag">{{#str}} doortag_now, block_oksigeniaaravo {{/str}}</span> {{/isnow}}{{#ismissed}}<span class="aravo-visit-tag">{{#str}} doortag_missed, block_oksigeniaaravo {{/str}}</span> {{/ismissed}}{{#isbroken}}<span class="aravo-visit-tag">{{#str}} doortag_broken, block_oksigeniaaravo {{/str}}</span> {{/isbroken}}<b>{{reason}}</b></p>
-                                {{^ismissed}}<p class="aravo-visit-who">{{who}}; {{opened}}</p>{{/ismissed}}
+                                <p class="aravo-visit-kind">{{#isserver}}<span class="aravo-visit-tag aravo-visit-tag-server">{{#str}} doortag_server, block_oksigeniaaravo {{/str}}</span> {{/isserver}}{{#isemergency}}<span class="aravo-visit-tag">{{#str}} doortag_emergency, block_oksigeniaaravo {{/str}}</span> {{/isemergency}}{{#isnow}}<span class="aravo-visit-tag">{{#str}} doortag_now, block_oksigeniaaravo {{/str}}</span> {{/isnow}}{{#ismissed}}<span class="aravo-visit-tag">{{#str}} doortag_missed, block_oksigeniaaravo {{/str}}</span> {{/ismissed}}{{#isbroken}}<span class="aravo-visit-tag">{{#str}} doortag_broken, block_oksigeniaaravo {{/str}}</span> {{/isbroken}}<b>{{reason}}</b></p>
+                                {{^ismissed}}<p class="aravo-visit-who">{{who}}{{#opened}}; {{opened}}{{/opened}}</p>{{/ismissed}}
                                 {{#did}}
                                     <p class="aravo-visit-did"><b>{{total}}</b>{{#actions}} <span class="aravo-visit-action">{{name}}&nbsp;<span>{{count}}</span></span>{{/actions}}</p>
                                 {{/did}}
@@ -100,9 +108,9 @@
                             </div>
                             {{^ismissed}}<div class="aravo-visit-time">
                                 <p class="aravo-visit-times">{{times}}</p>
-                                <div class="aravo-visit-bar" aria-hidden="true"><span style="width: {{percent}}%;"></span></div>
+                                {{^isserver}}<div class="aravo-visit-bar" aria-hidden="true"><span style="width: {{percent}}%;"></span></div>{{/isserver}}
                                 <p class="aravo-visit-spent">{{spent}}</p>
-                                {{#howtext}}<p class="aravo-visit-how"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">{{#istimer}}<path d="M8 2.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 0 0 0-11M8 5v3.200l2.200 1.300"/>{{/istimer}}{{#isclient}}<path d="M3.500 14V7a4.500 4.500 0 0 1 9 0v7M2 14h12M8 7v7"/>{{/isclient}}{{#isprovider}}<path d="M9.500 2.500h3v11h-3M2 8h7M6.300 5.200L9.200 8l-2.900 2.800"/>{{/isprovider}}</svg>{{howtext}}</p>{{/howtext}}
+                                {{#howtext}}<p class="aravo-visit-how"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">{{#istimer}}<path d="M8 2.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 0 0 0-11M8 5v3.200l2.200 1.300"/>{{/istimer}}{{#isclient}}<path d="M3.500 14V7a4.500 4.500 0 0 1 9 0v7M2 14h12M8 7v7"/>{{/isclient}}{{#isprovider}}<path d="M9.500 2.500h3v11h-3M2 8h7M6.300 5.200L9.200 8l-2.900 2.800"/>{{/isprovider}}{{#islost}}<path d="M2 8h4.500M9.500 8H14M7 4.500l2 7"/>{{/islost}}</svg>{{howtext}}</p>{{/howtext}}
                             </div>{{/ismissed}}
                         </li>
                     {{/visits}}

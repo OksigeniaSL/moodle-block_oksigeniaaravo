@@ -69,7 +69,11 @@ class doorview {
             'close' => false,
             'last' => '',
             'warnings' => self::warnings(),
-            'scope' => $onpage ? '' : get_string('doorscopeshort', 'block_oksigeniaaravo'),
+            'server' => self::server_now(),
+            'scope' => $onpage ? '' : get_string(
+                self::with_server() ? 'doorscopeshortserver' : 'doorscopeshort',
+                'block_oksigeniaaravo'
+            ),
             'visitsurl' => $onpage ? '' : (new \moodle_url('/blocks/oksigeniaaravo/visits.php'))->out(false),
         ];
         if ($visit) {
@@ -238,7 +242,7 @@ class doorview {
      * @return string
      */
     private static function last_line(): string {
-        $visits = door::history(1);
+        $visits = door::history(1, false);
         $visit = $visits ? reset($visits) : null;
         $missed = door::missed();
         $missed = $missed ? reset($missed) : null;
@@ -283,15 +287,21 @@ class doorview {
             $key = userdate($when, '%Y-%m', 99, false);
             if (!isset($months[$key])) {
                 $months[$key] = ['name' => userdate($when, get_string('monthyearformat', 'block_oksigeniaaravo')),
-                    'minutes' => 0, 'happened' => 0, 'visits' => []];
+                    'minutes' => 0, 'happened' => 0, 'server' => 0, 'serverminutes' => 0, 'visits' => []];
             }
             if ($visit->closedhow === 'missed') {
                 $months[$key]['visits'][] = self::missed_row($visit);
                 continue;
             }
             $closed += $visit->closedat ? 1 : 0;
-            $months[$key]['happened']++;
-            $months[$key]['minutes'] += self::minutes_open($visit);
+            // The door open and the server entered are said apart: an entry to the server does not open the door.
+            if ($visit->kind === door::SERVER) {
+                $months[$key]['server']++;
+                $months[$key]['serverminutes'] += self::minutes_open($visit);
+            } else {
+                $months[$key]['happened']++;
+                $months[$key]['minutes'] += self::minutes_open($visit);
+            }
             $months[$key]['visits'][] = self::visit_row($visit, $broken);
         }
         $older = $closed;
@@ -306,13 +316,18 @@ class doorview {
                 }
                 $month['visits'][$i]['thread'] = $tied && $older > 0;
             }
-            $n = $month['happened'];
-            $spent = minutes::format($month['minutes']);
-            $total = get_string('doormonthtotal', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent]);
-            if ($n < 2) {
-                $total = $n ? get_string('doormonthone', 'block_oksigeniaaravo', $spent) : '';
+            $totals = [];
+            foreach (['happened' => ['minutes', 'doormonth'], 'server' => ['serverminutes', 'doormonthserver']] as $count => $what) {
+                [$minutes, $string] = $what;
+                $n = $month[$count];
+                $spent = minutes::format($month[$minutes]);
+                if ($n === 1) {
+                    $totals[] = get_string($string . 'one', 'block_oksigeniaaravo', $spent);
+                } else if ($n) {
+                    $totals[] = get_string($string . 'total', 'block_oksigeniaaravo', (object) ['n' => $n, 'spent' => $spent]);
+                }
             }
-            $list[] = ['name' => $month['name'], 'visits' => $month['visits'], 'total' => $total];
+            $list[] = ['name' => $month['name'], 'visits' => $month['visits'], 'total' => implode('; ', $totals)];
         }
         $chain = false;
         if ($broken) {
@@ -336,7 +351,7 @@ class doorview {
      * @return string
      */
     private static function scope(): string {
-        $scope = get_string('doorscope', 'block_oksigeniaaravo');
+        $scope = get_string(self::with_server() ? 'doorscopewithserver' : 'doorscope', 'block_oksigeniaaravo');
         $server = door::server_account();
         return $server === null ? $scope : $scope . ' ' . get_string('doorscopeserver', 'block_oksigeniaaravo', $server);
     }
@@ -378,6 +393,7 @@ class doorview {
             'date' => userdate($when, get_string('strftimedate', 'langconfig')),
             'ismissed' => true,
             'isnow' => false,
+            'isserver' => false,
             'isemergency' => false,
             'isbroken' => false,
             'reason' => $visit->reason,
@@ -397,6 +413,9 @@ class doorview {
      * @return array
      */
     private static function visit_row(\stdClass $visit, array $broken): array {
+        if ($visit->kind === door::SERVER) {
+            return self::server_row($visit, $broken);
+        }
         $end = (int) ($visit->closedat ?: $visit->closesat);
         $summary = json_decode((string) $visit->summary, true) ?: ['total' => 0, 'actions' => [], 'people' => []];
         $isnow = !$visit->closedat;
@@ -418,6 +437,7 @@ class doorview {
             'date' => userdate($visit->openedat, get_string('strftimedate', 'langconfig')),
             'ismissed' => false,
             'isnow' => $isnow,
+            'isserver' => false,
             'isemergency' => $visit->kind === 'emergency',
             'isbroken' => in_array((int) $visit->seq, $broken, true),
             'kind' => get_string('doorkind_' . $visit->kind, 'block_oksigeniaaravo'),
@@ -451,21 +471,158 @@ class doorview {
         $format = get_string('strftimedatetimeshort', 'langconfig');
         foreach (self::visits() as $visit) {
             $happened = $visit->closedhow !== 'missed';
+            $server = $visit->kind === door::SERVER;
             $summary = json_decode((string) $visit->summary, true) ?: ['total' => 0, 'people' => []];
             $rows[] = [
                 'agreed' => $visit->scheduledat ? userdate($visit->scheduledat, $format) : '',
                 'opened' => $happened ? userdate($visit->openedat, $format) : '',
                 'closed' => $happened && $visit->closedat ? userdate($visit->closedat, $format) : '',
                 'kind' => get_string('doorkind_' . $visit->kind, 'block_oksigeniaaravo'),
-                'reason' => $visit->reason,
+                'reason' => $server ? self::server_what($visit, $summary) : $visit->reason,
                 'people' => implode(', ', $summary['people']),
-                'openedby' => $happened ? self::opened($visit, false) : '',
+                'openedby' => $happened && !$server ? self::opened($visit, false) : '',
                 'how' => $visit->closedat ? self::how($visit) : '',
-                'actions' => $happened && ($summary['known'] ?? true) ? (int) $summary['total'] : '',
+                'actions' => $happened && !$server && ($summary['known'] ?? true) ? (int) $summary['total'] : '',
+                'from' => $server ? $summary['from'] : '',
+                'key' => $server ? $summary['key'] : '',
+                'command' => $server ? $summary['command'] : '',
+                'queued' => $server && ($summary['queued']['open'] || $summary['queued']['close'])
+                    ? self::server_queued($summary) : '',
                 'hash' => (string) $visit->hash,
             ];
         }
         return $rows;
+    }
+
+    /**
+     * Whether the server writes its entries down here, as the setting says.
+     *
+     * @return bool
+     */
+    private static function with_server(): bool {
+        return (bool) get_config('block_oksigeniaaravo', 'serverentries');
+    }
+
+    /**
+     * In the card, who is in the server now: one line each.
+     *
+     * @return string[]
+     */
+    private static function server_now(): array {
+        $lines = [];
+        foreach (door::in_server() as $entry) {
+            $summary = json_decode((string) $entry->summary, true);
+            $facts = (object) ['who' => self::server_who($summary), 'time' => self::clock((int) $entry->openedat),
+                'reason' => $entry->reason, 'command' => $summary['command']];
+            $text = 'doorservernowwhy';
+            if ($entry->reason !== '') {
+                $text = 'doorservernow';
+            } else if ($summary['command'] !== '') {
+                $text = 'doorservernowcommand';
+            }
+            $lines[] = get_string($text, 'block_oksigeniaaravo', $facts);
+        }
+        return $lines;
+    }
+
+    /**
+     * Who came into the server, as the subject of a sentence: the person, or a key that is nobody's of the provider.
+     *
+     * @param array $summary The entry's facts.
+     * @param bool $withkey Whether a key with no name is said with its fingerprint.
+     * @return string
+     */
+    public static function server_who(array $summary, bool $withkey = false): string {
+        if ($summary['people']) {
+            return implode(', ', $summary['people']);
+        }
+        return $withkey ? get_string('doorserverkeylesskey', 'block_oksigeniaaravo', $summary['key'])
+            : get_string('doorserverkeyless', 'block_oksigeniaaravo');
+    }
+
+    /**
+     * Who came into the server, with which key and from where.
+     *
+     * @param array $summary The entry's facts.
+     * @return string
+     */
+    public static function server_by(array $summary): string {
+        $facts = (object) ['name' => implode(', ', $summary['people']), 'key' => $summary['key'], 'from' => $summary['from']];
+        return get_string($summary['people'] ? 'doorserverby' : 'doorserverbykeyless', 'block_oksigeniaaravo', $facts);
+    }
+
+    /**
+     * What an entry to the server was for: the reason given, the command it ran without a terminal, or that there is none.
+     *
+     * @param \stdClass $visit The entry.
+     * @param array $summary Its facts.
+     * @return string
+     */
+    public static function server_what(\stdClass $visit, array $summary): string {
+        if ($visit->reason !== '') {
+            return $visit->reason;
+        }
+        if ($summary['command'] !== '') {
+            return get_string('doorservercommand', 'block_oksigeniaaravo', $summary['command']);
+        }
+        return get_string($visit->closedat ? 'doorservernoreason' : 'doorservernoreasonyet', 'block_oksigeniaaravo');
+    }
+
+    /**
+     * That an entry to the server was written down late, because the site was down.
+     *
+     * @param array $summary The entry's facts.
+     * @return string Empty if it was not.
+     */
+    public static function server_queued(array $summary): string {
+        $open = !empty($summary['queued']['open']);
+        $close = !empty($summary['queued']['close']);
+        if (!$open && !$close) {
+            return '';
+        }
+        return get_string('doorserverqueued_' . ($open && $close ? 'both' : ($open ? 'open' : 'close')), 'block_oksigeniaaravo');
+    }
+
+    /**
+     * An entry to the server on the page of the visits.
+     *
+     * @param \stdClass $visit The entry.
+     * @param int[] $broken The numbers of the visits that do not match their seal.
+     * @return array
+     */
+    private static function server_row(\stdClass $visit, array $broken): array {
+        $summary = json_decode((string) $visit->summary, true);
+        $isnow = !$visit->closedat;
+        $from = self::clock((int) $visit->openedat);
+        return [
+            'weekday' => userdate($visit->openedat, '%a'),
+            'day' => userdate($visit->openedat, '%d'),
+            'date' => userdate($visit->openedat, get_string('strftimedate', 'langconfig')),
+            'ismissed' => false,
+            'isnow' => $isnow,
+            'isserver' => true,
+            'isemergency' => false,
+            'isbroken' => in_array((int) $visit->seq, $broken, true),
+            'kind' => get_string('doorkind_server', 'block_oksigeniaaravo'),
+            'reason' => self::server_what($visit, $summary),
+            'who' => self::server_by($summary),
+            'opened' => '',
+            'times' => $isnow ? get_string('doortimesfrom', 'block_oksigeniaaravo', $from)
+                : get_string('doortimes', 'block_oksigeniaaravo', (object) ['from' => $from,
+                    'to' => self::clock((int) $visit->closedat)]),
+            'spent' => self::spent($visit),
+            'percent' => 0,
+            'istimer' => false,
+            'isclient' => false,
+            'isprovider' => $visit->closedhow === 'server',
+            'islost' => $visit->closedhow === 'lost',
+            'howtext' => $isnow ? '' : self::how($visit),
+            'did' => false,
+            'nothing' => self::server_queued($summary),
+            'work' => false,
+            'seal' => $visit->seq ? ['number' => (int) $visit->seq, 'hash' => $visit->hash, 'prev' => $visit->prevhash,
+                'short' => substr($visit->hash, 0, 4) . ' ' . substr($visit->hash, 4, 4)] : false,
+        ];
     }
 
     /**

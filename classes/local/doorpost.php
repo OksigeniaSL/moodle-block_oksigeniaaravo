@@ -17,8 +17,8 @@
 namespace block_oksigeniaaravo\local;
 
 /**
- * What the client's people are told of the access door: that it opened by itself or in an emergency, and, each time it
- * closes, what the visit was and its mark. The mark then is outside the site, in their own mail: the chain of the site
+ * What the client's people are told of the access door: that it opened by itself or in an emergency, or that someone has
+ * come into the server, and, each time a visit ends, what it was and its mark. The mark then is outside the site, in their own mail: the chain of the site
  * can be made again by whoever has its database, and what they already received cannot.
  *
  * @package    block_oksigeniaaravo
@@ -44,12 +44,41 @@ class doorpost {
     }
 
     /**
-     * The door has closed: the visit and its mark.
+     * Someone has come into the server.
+     *
+     * @param \stdClass $visit The entry.
+     * @return void
+     */
+    public static function server_opened(\stdClass $visit): void {
+        self::send('doornotice', static function (\stdClass $user) use ($visit): array {
+            $summary = json_decode((string) $visit->summary, true);
+            $text = get_string('doornotice_server', 'block_oksigeniaaravo', (object) [
+                'who' => doorview::server_who($summary, true),
+                'time' => self::time((int) $visit->openedat, $user),
+                'from' => $summary['from'],
+            ]);
+            if ($summary['command'] !== '') {
+                $text .= ' ' . get_string('doornotice_servercommand', 'block_oksigeniaaravo', $summary['command']);
+            }
+            if ($summary['queued']['open']) {
+                $text .= ' ' . get_string('doornotice_serverqueued', 'block_oksigeniaaravo');
+            }
+            $text .= ' ' . get_string('doornotice_serverafter', 'block_oksigeniaaravo');
+            return [get_string('doornotice_serversubject', 'block_oksigeniaaravo'), $text];
+        });
+    }
+
+    /**
+     * The door has closed, or someone has left the server: the visit and its mark.
      *
      * @param \stdClass $visit The visit, sealed.
      * @return void
      */
     public static function closed(\stdClass $visit): void {
+        if ($visit->kind === door::SERVER) {
+            self::server_closed($visit);
+            return;
+        }
         self::send('doorsealed', static function (\stdClass $user) use ($visit): array {
             $summary = json_decode((string) $visit->summary, true);
             $facts = (object) [
@@ -65,6 +94,33 @@ class doorpost {
             ];
             return [get_string('doorsealed_subject', 'block_oksigeniaaravo', $facts->number),
                 get_string('doorsealed', 'block_oksigeniaaravo', $facts)];
+        });
+    }
+
+    /**
+     * Someone has left the server: the entry and its mark.
+     *
+     * @param \stdClass $visit The entry, sealed.
+     * @return void
+     */
+    private static function server_closed(\stdClass $visit): void {
+        self::send('doorsealed', static function (\stdClass $user) use ($visit): array {
+            $summary = json_decode((string) $visit->summary, true);
+            $facts = (object) [
+                'number' => (int) $visit->seq,
+                'reason' => doorview::server_what($visit, $summary),
+                'who' => doorview::server_by($summary),
+                'opened' => self::time((int) $visit->openedat, $user),
+                'closed' => self::time((int) $visit->closedat, $user),
+                'how' => doorview::how($visit),
+                'hash' => $visit->hash,
+            ];
+            $text = get_string('doorsealed_server', 'block_oksigeniaaravo', $facts);
+            if ($summary['queued']['open'] || $summary['queued']['close']) {
+                $text .= "\n\n" . doorview::server_queued($summary);
+            }
+            $text .= "\n\n" . get_string('doorsealed_keep', 'block_oksigeniaaravo');
+            return [get_string('doorsealed_serversubject', 'block_oksigeniaaravo', $facts->number), $text];
         });
     }
 

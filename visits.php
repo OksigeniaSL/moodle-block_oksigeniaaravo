@@ -35,7 +35,9 @@ door::tick();
 $dataformat = optional_param('dataformat', '', PARAM_ALPHA);
 if ($dataformat !== '') {
     $columns = [];
-    foreach (['agreed', 'opened', 'closed', 'kind', 'reason', 'people', 'openedby', 'how', 'actions', 'hash'] as $name) {
+    $names = ['agreed', 'opened', 'closed', 'kind', 'reason', 'people', 'openedby', 'how', 'actions', 'from', 'key', 'command',
+        'queued', 'hash'];
+    foreach ($names as $name) {
         $columns[$name] = get_string('doorcol_' . $name, 'block_oksigeniaaravo');
     }
     $filename = 'aravo-' . get_string('doorfile', 'block_oksigeniaaravo') . '-' . date('Ymd');

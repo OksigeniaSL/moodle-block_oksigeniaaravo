@@ -108,4 +108,37 @@ class behat_block_oksigeniaaravo extends behat_base {
     public function the_access_door_is_open(string $hours): void {
         \block_oksigeniaaravo\local\door::open('requested', 'Install a plugin', (int) $hours, (int) get_admin()->id);
     }
+
+    /**
+     * Someone of the provider comes into the server two minutes ago and says what for, as the server writes it down.
+     *
+     * @Given :username has come into the server for :reason
+     * @param string $username Whose key it is.
+     * @param string $reason What for.
+     * @return void
+     */
+    public function has_come_into_the_server(string $username, string $reason): void {
+        $ref = 'behat-' . $username;
+        \block_oksigeniaaravo\local\door::server_open(
+            $ref,
+            time() - 2 * MINSECS,
+            '203.0.113.7',
+            'SHA256:arnx6499M4j0+dWG9m6Z/VQIDfLERvDlhmiwnAihbdA',
+            $username,
+            '',
+            false
+        );
+        \block_oksigeniaaravo\local\door::server_reason($ref, $reason);
+    }
+
+    /**
+     * Someone of the provider leaves the server.
+     *
+     * @Given :username has left the server
+     * @param string $username Whose key it is.
+     * @return void
+     */
+    public function has_left_the_server(string $username): void {
+        \block_oksigeniaaravo\local\door::server_close('behat-' . $username, time(), false, false);
+    }
 }

@@ -92,4 +92,11 @@ if ($ADMIN->fulltree) {
         '',
         $roles
     ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'block_oksigeniaaravo/serverentries',
+        get_string('serverentries', 'block_oksigeniaaravo'),
+        get_string('serverentries_desc', 'block_oksigeniaaravo'),
+        0
+    ));
 }

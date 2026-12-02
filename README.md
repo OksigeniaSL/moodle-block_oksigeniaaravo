@@ -59,11 +59,27 @@ client opens the door, or it opens by itself on a day agreed beforehand.
   one, or a name that is nobody's, the card says so. When the main administrator, the one command-line scripts and the
   cron run as, has the «nologin» authentication, the page of the visits names it: what is done from the server is
   logged under that account, which cannot sign in on the web.
-- **Entering the server** (SSH) does not go through this door, and the card and the page say so.
+- **Entering the server** (SSH) does not go through this door. The server can write each entry down here, though, as a
+  visit of its own: who came in, with which key, from where, when and what for. The client's people are told when it
+  begins, and when it ends it is sealed in the same chain and sent like any visit. It does not open the door, and it can
+  go on while the door is open. Without it, the card and the page say that the server goes apart. The server's side
+  (asking what for, keeping the entries while the site is down) is the server's; the block takes three commands:
+
+  ```
+  php blocks/oksigeniaaravo/cli/door.php --server-open --ref=<session> --at=<unix time> --from=<IP> --key=SHA256:...
+      [--who=<username>] [--command="..."] [--queued]
+  php blocks/oksigeniaaravo/cli/door.php --server-reason --ref=<session> --reason="..."
+  php blocks/oksigeniaaravo/cli/door.php --server-close --ref=<session> --at=<unix time> [--lost] [--queued]
+  ```
+
+  `--ref` is the server's own id of the session, so the same command twice does nothing the second time. `--queued` says
+  the site was down and it comes late; `--lost`, that the session was cut and the time is the last one known. They exit
+  with 0 when it is written down, now or before; with 2 when it is refused for good; with anything else when it can be
+  tried again later.
 
 Whoever has `block/oksigeniaaravo:door` (the `manager` archetype) opens and closes it; the provider's accounts never
 can. Two messages, which each person can turn on or off in their preferences: the door opened by itself or in an
-emergency, and a visit closed with its seal.
+emergency, or someone came into the server; and a visit or an entry to the server ended, with its seal.
 
 ## Requirements
 
@@ -87,6 +103,7 @@ for one, an access token. Add the block to the dashboard.
 | Provider name | The block title when the central does not send one. |
 | Provider's accounts | The usernames of the provider's accounts, one per person, separated by commas. Empty: no door. They are suspended whenever the door is closed. |
 | Role while the door is open | The role those accounts have in the whole site while it is open; it is taken away when it closes. |
+| Entries to the server | Tick it when the server writes its entries down here, so the door and the page of the visits say so. |
 | Refresh on view | When the register page is opened and the local copy is older than this many minutes, it is read again. |
 
 A scheduled task also refreshes the local copy in the background.
@@ -95,7 +112,8 @@ A scheduled task also refreshes the local copy in the background.
 
 The block keeps a local copy of the support data held in the external central registry and shows it; that copy holds no
 personal data about the site's users. The access door, once set up, keeps its visits in the site: who opened the door,
-when, what for, and what the provider's account did while it was open. See the privacy provider for the declaration.
+when, what for, and what the provider's account did while it was open; and, for each entry to the server, who of the
+provider came in, with which key and from which address. See the privacy provider for the declaration.
 
 ## Licence
 

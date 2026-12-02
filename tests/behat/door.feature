@@ -57,3 +57,21 @@ Feature: Open and close the provider's access door
     And I click on "button[name='hours'][value='1']" "css_element"
     Then I should see "The door is open"
     And the page should meet accessibility standards
+
+  Scenario: An entry to the server is told on the card and on the page of the visits
+    Given the following config values are set as admin:
+      | serverentries | 1 | block_oksigeniaaravo |
+    And "provdaniel" has come into the server for "Check last night's backup"
+    When I log in as "gestion"
+    And I go to the visits through the access door
+    Then I should see "The door is closed"
+    And I should see "Daniel Ferrer has been in the server since"
+    And I should see "Our entries to its server are written down here too"
+    And the page should meet accessibility standards
+    And "provdaniel" has left the server
+    And I reload the page
+    And I should not see "has been in the server since"
+    And I should see "Left the server"
+    And I should see "Check last night's backup"
+    And I should see "Seal no. 1"
+    And the page should meet accessibility standards

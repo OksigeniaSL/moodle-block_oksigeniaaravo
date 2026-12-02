@@ -24,7 +24,7 @@
     <TABLE NAME="block_oksigeniaaravo_door" COMMENT="The visits through the provider's timed access door.">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="kind" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="requested, review, emergency or other."/>
+        <FIELD NAME="kind" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="requested, review, emergency or other; server for an entry to the server."/>
         <FIELD NAME="reason" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="What for."/>
         <FIELD NAME="hours" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="For how long it was opened."/>
         <FIELD NAME="openedby" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Who opened it, or 0 for the scheduler and the server."/>
@@ -32,13 +32,14 @@
         <FIELD NAME="openedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When it opened, or 0 while planned."/>
         <FIELD NAME="closesat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the clock closes it."/>
         <FIELD NAME="closedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When it closed, or 0 while open or planned."/>
-        <FIELD NAME="closedhow" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="timer, client, provider or missed; empty while planned or open."/>
+        <FIELD NAME="closedhow" TYPE="char" LENGTH="16" NOTNULL="true" SEQUENCE="false" COMMENT="timer, client, provider or missed; server or lost for an entry to the server; empty while planned or open."/>
         <FIELD NAME="people" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="The accounts that came in, by id, with commas."/>
         <FIELD NAME="summary" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Who came in and what was done while it was open, from the log (JSON)."/>
         <FIELD NAME="seq" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The visit's number in the chain of closed ones, or 0."/>
         <FIELD NAME="prevhash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="The hash of the visit closed before it."/>
         <FIELD NAME="hash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="The hash of the visit's facts and of prevhash."/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the row was written."/>
+        <FIELD NAME="ref" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="For an entry to the server, the server's own id of the session, so that it is never written twice."/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -46,6 +47,7 @@
       <INDEXES>
         <INDEX NAME="openedat" UNIQUE="false" FIELDS="openedat"/>
         <INDEX NAME="seq" UNIQUE="false" FIELDS="seq"/>
+        <INDEX NAME="ref" UNIQUE="false" FIELDS="ref"/>
       </INDEXES>
     </TABLE>
   </TABLES>

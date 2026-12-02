@@ -40,6 +40,7 @@
       the hour agreed, or empty), or false; several - whether there is more than one, and each has its own leaf of the
       calendar; open - action, sesskey, kinds (value, name) and hours (value, name, until), or false
     * warnings - the accounts of the setting that this door does not close, one text each; none, most times
+    * server - who of the provider is in the server now, one line each, whatever the door; none, most times
     * scope - what this door covers; visitsurl - the page of the visits, or empty (the page itself, which says the scope at its foot)
 
     Example context (json):
@@ -50,7 +51,7 @@
         "next": {"weekday": "Tue", "day": "15"}, "several": false, "nexts": [{"weekday": "Tue", "day": "15",
             "text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
             "change": false}],
-        "warnings": [], "open": {"action": "https://example.com/door.php", "sesskey": "abc",
+        "warnings": [], "server": ["Daniel Ferrer has been in the server since 18:02, to check last night's backup."], "open": {"action": "https://example.com/door.php", "sesskey": "abc",
             "kinds": [{"value": "requested", "name": "Something I asked for"}, {"value": "other", "name": "Something else"}],
             "hours": [{"value": 1, "name": "1 h", "until": "until 12:30"},
                 {"value": 2, "name": "2 h", "until": "until 13:30"}]},
@@ -117,6 +118,7 @@
         {{^isopen}}
             {{^just}}<p class="aravo-door-nobody">{{nobody}}</p>{{/just}}
         {{/isopen}}
+        {{#server}}<p class="aravo-door-server">{{.}}</p>{{/server}}
     </div>
     <div class="aravo-door-body">
         {{#isopen}}

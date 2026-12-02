@@ -26,6 +26,19 @@
  *
  * The time of --plan is the site's, as YYYY-MM-DD HH:MM.
  *
+ * The server writes down here each entry of the provider's people to it, as a visit of its own that does not open the door:
+ *
+ *   php blocks/oksigeniaaravo/cli/door.php --server-open --ref=<session> --at=<unix time> --from=<IP> --key=SHA256:...
+ *       [--who=<username>] [--command="..."] [--queued]
+ *   php blocks/oksigeniaaravo/cli/door.php --server-reason --ref=<session> --reason="..."
+ *   php blocks/oksigeniaaravo/cli/door.php --server-close --ref=<session> --at=<unix time> [--lost] [--queued]
+ *
+ * --ref is the server's own id of the session: asked twice, the same order does nothing the second time. --at is the
+ * server's time of the entry or the exit; --queued, that it comes late because the site was down; --lost, that the session
+ * was cut and --at is the last time known. The reason is taken only while the entry goes on.
+ * They exit with 0 when it is written down, now or before; with 2 when it is refused for good (asked again, it would be
+ * refused again); with anything else when it could not be written down now, and it can be asked again later.
+ *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -39,15 +52,55 @@ require_once($CFG->libdir . '/clilib.php');
 use block_oksigeniaaravo\local\door;
 
 [$options, $unrecognized] = cli_get_params(
-    ['plan' => '', 'open' => false, 'close' => false, 'status' => false, 'reason' => '', 'hours' => 2, 'help' => false],
+    ['plan' => '', 'open' => false, 'close' => false, 'status' => false, 'reason' => '', 'hours' => 2, 'help' => false,
+        'server-open' => false, 'server-reason' => false, 'server-close' => false, 'ref' => '', 'at' => '', 'from' => '',
+        'key' => '', 'who' => '', 'command' => '', 'queued' => false, 'lost' => false],
     ['h' => 'help']
 );
 if ($unrecognized) {
-    cli_error(get_string('cliunknowoption', 'admin', implode("\n  ", $unrecognized)));
+    cli_error(get_string('cliunknowoption', 'admin', implode("\n  ", $unrecognized)), 2);
 }
-if ($options['help'] || ($options['plan'] === '' && !$options['open'] && !$options['close'] && !$options['status'])) {
+$server = $options['server-open'] || $options['server-reason'] || $options['server-close'];
+$asked = $options['plan'] !== '' || $options['open'] || $options['close'] || $options['status'] || $server;
+if ($options['help'] || !$asked) {
     cli_writeln('Options: --plan="YYYY-MM-DD HH:MM" [--reason="..."] [--hours=1|2|4], --open --reason="..." [--hours=1|2|4], '
-        . '--close, --status');
+        . '--close, --status; and, from the server, --server-open --ref --at --from --key [--who] [--command] [--queued], '
+        . '--server-reason --ref --reason, --server-close --ref --at [--lost] [--queued]');
+    exit(0);
+}
+if ($server) {
+    $at = (string) $options['at'];
+    $at = preg_match('/^[0-9]{1,12}$/', $at) ? (int) $at : 0;
+    try {
+        if ($options['server-open']) {
+            $id = door::server_open(
+                (string) $options['ref'],
+                $at,
+                (string) $options['from'],
+                (string) $options['key'],
+                (string) $options['who'],
+                (string) $options['command'],
+                (bool) $options['queued']
+            );
+            cli_writeln('Written down: entry ' . $id . '.');
+        } else if ($options['server-reason']) {
+            door::server_reason((string) $options['ref'], (string) $options['reason']);
+            cli_writeln('Reason written down.');
+        } else {
+            door::server_close((string) $options['ref'], $at, (bool) $options['lost'], (bool) $options['queued']);
+            cli_writeln('Ended and sealed.');
+        }
+    } catch (moodle_exception $e) {
+        if ($e->errorcode === 'doorserverrefused') {
+            cli_problem('Refused for good: ' . $e->a);
+            exit(2);
+        }
+        cli_problem('Not written down now: ' . $e->getMessage());
+        exit(1);
+    } catch (Throwable $e) {
+        cli_problem('Not written down now: ' . $e->getMessage());
+        exit(1);
+    }
     exit(0);
 }
 $current = door::current();

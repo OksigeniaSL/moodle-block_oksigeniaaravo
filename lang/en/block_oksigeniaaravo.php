@@ -233,7 +233,7 @@ Its mark: {$a->hash}
 Keep this message. In the page of the visits, this visit has to carry this same mark: if one day it carries another, or the visit is not there, it was changed or taken away after it closed.';
 $string['doorsealed_subject'] = 'The access door has closed: visit no. {$a}';
 $string['doorsealhash'] = 'Its mark';
-$string['doorsealhelp'] = 'The mark comes from the facts of the visit and from the mark of the one before it. If a visit is changed and all the ones after it are not made again, it stops matching. When the door closes, the mark is also sent to whoever looks after it: compare it with that message.';
+$string['doorsealhelp'] = 'The mark comes from the facts of the visit and from the mark of the one before it. If a visit is changed and all the ones after it are not made again, it stops matching. When each visit ends, the mark is also sent to whoever looks after the door: compare it with that message.';
 $string['doorsealprev'] = 'The mark of the visit before';
 $string['doorseconds'] = '{$a} s';
 $string['doorsetadmin'] = 'The door does not close these accounts, because they are site administrators: {$a}';
@@ -261,5 +261,49 @@ $string['privacy:metadata:door'] = 'The visits through the provider\'s access do
 $string['privacy:metadata:door:openedat'] = 'When the door opened.';
 $string['privacy:metadata:door:openedby'] = 'Who of the site opened the door.';
 $string['privacy:metadata:door:reason'] = 'What the door was opened for.';
-$string['privacy:metadata:door:summary'] = 'What the provider\'s account did while the door was open.';
+$string['privacy:metadata:door:summary'] = 'What the provider\'s account did while the door was open; in an entry to the server, who of the provider came in, with which key and from which address.';
 $string['task_door'] = 'The clock of the access door';
+$string['doorcol_command'] = 'Command';
+$string['doorcol_from'] = 'From where';
+$string['doorcol_key'] = 'Key';
+$string['doorcol_queued'] = 'With the site down';
+$string['doorhow_lost'] = 'The session was cut; the time it ended is approximate';
+$string['doorhow_server'] = 'Left the server';
+$string['doorkind_server'] = 'An entry to the server';
+$string['doornotice_server'] = '{$a->who} has come into the server of your site on {$a->time}, from {$a->from}.';
+$string['doornotice_serverafter'] = 'When they leave, you will get the entry with its reason and its mark.';
+$string['doornotice_servercommand'] = 'They came in without a terminal, to run: {$a}';
+$string['doornotice_serverqueued'] = 'The site was down: we tell you now that it is back.';
+$string['doornotice_serversubject'] = 'Someone has come into the server of your site';
+$string['doorsealed_keep'] = 'Keep this message. On the page of the visits, this entry has to carry this same mark: if one day it carries another, or the entry is not there, it was changed or taken away after it was written down.';
+$string['doorsealed_server'] = 'Entry to the server no. {$a->number}: {$a->reason}
+
+Who: {$a->who}
+From: {$a->opened}
+To: {$a->closed}. {$a->how}.
+
+Its mark: {$a->hash}';
+$string['doorsealed_serversubject'] = 'Someone has left the server of your site: entry no. {$a}';
+$string['doorscopeshortserver'] = 'It is the door of our accounts; our entries to the server are written down here too.';
+$string['doorscopewithserver'] = 'This is the door of our accounts in your site. Our entries to its server are written down here too, with who, which key, when and what for, and we tell you at the time; what is done inside is not written down command by command. The company where the server is can come in from its own console, and that does not go through here.';
+$string['doorserverby'] = '{$a->name}, with the key {$a->key}, from {$a->from}';
+$string['doorserverbykeyless'] = 'A key with no name, {$a->key}, from {$a->from}';
+$string['doorservercommand'] = 'Without a terminal: {$a}';
+$string['doorserverkeyless'] = 'Someone with a key with no name';
+$string['doorserverkeylesskey'] = 'Someone with a key with no name ({$a})';
+$string['doorservernoreason'] = 'No reason';
+$string['doorservernoreasonyet'] = 'No reason yet';
+$string['doorservernow'] = '{$a->who} has been in the server since {$a->time}, for "{$a->reason}".';
+$string['doorservernowcommand'] = '{$a->who} has been in the server since {$a->time}, without a terminal, to run {$a->command}.';
+$string['doorservernowwhy'] = '{$a->who} has been in the server since {$a->time}, and has not said what for yet.';
+$string['doorserverqueued_both'] = 'The site was down when they came in and when they left: it was written down when it came back.';
+$string['doorserverqueued_close'] = 'The site was down when they left: the exit was written down when it came back.';
+$string['doorserverqueued_open'] = 'The site was down when they came in: the entry was written down when it came back.';
+$string['doorserverrefused'] = 'Entry to the server refused: {$a}';
+$string['doortag_server'] = 'Server';
+$string['doortimesfrom'] = 'since {$a}';
+$string['privacy:metadata:door:ref'] = 'The id the server gives each session, so the same entry is never written down twice.';
+$string['serverentries'] = 'Entries to the server';
+$string['serverentries_desc'] = 'Tick it if the server of this site writes down here each entry of the provider\'s people (with cli/door.php --server-open). The door and the page of the visits say so.';
+$string['doormonthserverone'] = '1 entry to the server, {$a}';
+$string['doormonthservertotal'] = '{$a->n} entries to the server, {$a->spent}';

@@ -1404,6 +1404,17 @@
     color: var(--bs-body-color, #1d2125);
 }
 
+/* Someone of the provider in the server now, whatever the door: said in the body's colour, with a mark of its own. */
+.block-oksigeniaaravo .aravo-door-server {
+    margin-top: 0.4rem;
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--bs-info, #0dcaf0);
+    color: var(--bs-body-color, #1d2125);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+}
+
 .block-oksigeniaaravo .aravo-door-time {
     display: block;
     color: var(--bs-emphasis-color, #1d2125);
@@ -2136,6 +2147,12 @@
 .block-oksigeniaaravo-register .aravo-visit-who {
     color: var(--aravo-muted);
     font-size: 0.9rem;
+    overflow-wrap: break-word;
+}
+
+.block-oksigeniaaravo-register .aravo-visit .aravo-visit-tag-server {
+    background: var(--bs-info-bg-subtle, #cff4fc);
+    color: var(--bs-info-text-emphasis, #055160);
 }
 
 .block-oksigeniaaravo-register .aravo-visit-did {

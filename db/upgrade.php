@@ -56,5 +56,19 @@ function xmldb_block_oksigeniaaravo_upgrade($oldversion): bool {
         upgrade_block_savepoint(true, 2026112400, 'oksigeniaaravo');
     }
 
+    if ($oldversion < 2026120200) {
+        // The entries to the server, written down as visits: the server's id of each session.
+        $table = new xmldb_table('block_oksigeniaaravo_door');
+        $field = new xmldb_field('ref', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'timecreated');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('ref', XMLDB_INDEX_NOTUNIQUE, ['ref']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+        upgrade_block_savepoint(true, 2026120200, 'oksigeniaaravo');
+    }
+
     return true;
 }

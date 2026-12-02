@@ -5,6 +5,19 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
+### Added
+- Entries to the server, written down by the server as visits of their own (`cli/door.php --server-open`,
+  `--server-reason`, `--server-close`): who came in, with which key, from where, when and what for. The client's people
+  are told when one begins, the card says who is in the server while it lasts, and when it ends it is sealed in the same
+  chain and sent with its mark, like any visit. It does not open the door or touch the accounts, and it can go on while
+  the door is open. The same command twice does nothing the second time, so the server can keep the entries while the
+  site is down and send them later (`--queued`, which the visit says); a session that was cut ends with `--lost`. The
+  download has the address, the key and the command in their own columns.
+- A setting, «Entries to the server», so the door and the page of the visits say that those entries are written down
+  here; without it they say that the server goes apart.
+
 ## [0.11.0] - 2026-11-30
 
 ### Added

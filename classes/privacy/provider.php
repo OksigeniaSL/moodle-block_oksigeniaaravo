@@ -51,6 +51,7 @@ class provider implements
             'reason' => 'privacy:metadata:door:reason',
             'openedat' => 'privacy:metadata:door:openedat',
             'summary' => 'privacy:metadata:door:summary',
+            'ref' => 'privacy:metadata:door:ref',
         ], 'privacy:metadata:door');
         return $collection;
     }

@@ -60,11 +60,27 @@ cliente: la abre el cliente, o se abre sola el día acordado antes.
   uno, o un nombre que no es de nadie, la tarjeta lo dice. Cuando el administrador principal, con el que corren las
   órdenes de consola y el cron, tiene la autenticación «nologin», la página de las visitas lo nombra: lo que se hace
   desde el servidor queda a nombre de esa cuenta, que no puede entrar por la web.
-- **Entrar en el servidor** (SSH) no pasa por esta puerta, y la tarjeta y la página lo dicen.
+- **Entrar en el servidor** (SSH) no pasa por esta puerta. El servidor puede apuntar aquí cada entrada, eso sí, como una
+  visita propia: quién entró, con qué clave, desde dónde, cuándo y para qué. A la gente del cliente se le avisa al
+  empezar, y al acabar se sella en la misma cadena y se manda como cualquier visita. No abre la puerta, y puede coincidir
+  con la puerta abierta. Sin eso, la tarjeta y la página dicen que el servidor va aparte. Lo del servidor (preguntar para
+  qué, guardar las entradas mientras el sitio está caído) lo hace el servidor; el bloque recibe tres órdenes:
+
+  ```
+  php blocks/oksigeniaaravo/cli/door.php --server-open --ref=<sesión> --at=<hora unix> --from=<IP> --key=SHA256:...
+      [--who=<usuario>] [--command="..."] [--queued]
+  php blocks/oksigeniaaravo/cli/door.php --server-reason --ref=<sesión> --reason="..."
+  php blocks/oksigeniaaravo/cli/door.php --server-close --ref=<sesión> --at=<hora unix> [--lost] [--queued]
+  ```
+
+  `--ref` es el identificador que da el servidor a la sesión, así que la misma orden dos veces no hace nada la segunda.
+  `--queued` dice que el sitio estaba caído y llega tarde; `--lost`, que la sesión se cortó y la hora es la última que se
+  sabe. Salen con 0 cuando queda apuntado, ahora o antes; con 2 cuando se rechaza para siempre; con cualquier otro valor
+  cuando se puede volver a intentar más tarde.
 
 La abre y la cierra quien tiene `block/oksigeniaaravo:door` (el arquetipo `manager`); las cuentas del proveedor, nunca.
-Dos mensajes, que cada persona enciende o apaga en sus preferencias: la puerta abierta sola o en una emergencia, y una
-visita cerrada con su sello.
+Dos mensajes, que cada persona enciende o apaga en sus preferencias: la puerta abierta sola o en una emergencia, o
+alguien que ha entrado en el servidor; y una visita o una entrada al servidor terminada, con su sello.
 
 ## Requisitos
 
@@ -88,6 +104,7 @@ registro lo pide, una clave de acceso. Añade el bloque al Área personal.
 | Nombre del proveedor | El título del bloque cuando el central no envía uno. |
 | Cuentas del proveedor | Los nombres de usuario de las cuentas del proveedor, una por persona, separados por comas. Vacío: no hay puerta. Se suspenden siempre que la puerta está cerrada. |
 | Rol mientras la puerta está abierta | El rol que esas cuentas tienen en todo el sitio mientras está abierta; se les quita al cerrarse. |
+| Entradas al servidor | Márcalo cuando el servidor apunta aquí sus entradas, para que la puerta y la página de las visitas lo digan. |
 | Refrescar al abrir | Al abrir el registro, si la copia local es más antigua que estos minutos, se vuelve a leer. |
 
 Una tarea programada refresca además la copia local en segundo plano.
@@ -96,8 +113,9 @@ Una tarea programada refresca además la copia local en segundo plano.
 
 El bloque conserva una copia local de los datos de soporte que guarda el registro central externo y los muestra; esa copia
 no lleva datos personales de los usuarios del sitio. La puerta de acceso, si se configura, guarda sus visitas en el sitio:
-quién abrió la puerta, cuándo, para qué y qué hizo la cuenta del proveedor mientras estuvo abierta. Consulta el proveedor
-de privacidad para la declaración.
+quién abrió la puerta, cuándo, para qué y qué hizo la cuenta del proveedor mientras estuvo abierta; y, de cada entrada al
+servidor, quién del proveedor entró, con qué clave y desde qué dirección. Consulta el proveedor de privacidad para la
+declaración.
 
 ## Licencia
 

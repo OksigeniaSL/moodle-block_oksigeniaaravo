@@ -29,6 +29,10 @@ namespace block_oksigeniaaravo\local;
  * the door stop a provider with a wide role from making another account while it is open: that is seen in what the visit
  * did.
  *
+ * The server can write down its own entries too: each time someone of the provider comes into it, it is a visit of the kind
+ * «server», open while the session lasts and sealed in the same chain when it ends. Those visits only say: they do not open or
+ * close the accounts, and they can go on while the door is open, or alongside each other.
+ *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -45,6 +49,15 @@ class door {
 
     /** @var int Events read at most to summarise a visit. */
     const MAXEVENTS = 2000;
+
+    /** @var string The kind of an entry to the server. */
+    const SERVER = 'server';
+
+    /** @var int How far ahead of this site's clock the server's can be, in seconds. */
+    const SKEW = 300;
+
+    /** @var int The longest command written down for an entry to the server without a terminal. */
+    const MAXCOMMAND = 1000;
 
     /**
      * The provider's accounts, by id. Site administrators never count: the door suspends its accounts, and suspending
@@ -158,8 +171,31 @@ class door {
      */
     public static function current(): ?\stdClass {
         global $DB;
-        $rows = $DB->get_records_select(self::TABLE, 'openedat > 0 AND closedat = 0', [], 'id DESC', '*', 0, 1);
+        $rows = $DB->get_records_select(
+            self::TABLE,
+            'openedat > 0 AND closedat = 0 AND kind <> :server',
+            ['server' => self::SERVER],
+            'id DESC',
+            '*',
+            0,
+            1
+        );
         return $rows ? reset($rows) : null;
+    }
+
+    /**
+     * The entries to the server going on now, the oldest first.
+     *
+     * @return \stdClass[]
+     */
+    public static function in_server(): array {
+        global $DB;
+        return $DB->get_records_select(
+            self::TABLE,
+            'kind = :server AND closedat = 0',
+            ['server' => self::SERVER],
+            'openedat ASC, id ASC'
+        );
     }
 
     /**
@@ -181,11 +217,23 @@ class door {
      * The visits that happened, or are happening, newest first.
      *
      * @param int $limit How many, 0 for all.
+     * @param bool $server Whether the entries to the server count.
      * @return \stdClass[]
      */
-    public static function history(int $limit = 0): array {
+    public static function history(int $limit = 0, bool $server = true): array {
         global $DB;
-        return $DB->get_records_select(self::TABLE, 'openedat > 0', [], 'openedat DESC, id DESC', '*', 0, $limit);
+        if ($server) {
+            return $DB->get_records_select(self::TABLE, 'openedat > 0', [], 'openedat DESC, id DESC', '*', 0, $limit);
+        }
+        return $DB->get_records_select(
+            self::TABLE,
+            'openedat > 0 AND kind <> :server',
+            ['server' => self::SERVER],
+            'openedat DESC, id DESC',
+            '*',
+            0,
+            $limit
+        );
     }
 
     /**
@@ -509,6 +557,17 @@ class door {
         $visit->closedat = $now;
         $visit->closedhow = $how;
         $visit->summary = json_encode(self::activity($accounts, $came, (int) $visit->openedat, $now));
+        self::seal($visit);
+    }
+
+    /**
+     * Seals a visit that has just closed, at the end of the chain, and says so. Inside the lock.
+     *
+     * @param \stdClass $visit The visit, with its closing written in.
+     * @return void
+     */
+    private static function seal(\stdClass $visit): void {
+        global $DB;
         $last = $DB->get_records_select(self::TABLE, 'seq > 0', [], 'seq DESC', 'id, seq, hash', 0, 1);
         $last = $last ? reset($last) : null;
         $visit->seq = $last ? (int) $last->seq + 1 : 1;
@@ -517,6 +576,193 @@ class door {
         $DB->update_record(self::TABLE, $visit);
         \block_oksigeniaaravo\event\door_closed::create_from_visit($visit)->trigger();
         doorpost::closed($visit);
+    }
+
+    /**
+     * Someone has come into the server: the entry is written down there and then, and the client's people are told. Asked
+     * again with the same session, it does nothing.
+     *
+     * @param string $ref The server's id of the session.
+     * @param int $at When, by the server's clock.
+     * @param string $from The address it came from.
+     * @param string $key The fingerprint of the key it came in with, as SHA256:...
+     * @param string $who The username of the person whose key it is, or empty when the key is nobody's of the provider.
+     * @param string $command What it ran, when it came in without a terminal; empty with one.
+     * @param bool $queued Whether it is written down late, because the site was down.
+     * @return int The entry's id.
+     */
+    public static function server_open(
+        string $ref,
+        int $at,
+        string $from,
+        string $key,
+        string $who,
+        string $command,
+        bool $queued
+    ): int {
+        global $DB, $CFG;
+        self::check_ref($ref);
+        self::check_at($at);
+        if (!filter_var($from, FILTER_VALIDATE_IP)) {
+            self::refuse('--from is not an IP address');
+        }
+        if (!preg_match('~^SHA256:[A-Za-z0-9+/]{43}$~', $key)) {
+            self::refuse('--key is not a SHA256 fingerprint');
+        }
+        if ($who !== '' && (\core_text::strlen($who) > 100 || \core_user::clean_field($who, 'username') !== $who)) {
+            self::refuse('--who is not a username');
+        }
+        $command = \core_text::substr(self::one_line($command), 0, self::MAXCOMMAND);
+        $lock = self::lock();
+        try {
+            $entry = self::server_entry($ref);
+            if ($entry) {
+                return (int) $entry->id;
+            }
+            $name = '';
+            if ($who !== '') {
+                $user = $DB->get_record('user', ['username' => $who, 'mnethostid' => $CFG->mnet_localhost_id, 'deleted' => 0]);
+                $name = $user ? fullname($user) : $who;
+            }
+            $summary = ['server' => true, 'who' => $who, 'people' => $name === '' ? [] : [$name], 'key' => $key,
+                'from' => $from, 'command' => $command, 'queued' => ['open' => $queued, 'close' => false],
+                'total' => 0, 'actions' => [], 'known' => true];
+            $id = (int) $DB->insert_record(self::TABLE, (object) ['kind' => self::SERVER, 'reason' => '', 'hours' => 0,
+                'openedby' => 0, 'scheduledat' => 0, 'openedat' => $at, 'closesat' => 0, 'closedat' => 0, 'closedhow' => '',
+                'people' => '', 'summary' => json_encode($summary), 'seq' => 0, 'ref' => $ref, 'timecreated' => time()]);
+            $entry = $DB->get_record(self::TABLE, ['id' => $id], '*', MUST_EXIST);
+            \block_oksigeniaaravo\event\door_opened::create_from_visit($entry)->trigger();
+            doorpost::server_opened($entry);
+            return $id;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * What an entry to the server is for, as the person answered once inside. Only while it goes on: once it ends it is
+     * sealed.
+     *
+     * @param string $ref The server's id of the session.
+     * @param string $reason What for.
+     * @return void
+     */
+    public static function server_reason(string $ref, string $reason): void {
+        global $DB;
+        self::check_ref($ref);
+        $reason = \core_text::substr(self::one_line($reason), 0, 255);
+        if ($reason === '') {
+            self::refuse('--reason is empty');
+        }
+        $lock = self::lock();
+        try {
+            $entry = self::server_entry($ref);
+            if (!$entry) {
+                self::refuse('no entry to the server with --ref=' . $ref);
+            }
+            if ($entry->reason === $reason) {
+                return;
+            }
+            if ($entry->closedat) {
+                self::refuse('the entry has ended and is sealed');
+            }
+            $DB->set_field(self::TABLE, 'reason', $reason, ['id' => $entry->id]);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Someone has left the server: the entry ends, is sealed and goes out to the client's people. Asked again, it does
+     * nothing.
+     *
+     * @param string $ref The server's id of the session.
+     * @param int $at When, by the server's clock.
+     * @param bool $lost Whether the session was cut and the server only knows about when it ended.
+     * @param bool $queued Whether it is written down late, because the site was down.
+     * @return void
+     */
+    public static function server_close(string $ref, int $at, bool $lost, bool $queued): void {
+        self::check_ref($ref);
+        self::check_at($at);
+        $lock = self::lock();
+        try {
+            $entry = self::server_entry($ref);
+            if (!$entry) {
+                self::refuse('no entry to the server with --ref=' . $ref);
+            }
+            if ($entry->closedat) {
+                return;
+            }
+            if ($at < $entry->openedat) {
+                self::refuse('--at is before the entry began');
+            }
+            $summary = json_decode((string) $entry->summary, true);
+            $summary['queued']['close'] = $queued;
+            $entry->summary = json_encode($summary);
+            $entry->closedat = $at;
+            $entry->closedhow = $lost ? 'lost' : 'server';
+            self::seal($entry);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * An entry to the server by its session.
+     *
+     * @param string $ref The server's id of the session.
+     * @return \stdClass|null
+     */
+    private static function server_entry(string $ref): ?\stdClass {
+        global $DB;
+        $rows = $DB->get_records(self::TABLE, ['ref' => $ref, 'kind' => self::SERVER], 'id ASC', '*', 0, 1);
+        return $rows ? reset($rows) : null;
+    }
+
+    /**
+     * Checks the server's id of a session.
+     *
+     * @param string $ref The id.
+     * @return void
+     */
+    private static function check_ref(string $ref): void {
+        if (!preg_match('/^[A-Za-z0-9._:-]{1,64}$/', $ref)) {
+            self::refuse('--ref is not 1 to 64 of A-Z a-z 0-9 . _ : -');
+        }
+    }
+
+    /**
+     * Checks a time given by the server.
+     *
+     * @param int $at The time.
+     * @return void
+     */
+    private static function check_at(int $at): void {
+        if ($at <= 0 || $at > time() + self::SKEW) {
+            self::refuse('--at is not a time up to now');
+        }
+    }
+
+    /**
+     * A text from the server on one line, without control characters; empty if it is not UTF-8.
+     *
+     * @param string $text The text.
+     * @return string
+     */
+    private static function one_line(string $text): string {
+        return trim((string) preg_replace('/[[:cntrl:]]+/u', ' ', $text));
+    }
+
+    /**
+     * Refuses what the server asks, for good: asked again, it would be refused again.
+     *
+     * @param string $why Why, for the server's own log.
+     * @return void
+     * @throws \moodle_exception Always.
+     */
+    private static function refuse(string $why): void {
+        throw new \moodle_exception('doorserverrefused', 'block_oksigeniaaravo', '', $why);
     }
 
     /**

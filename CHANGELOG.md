@@ -5,6 +5,13 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-02
+
+### Fixed
+- The door's notices no longer go to accounts nobody can sign in with: the server's, with the «nologin» authentication, and
+  suspended ones. The server's account is the first administrator on a hosted site, and each notice piled up in its
+  inbox, where nobody reads it.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added

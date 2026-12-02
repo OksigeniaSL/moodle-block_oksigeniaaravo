@@ -125,6 +125,19 @@ class doorpost {
     }
 
     /**
+     * Whether somebody can sign in to read a notice.
+     *
+     * @param \stdClass $user The user, with as many fields as the query that found them brought.
+     * @return bool
+     */
+    private static function can_read(\stdClass $user): bool {
+        if (!isset($user->auth, $user->suspended, $user->deleted)) {
+            $user = \core_user::get_user($user->id);
+        }
+        return $user && $user->auth !== 'nologin' && !$user->suspended && !$user->deleted;
+    }
+
+    /**
      * A time where whoever receives it is, and not where whoever opened or closed the door is.
      *
      * @param int $time The time.
@@ -137,7 +150,8 @@ class doorpost {
 
     /**
      * Sends a notice to each of the client's people who operate the door, and to the site's administrators; never to an
-     * account of the provider that the door closes.
+     * account of the provider that the door closes, nor to one that nobody can sign in with: the server's, with the «nologin»
+     * authentication, or a suspended one. Their notices would pile up where nobody reads them.
      *
      * @param string $name The message provider.
      * @param callable $write Given a user, the subject and the text, in the current language.
@@ -147,7 +161,7 @@ class doorpost {
         $accounts = door::accounts();
         $people = get_users_by_capability(\context_system::instance(), 'block/oksigeniaaravo:door') + get_admins();
         foreach ($people as $user) {
-            if (isset($accounts[$user->id])) {
+            if (isset($accounts[$user->id]) || !self::can_read($user)) {
                 continue;
             }
             // In the language of whoever receives it.

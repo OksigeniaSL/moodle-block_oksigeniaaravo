@@ -118,6 +118,25 @@ final class door_server_test extends \advanced_testcase {
     }
 
     /**
+     * Nobody gets a notice where it cannot be read: the server's account, with «nologin», or a suspended one.
+     */
+    public function test_no_notice_where_nobody_reads(): void {
+        global $DB;
+        $admin = get_admin();
+        $DB->set_field('user', 'auth', 'nologin', ['id' => $admin->id]);
+        $other = $this->getDataGenerator()->create_user(['suspended' => 1]);
+        role_assign(
+            $DB->get_field('role_assignments', 'roleid', ['userid' => $this->manager->id], IGNORE_MULTIPLE),
+            $other->id,
+            \context_system::instance()
+        );
+        $sink = $this->redirectMessages();
+        door::server_open('r40', time() - 60, '203.0.113.7', self::KEY, 'prov.daniel', '', false);
+        $to = array_map('intval', array_column($sink->get_messages(), 'useridto'));
+        $this->assertEquals([(int) $this->manager->id], $to);
+    }
+
+    /**
      * The server may ask twice for the same thing: it is written down once, and told once.
      */
     public function test_it_is_written_once(): void {

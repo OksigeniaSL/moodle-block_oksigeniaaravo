@@ -269,12 +269,14 @@ final class door_server_test extends \advanced_testcase {
      */
     public function test_queued_and_lost(): void {
         $sink = $this->redirectMessages();
-        door::server_open('r20', time() - DAYSECS, '203.0.113.7', self::KEY, 'prov.daniel', '', true);
+        // One time for both ends: two calls could fall in different seconds and make it 1 h 1 min.
+        $then = time() - DAYSECS;
+        door::server_open('r20', $then, '203.0.113.7', self::KEY, 'prov.daniel', '', true);
         $this->assertStringContainsString(
             get_string('doornotice_serverqueued', 'block_oksigeniaaravo'),
             $this->to_manager($sink)[0]->fullmessage
         );
-        door::server_close('r20', time() - DAYSECS + HOURSECS, true, true);
+        door::server_close('r20', $then + HOURSECS, true, true);
         $month = doorview::page((int) $this->manager->id)['months'][0];
         // The month says the entries to the server apart, never as the door open.
         $this->assertEquals(get_string('doormonthserverone', 'block_oksigeniaaravo', local\minutes::format(60)), $month['total']);

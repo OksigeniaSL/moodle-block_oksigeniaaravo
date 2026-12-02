@@ -58,6 +58,7 @@ Feature: Open and close the provider's access door
     Then I should see "The door is open"
     And the page should meet accessibility standards
 
+  @javascript @accessibility
   Scenario: An entry to the server is told on the card and on the page of the visits
     Given the following config values are set as admin:
       | serverentries | 1 | block_oksigeniaaravo |

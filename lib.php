@@ -72,3 +72,85 @@ function block_oksigeniaaravo_override_webservice_execution($function, $params) 
     }
     return false;
 }
+
+/**
+ * Serves the picture of a suggestion, only to whoever reads them.
+ *
+ * @param stdClass $course The course.
+ * @param stdClass|null $cm The course module.
+ * @param context $context The context.
+ * @param string $filearea The file area.
+ * @param array $args The id of the suggestion and the name of the file.
+ * @param bool $forcedownload Whether to force the download.
+ * @param array $options More options for send_stored_file().
+ * @return bool False when the file is not served.
+ */
+function block_oksigeniaaravo_pluginfile(
+    $course,
+    $cm,
+    $context,
+    $filearea,
+    $args,
+    $forcedownload,
+    array $options = []
+) {
+    global $USER;
+    $proposals = \block_oksigeniaaravo\local\proposals::class;
+    if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== $proposals::AREA) {
+        return false;
+    }
+    require_login();
+    if (!$proposals::can_read_id((int)$USER->id, (int)$args[0])) {
+        return false;
+    }
+    $itemid = (int)array_shift($args);
+    $file = get_file_storage()->get_file(
+        $context->id,
+        'block_oksigeniaaravo',
+        $filearea,
+        $itemid,
+        '/',
+        array_pop($args)
+    );
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+    send_stored_file($file, 0, 0, $forcedownload, ['cacheability' => 'private'] + $options);
+}
+
+/**
+ * The help of each piece with a name (its data-oks-anchor), for «No entiendo algo» of the common kit: whoever rounds a
+ * piece they do not understand gets this first.
+ *
+ * @return array[] The name of the piece => titulo and cadena
+ */
+function block_oksigeniaaravo_oks_ayudas(): array {
+    $c = 'block_oksigeniaaravo';
+    $titles = [
+        'hours.bag' => 'bagtitle',
+        'hours.interventions' => 'interventionstitle',
+        'hours.included' => 'includedtitle',
+        'hours.courtesy' => 'courtesytitle',
+        'hours.usage' => 'usagetitle',
+        'hours.recent' => 'recenttitle',
+        'hours.months' => 'summarytitle',
+        'hours.register' => 'worktitle',
+        'hours.download' => 'downloadregister',
+        'door.state' => 'door',
+        'door.next' => null,
+        'door.open' => 'dooropenit',
+        'door.server' => null,
+        'visits.list' => null,
+        'visits.chain' => null,
+        'visits.seal' => null,
+        'visits.download' => null,
+    ];
+    $helps = [];
+    foreach ($titles as $piece => $title) {
+        $helps[$piece] = ['cadena' => 'help:' . $piece];
+        if ($title) {
+            $helps[$piece]['titulo'] = get_string($title, $c);
+        }
+    }
+    return $helps;
+}

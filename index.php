@@ -25,6 +25,7 @@
 require(__DIR__ . '/../../config.php');
 
 use block_oksigeniaaravo\local\presenter;
+use block_oksigeniaaravo\local\proposals;
 use block_oksigeniaaravo\local\refresher;
 use block_oksigeniaaravo\local\snapshot;
 use block_oksigeniaaravo\local\store;
@@ -64,6 +65,11 @@ $PAGE->set_heading(get_string('registertitle', 'block_oksigeniaaravo'));
 
 refresher::refresh_if_stale();
 
+// «Sugerencias», of the common kit, in the row of the heading.
+$suggest = proposals::button('block_oksigeniaaravo', get_string('registertitle', 'block_oksigeniaaravo'));
+if ($suggest !== '') {
+    $PAGE->add_header_action($suggest);
+}
 echo $OUTPUT->header();
 $meta = store::get();
 $snap = snapshot::from_row($meta);

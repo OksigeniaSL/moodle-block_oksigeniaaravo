@@ -19,7 +19,8 @@ namespace block_oksigeniaaravo\task;
 use block_oksigeniaaravo\local\door;
 
 /**
- * The clock of the access door: closes the visits whose time is up and opens the planned ones.
+ * The clock of the access door: closes the visits whose time is up, opens the planned ones and plans the next visit of the
+ * monthly rule.
  *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -43,6 +44,7 @@ class door_tick extends \core\task\scheduled_task {
     public function execute(): void {
         if (door::enabled()) {
             door::tick();
+            door::plan_month();
         }
     }
 }

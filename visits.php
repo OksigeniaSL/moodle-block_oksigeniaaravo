@@ -26,6 +26,7 @@ require(__DIR__ . '/../../config.php');
 
 use block_oksigeniaaravo\local\door;
 use block_oksigeniaaravo\local\doorview;
+use block_oksigeniaaravo\local\proposals;
 
 require_login();
 $context = context_system::instance();
@@ -61,6 +62,11 @@ if ($data['months']) {
             $data['downloads'][] = ['url' => $url->out(false), 'name' => $label];
         }
     }
+}
+// «Sugerencias», of the common kit, in the row of the heading.
+$suggest = proposals::button('block_oksigeniaaravo', $title);
+if ($suggest !== '') {
+    $PAGE->add_header_action($suggest);
 }
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('block_oksigeniaaravo/visits', $data);

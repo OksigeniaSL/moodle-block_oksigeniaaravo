@@ -26,7 +26,8 @@ use core_privacy\local\request\writer;
 /**
  * Privacy for block_oksigeniaaravo. It shows a local copy of the support data that the external central registry of
  * Oksigenia holds, with no personal data of the site's users; and the record of the visits of the timed access door,
- * which says who of the provider came in and who of the site opened the door.
+ * which says who of the provider came in and who of the site opened the door. And the suggestions people made, pinned or
+ * asked in the block's pages («Sugerencias», of the common kit).
  *
  * @package    block_oksigeniaaravo
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -53,22 +54,22 @@ class provider implements
             'summary' => 'privacy:metadata:door:summary',
             'ref' => 'privacy:metadata:door:ref',
         ], 'privacy:metadata:door');
+        suggestions::metadata($collection);
         return $collection;
     }
 
     /**
-     * The contexts with data of a user: the system, if they opened the door.
+     * The contexts with data of a user: the system, if they opened the door or made, pinned or asked a suggestion.
      *
      * @param int $userid The user.
      * @return contextlist
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
+        global $DB;
         $list = new contextlist();
-        $list->add_from_sql(
-            "SELECT ctx.id FROM {context} ctx WHERE ctx.contextlevel = :level
-                AND EXISTS (SELECT 1 FROM {block_oksigeniaaravo_door} d WHERE d.openedby = :opener)",
-            ['level' => CONTEXT_SYSTEM, 'opener' => $userid]
-        );
+        if ($DB->record_exists('block_oksigeniaaravo_door', ['openedby' => $userid]) || suggestions::has_data($userid)) {
+            $list->add_system_context();
+        }
         return $list;
     }
 
@@ -83,10 +84,11 @@ class provider implements
             return;
         }
         $userlist->add_from_sql('openedby', "SELECT DISTINCT openedby FROM {block_oksigeniaaravo_door} WHERE openedby > 0", []);
+        suggestions::add_users($userlist);
     }
 
     /**
-     * Exports the visits of a user.
+     * Exports the visits of a user, and their suggestions.
      *
      * @param approved_contextlist $contextlist The approved contexts.
      * @return void
@@ -119,27 +121,33 @@ class provider implements
                     (object) ['visits' => $data]
                 );
             }
+            suggestions::export($userid);
         }
     }
 
     /**
-     * Nothing to delete for everyone: the record of who came in is kept.
+     * For everyone: the suggestions go; the record of who came in is kept.
      *
      * @param \context $context The context.
      * @return void
      */
     public static function delete_data_for_all_users_in_context(\context $context): void {
+        if ($context->contextlevel == CONTEXT_SYSTEM) {
+            suggestions::delete_all();
+        }
     }
 
     /**
-     * Takes a user's name off the visits: the visit stays, for the site's own security record.
+     * Takes a user's name off the visits: the visit stays, for the site's own security record. Their suggestions go.
      *
      * @param approved_contextlist $contextlist The approved contexts.
      * @return void
      */
     public static function delete_data_for_user(approved_contextlist $contextlist): void {
         global $DB;
-        $DB->set_field('block_oksigeniaaravo_door', 'openedby', 0, ['openedby' => (int) $contextlist->get_user()->id]);
+        $userid = (int) $contextlist->get_user()->id;
+        $DB->set_field('block_oksigeniaaravo_door', 'openedby', 0, ['openedby' => $userid]);
+        suggestions::delete_users([$userid]);
     }
 
     /**
@@ -153,5 +161,6 @@ class provider implements
         foreach ($userlist->get_userids() as $userid) {
             $DB->set_field('block_oksigeniaaravo_door', 'openedby', 0, ['openedby' => (int) $userid]);
         }
+        suggestions::delete_users(array_map('intval', $userlist->get_userids()));
     }
 }

@@ -427,6 +427,20 @@
     text-decoration: underline;
 }
 
+/* The link to the register and the button of «Sugerencias» (the common kit), on one row; on a narrow card, one under the
+   other. */
+.block-oksigeniaaravo .aravo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.block-oksigeniaaravo .aravo-actions .sg-boton {
+    margin-right: 0;
+}
+
 /* Oksigenia in sight: its symbol before "Oksigenia support", in the theme text colour (light and dark). */
 .block-oksigeniaaravo .aravo-sign {
     display: flex;
@@ -1515,6 +1529,14 @@
     line-height: 1.4;
 }
 
+/* A visit of the monthly rule: in bold, only the next one; that it comes back every month, under it, quieter. */
+.block-oksigeniaaravo .aravo-door-next > p.aravo-door-repeat {
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
 /* Several visits agreed: each with its own leaf of the calendar, as the first one hangs on the door; the leaf says when at a
    glance, so its text needs no weight. The form to move one takes the whole width, under its leaf too. */
 .block-oksigeniaaravo .aravo-door.has-several .aravo-door-next {
@@ -1627,6 +1649,31 @@
 
 .block-oksigeniaaravo .aravo-door-fold[open] > summary.aravo-more {
     color: var(--bs-emphasis-color, #1d2125);
+}
+
+/* Beside «Change the day», what it does, before it is pressed: in the words of the page, and only the link underlined.
+   On a narrow card it goes under the link, flush with it. */
+.block-oksigeniaaravo summary.btn.aravo-more.has-hint {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.45rem;
+}
+
+.block-oksigeniaaravo summary.btn.aravo-more.has-hint:hover,
+.block-oksigeniaaravo summary.btn.aravo-more.has-hint:focus-visible {
+    text-decoration: none;
+}
+
+.block-oksigeniaaravo summary.btn.aravo-more.has-hint:hover .aravo-door-change,
+.block-oksigeniaaravo summary.btn.aravo-more.has-hint:focus-visible .aravo-door-change {
+    text-decoration: underline;
+}
+
+.block-oksigeniaaravo summary.btn.aravo-more .aravo-door-hint {
+    color: var(--aravo-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
 }
 
 /* Open, it is the title of its form and folds it: never a button that looks like the one that opens the door. */

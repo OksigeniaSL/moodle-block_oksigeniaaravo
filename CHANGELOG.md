@@ -5,6 +5,21 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-05
+
+### Added
+- The monthly review of the access door, set once as a rule (`cli/door.php --monthly="first tuesday 10:00" --hours=2`):
+  the next visit is planned by itself, one at a time, so that nobody has to plan it month by month. The client sees it
+  coming on the card, which says that it comes back every month, and can move it; moving one moves only that one.
+  `--monthly=off` takes the rule away, and `--status` says it.
+- «Sugerencias» and «No entiendo algo», the common piece of the Oksigenia plugins: the button on the card, the register
+  and the page of the visits, an idea or something that does not work with the picture of the screen, or a question about
+  a part. Each part of the three screens has a name and its own help; the page `proposals.php` gathers what arrives.
+
+### Changed
+- Moodle 4.5 to 5.3: 4.1 to 4.4 are no longer supported, since a managed site runs only LTS branches.
+- A setting spoke to the reader as «usted»; it says «tú», like the rest of the block.
+
 ## [0.12.1] - 2026-12-02
 
 ### Fixed

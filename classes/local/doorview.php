@@ -207,15 +207,43 @@ class doorview {
             $change = ['action' => self::action(), 'sesskey' => sesskey(), 'id' => (int) $visit->id, 'days' => $days,
                 'hours' => $hours];
         }
+        $text = get_string('doornext', 'block_oksigeniaaravo', (object) [
+            'day' => self::day($when), 'time' => self::clock($when), 'reason' => $visit->reason,
+            'until' => self::clock($when + $visit->hours * HOURSECS),
+        ]);
+        // A visit of the monthly rule says, under it, that it comes back every month; and beside «Change the day», what
+        // changing it does.
+        $repeat = '';
+        $rule = door::monthly();
+        if ($rule && strpos((string) $visit->ref, door::MONTH) === 0) {
+            $repeat = self::monthly_line($rule, $when);
+        }
+        if ($change) {
+            $change['hint'] = $repeat !== '' ? get_string('doormonthlyone', 'block_oksigeniaaravo') : '';
+        }
         return [
             'weekday' => userdate($when, '%a'),
             'day' => userdate($when, '%d'),
-            'text' => get_string('doornext', 'block_oksigeniaaravo', (object) [
-                'day' => self::day($when), 'time' => self::clock($when), 'reason' => $visit->reason,
-                'until' => self::clock($when + $visit->hours * HOURSECS),
-            ]),
+            'text' => $text,
+            'repeat' => $repeat,
             'change' => $change,
         ];
+    }
+
+    /**
+     * That a visit comes back every month, and when: its time, as the person's clock says it.
+     *
+     * @param array $rule The monthly rule.
+     * @param int $when One of its visits.
+     * @return string
+     */
+    public static function monthly_line(array $rule, int $when): string {
+        $c = 'block_oksigeniaaravo';
+        return get_string('doormonthly', $c, (object) [
+            'week' => get_string('doorweek_' . $rule['week'], $c),
+            'weekday' => get_string('doorweekday_' . $rule['weekday'], $c),
+            'time' => self::clock($when),
+        ]);
     }
 
     /**

@@ -59,6 +59,15 @@ class door {
     /** @var int The longest command written down for an entry to the server without a terminal. */
     const MAXCOMMAND = 1000;
 
+    /** @var string What the ref of a visit planned by the monthly rule starts with, before its month (YYYY-MM). */
+    const MONTH = 'month:';
+
+    /** @var string[] The weeks of the month a monthly visit can fall on. */
+    const WEEKS = ['first', 'second', 'third', 'fourth', 'last'];
+
+    /** @var string[] The days of the week, in the words of PHP's relative dates. */
+    const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
     /**
      * The provider's accounts, by id. Site administrators never count: the door suspends its accounts, and suspending
      * an administrator could leave the site with nobody to run it.
@@ -336,6 +345,143 @@ class door {
         try {
             $visit = $DB->get_record(self::TABLE, ['id' => $id, 'openedat' => 0, 'closedat' => 0], '*', MUST_EXIST);
             $DB->set_field(self::TABLE, 'scheduledat', $when, ['id' => $visit->id]);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * The rule of the monthly visit, or null when there is none: the week of the month and the day it falls on, its time
+     * in the site's timezone, for how long and what for (empty: «Review of» and the month).
+     *
+     * @return array|null week, weekday, time, hours and reason
+     */
+    public static function monthly(): ?array {
+        $rule = self::parse_monthly((string) get_config('block_oksigeniaaravo', 'doormonthly'));
+        if (!$rule) {
+            return null;
+        }
+        $hours = (int) get_config('block_oksigeniaaravo', 'doormonthlyhours');
+        $rule['hours'] = in_array($hours, self::HOURS, true) ? $hours : 2;
+        $rule['reason'] = (string) get_config('block_oksigeniaaravo', 'doormonthlyreason');
+        return $rule;
+    }
+
+    /**
+     * A rule written as «first tuesday 10:00»: the week of the month (first to fourth, or last), the day of the week and the
+     * time of the site.
+     *
+     * @param string $text The rule.
+     * @return array|null week, weekday and time; null when it is not one.
+     */
+    public static function parse_monthly(string $text): ?array {
+        $text = \core_text::strtolower(trim(preg_replace('/\s+/', ' ', $text)));
+        $weeks = implode('|', self::WEEKS);
+        $days = implode('|', self::WEEKDAYS);
+        if (!preg_match('/^(' . $weeks . ') (' . $days . ') ([01][0-9]|2[0-3]):([0-5][0-9])$/', $text, $m)) {
+            return null;
+        }
+        return ['week' => $m[1], 'weekday' => $m[2], 'time' => $m[3] . ':' . $m[4]];
+    }
+
+    /**
+     * Sets the rule of the monthly visit, or takes it away with null. The visit that the old rule planned and that has not
+     * opened goes with it, and the new rule plans the next one at once.
+     *
+     * @param array|null $rule week, weekday and time, as parse_monthly() gives them; null for none.
+     * @param int $hours For how long each visit opens.
+     * @param string $reason What for; empty for «Review of» and the month.
+     * @return int|null The visit planned now, or null.
+     */
+    public static function set_monthly(?array $rule, int $hours = 2, string $reason = ''): ?int {
+        global $DB;
+        if ($rule !== null && !in_array($hours, self::HOURS, true)) {
+            throw new \moodle_exception('doorbadrequest', 'block_oksigeniaaravo');
+        }
+        $lock = self::lock();
+        try {
+            if ($rule === null) {
+                foreach (['doormonthly', 'doormonthlyhours', 'doormonthlyreason'] as $name) {
+                    unset_config($name, 'block_oksigeniaaravo');
+                }
+            } else {
+                set_config('doormonthly', $rule['week'] . ' ' . $rule['weekday'] . ' ' . $rule['time'], 'block_oksigeniaaravo');
+                set_config('doormonthlyhours', $hours, 'block_oksigeniaaravo');
+                set_config('doormonthlyreason', \core_text::substr(trim($reason), 0, 255), 'block_oksigeniaaravo');
+            }
+            $DB->delete_records_select(
+                self::TABLE,
+                "openedat = 0 AND closedat = 0 AND kind = 'review' AND " . $DB->sql_like('ref', ':ref'),
+                ['ref' => self::MONTH . '%']
+            );
+        } finally {
+            $lock->release();
+        }
+        return self::plan_month();
+    }
+
+    /**
+     * When the visit of a month falls by a rule.
+     *
+     * @param array $rule week, weekday and time.
+     * @param int $year The year.
+     * @param int $month The month, 1 to 12.
+     * @return int A Unix time.
+     */
+    public static function month_time(array $rule, int $year, int $month): int {
+        $date = new \DateTime(sprintf('%04d-%02d-01', $year, $month), \core_date::get_server_timezone_object());
+        $date->modify($rule['week'] . ' ' . $rule['weekday'] . ' of this month');
+        [$hour, $minute] = explode(':', $rule['time']);
+        $date->setTime((int) $hour, (int) $minute);
+        return $date->getTimestamp();
+    }
+
+    /**
+     * Plans the next visit of the monthly rule, when there is a rule and none of its visits is waiting: this month's, if it
+     * is still ahead and was never planned, or else next month's. One at a time, so that the client sees it coming and can
+     * move it, and the next appears once this one has opened or been missed. Nobody has to plan the review month by month.
+     *
+     * @param int|null $now The time, for tests.
+     * @return int|null The visit planned now, or null.
+     */
+    public static function plan_month(?int $now = null): ?int {
+        global $DB;
+        $rule = self::monthly();
+        if (!$rule || !self::enabled()) {
+            return null;
+        }
+        $now = $now ?? time();
+        $lock = self::lock();
+        try {
+            $waiting = $DB->record_exists_select(
+                self::TABLE,
+                "openedat = 0 AND closedat = 0 AND kind = 'review' AND " . $DB->sql_like('ref', ':ref'),
+                ['ref' => self::MONTH . '%']
+            );
+            if ($waiting) {
+                return null;
+            }
+            $today = new \DateTime('@' . $now);
+            $today->setTimezone(\core_date::get_server_timezone_object());
+            $first = (int) $today->format('Y') * 12 + (int) $today->format('n') - 1;
+            foreach ([$first, $first + 1] as $index) {
+                $year = intdiv($index, 12);
+                $month = $index % 12 + 1;
+                $ref = self::MONTH . sprintf('%04d-%02d', $year, $month);
+                $when = self::month_time($rule, $year, $month);
+                if ($when <= $now || $DB->record_exists(self::TABLE, ['ref' => $ref, 'kind' => 'review'])) {
+                    continue;
+                }
+                $reason = $rule['reason'] !== '' ? $rule['reason'] : get_string(
+                    'doormonthreason',
+                    'block_oksigeniaaravo',
+                    userdate($when, '%B', \core_date::get_server_timezone(), false)
+                );
+                return (int) $DB->insert_record(self::TABLE, (object) ['kind' => 'review', 'reason' => $reason,
+                    'hours' => $rule['hours'], 'openedby' => 0, 'scheduledat' => $when, 'closedhow' => '', 'timecreated' => $now,
+                    'ref' => $ref]);
+            }
+            return null;
         } finally {
             $lock->release();
         }

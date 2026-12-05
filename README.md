@@ -44,9 +44,14 @@ client opens the door, or it opens by itself on a day agreed beforehand.
 - **The client opens it** from the card or from the page of the visits: what for (something they asked for, the review,
   something else, with a note if they wish) and for how long (1, 2 or 4 hours). It closes by itself when the time is up,
   or when they close it.
-- **An agreed visit**, such as the monthly review, is set from the server
+- **An agreed visit** is set from the server
   (`php blocks/oksigeniaaravo/cli/door.php --plan="2026-12-15 09:00" --hours=2`). The client sees it coming on the card
   and can move it, and it opens and closes by itself.
+- **The monthly review** is set once, as a rule
+  (`php blocks/oksigeniaaravo/cli/door.php --monthly="first tuesday 10:00" --hours=2`): the week of the month (first to
+  fourth, or last), the day and the site's time. Nobody plans it month by month: the next visit is planned by itself, one
+  at a time, and the next month's appears once this one has opened. The card says it comes back every month; moving one
+  moves only that one. Without `--reason`, each says «Review of» and its month; `--monthly=off` takes the rule away.
 - **In an emergency** the provider opens it from the server
   (`php blocks/oksigeniaaravo/cli/door.php --open --reason="..." --hours=2`), and the client's people are told at once.
 - **The page of the visits** goes month by month: who came in, who opened the door, what for, for how long, and what the
@@ -81,11 +86,20 @@ Whoever has `block/oksigeniaaravo:door` (the `manager` archetype) opens and clos
 can. Two messages, which each person can turn on or off in their preferences: the door opened by itself or in an
 emergency, or someone came into the server; and a visit or an entry to the server ended, with its seal.
 
+## Suggestions and «I don't understand something»
+
+The card, the register and the page of the visits carry the button of «Sugerencias», the common piece of the Oksigenia
+plugins: an idea or something that does not work, with a picture of the screen marked on top, or a question about a
+part that is not clear. Each part of these screens has a name and its own help, which shows first; the questions go to
+whoever looks after the platform, and what is about the tool and not the site can be passed to the provider. The page
+`blocks/oksigeniaaravo/proposals.php` lists them, for the site administrators and whoever has
+`block/oksigeniaaravo:proposals`.
+
 ## Requirements
 
-- Moodle 4.1 to 5.3.
-- PHP 7.4 or later.
-- Optional: «Your work» (Oksigenia Tembiapo), for the door (it needs Moodle 4.5 or later).
+- Moodle 4.5 to 5.3.
+- PHP 8.1 or later.
+- Optional: «Your work» (Oksigenia Tembiapo), for the door in it.
 - Outbound HTTPS to the central registry.
 
 ## Install
@@ -113,7 +127,9 @@ A scheduled task also refreshes the local copy in the background.
 The block keeps a local copy of the support data held in the external central registry and shows it; that copy holds no
 personal data about the site's users. The access door, once set up, keeps its visits in the site: who opened the door,
 when, what for, and what the provider's account did while it was open; and, for each entry to the server, who of the
-provider came in, with which key and from which address. See the privacy provider for the declaration.
+provider came in, with which key and from which address. The suggestions keep what each person proposed or asked, with
+the picture of the screen; what is passed to the provider goes without their name or email. See the privacy provider
+for the declaration.
 
 ## Licence
 

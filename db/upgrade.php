@@ -70,5 +70,16 @@ function xmldb_block_oksigeniaaravo_upgrade($oldversion): bool {
         upgrade_block_savepoint(true, 2026120200, 'oksigeniaaravo');
     }
 
+    if ($oldversion < 2026120500) {
+        // «Sugerencias» and «No entiendo algo», from the common kit: the suggestions, the notes and the helps.
+        $tables = ['block_oksigeniaaravo_proposal', 'block_oksigeniaaravo_note', 'block_oksigeniaaravo_help'];
+        foreach ($tables as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        upgrade_block_savepoint(true, 2026120500, 'oksigeniaaravo');
+    }
+
     return true;
 }

@@ -35,9 +35,10 @@
       the present (Unix times) and the whole time, in seconds; format - hm, h, m and s, with H, M and S where the figures
       go; closing - what is said when the time is up; close - action, sesskey and id of the form, or false
     * When it is closed: nobody - that the account is suspended; last - the last visit, or empty; next - the visit
-      agreed that comes first, or false: weekday and day; nexts - the visits agreed, soonest first: weekday, day, text and
-      change (action, sesskey, id, days: value, weekday, day, month, checked; hours: value, name and until: what is said of
-      the hour agreed, or empty), or false; several - whether there is more than one, and each has its own leaf of the
+      agreed that comes first, or false: weekday and day; nexts - the visits agreed, soonest first: weekday, day, text,
+      repeat (that a visit of the monthly rule comes back every month, under it, or empty) and change (action, sesskey,
+      id, hint: what changing a visit of the monthly rule does, beside the link, or empty; days: value, weekday, day,
+      month, checked; hours: value, name and until: what is said of the hour agreed, or empty), or false; several - whether there is more than one, and each has its own leaf of the
       calendar; open - action, sesskey, kinds (value, name) and hours (value, name, until), or false
     * warnings - the accounts of the setting that this door does not close, one text each; none, most times
     * server - who of the provider is in the server now, one line each, whatever the door; none, most times. At the end
@@ -51,7 +52,7 @@
         "last": "Last time, on Saturday 21 November, 46 min: “The database did not answer”. The provider closed it.",
         "next": {"weekday": "Tue", "day": "15"}, "several": false, "nexts": [{"weekday": "Tue", "day": "15",
             "text": "It opens by itself on Tuesday 15 December at 09:00 and closes at 11:00, for “The review of December”.",
-            "change": false}],
+            "repeat": "It comes back every month, on the third Tuesday at 09:00.", "change": false}],
         "warnings": [], "server": ["Daniel Ferrer has been in the server since 18:02, to check last night's backup."], "open": {"action": "https://example.com/door.php", "sesskey": "abc",
             "kinds": [{"value": "requested", "name": "Something I asked for"}, {"value": "other", "name": "Something else"}],
             "hours": [{"value": 1, "name": "1 h", "until": "until 12:30"},
@@ -59,7 +60,7 @@
         "scope": "This is the door of our account in your Moodle.", "visitsurl": "https://example.com/visits.php"
     }
 }}
-<section class="aravo-door is-{{state}}{{#isopen}} is-inside{{/isopen}}{{#next}} has-next{{/next}}{{#several}} has-several{{/several}}{{#server.0}} has-server{{/server.0}}" aria-labelledby="aravo-door-{{uniqid}}"{{#isopen}} data-aravo-door="{{uniqid}}" data-until="{{until}}" data-now="{{now}}" data-total="{{total}}" data-hm="{{format.hm}}" data-h="{{format.h}}" data-m="{{format.m}}" data-s="{{format.s}}" data-closing="{{closing}}"{{/isopen}}>
+<section data-oks-anchor="door.state" class="aravo-door is-{{state}}{{#isopen}} is-inside{{/isopen}}{{#next}} has-next{{/next}}{{#several}} has-several{{/several}}{{#server.0}} has-server{{/server.0}}" aria-labelledby="aravo-door-{{uniqid}}"{{#isopen}} data-aravo-door="{{uniqid}}" data-until="{{until}}" data-now="{{now}}" data-total="{{total}}" data-hm="{{format.hm}}" data-h="{{format.h}}" data-m="{{format.m}}" data-s="{{format.s}}" data-closing="{{closing}}"{{/isopen}}>
     {{#warnings.0}}<div class="aravo-door-warnings">{{#warnings}}<p class="aravo-door-warning">{{.}}</p>{{/warnings}}</div>{{/warnings.0}}
     <div class="aravo-door-art" aria-hidden="true">
         <svg viewBox="0 -18 132 244" focusable="false">
@@ -133,12 +134,13 @@
         {{/isopen}}
         {{^isopen}}
             {{#nexts}}
-                <div class="aravo-door-next">
+                <div data-oks-anchor="door.next" class="aravo-door-next">
                     {{#several}}<span class="aravo-sheet" aria-hidden="true"><span class="aravo-entry-weekday">{{weekday}}</span><span class="aravo-entry-number">{{day}}</span></span>{{/several}}
                     <p{{#change}} id="aravo-door-next-{{uniqid}}-{{id}}"{{/change}}>{{text}}</p>
+                    {{#repeat}}<p class="aravo-door-repeat">{{repeat}}</p>{{/repeat}}
                     {{#change}}
                         <details class="aravo-door-fold">
-                            <summary class="btn aravo-more" aria-describedby="aravo-door-next-{{uniqid}}-{{id}}">{{#str}} doorchangeday, block_oksigeniaaravo {{/str}}</summary>
+                            <summary class="btn aravo-more{{#hint}} has-hint{{/hint}}" aria-describedby="aravo-door-next-{{uniqid}}-{{id}}"><span class="aravo-door-change">{{#str}} doorchangeday, block_oksigeniaaravo {{/str}}</span>{{#hint}}<span class="aravo-door-hint">{{hint}}</span>{{/hint}}</summary>
                             <form class="aravo-door-form" method="post" action="{{action}}">
                                 <input type="hidden" name="sesskey" value="{{sesskey}}">
                                 <input type="hidden" name="id" value="{{id}}">
@@ -161,7 +163,7 @@
             {{/nexts}}
             {{#last}}<p class="aravo-door-last">{{last}}</p>{{/last}}
             {{#open}}
-                <details class="aravo-door-fold aravo-door-opener">
+                <details data-oks-anchor="door.open" class="aravo-door-fold aravo-door-opener">
                     <summary class="btn btn-outline-primary">{{#str}} dooropenit, block_oksigeniaaravo {{/str}}</summary>
                     <form class="aravo-door-form" method="post" action="{{action}}">
                         <input type="hidden" name="sesskey" value="{{sesskey}}">
@@ -184,7 +186,7 @@
             {{/open}}
         {{/isopen}}
         {{#visitsurl}}<p class="aravo-door-foot"><span class="aravo-door-scope">{{scope}}</span> <a class="btn aravo-more" href="{{visitsurl}}">{{#str}} doorallvisits, block_oksigeniaaravo {{/str}}</a></p>{{/visitsurl}}
-        {{#server.0}}<ul class="aravo-door-now">{{#server}}<li>{{.}}</li>{{/server}}</ul>{{/server.0}}
+        {{#server.0}}<ul data-oks-anchor="door.server" class="aravo-door-now">{{#server}}<li>{{.}}</li>{{/server}}</ul>{{/server.0}}
     </div>
 </section>
 {{#isopen}}

@@ -26,6 +26,13 @@
  *
  * The time of --plan is the site's, as YYYY-MM-DD HH:MM.
  *
+ * The monthly review, set once: each month the next visit is planned by itself, and the client sees it coming and can move
+ * it. The week is first, second, third, fourth or last; the day, in English; the time, the site's. Without --reason, each
+ * visit says «Review of» and its month. --monthly=off takes the rule away, with the visit it had planned.
+ *
+ *   php blocks/oksigeniaaravo/cli/door.php --monthly="first tuesday 10:00" --hours=2 [--reason="..."]
+ *   php blocks/oksigeniaaravo/cli/door.php --monthly=off
+ *
  * The server writes down here each entry of the provider's people to it, as a visit of its own that does not open the door:
  *
  *   php blocks/oksigeniaaravo/cli/door.php --server-open --ref=<session> --at=<unix time> --from=<IP> --key=SHA256:...
@@ -52,18 +59,21 @@ require_once($CFG->libdir . '/clilib.php');
 use block_oksigeniaaravo\local\door;
 
 [$options, $unrecognized] = cli_get_params(
-    ['plan' => '', 'open' => false, 'close' => false, 'status' => false, 'reason' => '', 'hours' => 2, 'help' => false,
-        'server-open' => false, 'server-reason' => false, 'server-close' => false, 'ref' => '', 'at' => '', 'from' => '',
-        'key' => '', 'who' => '', 'command' => '', 'queued' => false, 'lost' => false],
+    ['plan' => '', 'monthly' => '', 'open' => false, 'close' => false, 'status' => false, 'reason' => '', 'hours' => 2,
+        'help' => false, 'server-open' => false, 'server-reason' => false, 'server-close' => false, 'ref' => '', 'at' => '',
+        'from' => '', 'key' => '', 'who' => '', 'command' => '', 'queued' => false, 'lost' => false],
     ['h' => 'help']
 );
 if ($unrecognized) {
     cli_error(get_string('cliunknowoption', 'admin', implode("\n  ", $unrecognized)), 2);
 }
 $server = $options['server-open'] || $options['server-reason'] || $options['server-close'];
-$asked = $options['plan'] !== '' || $options['open'] || $options['close'] || $options['status'] || $server;
+$asked = $options['plan'] !== '' || $options['monthly'] !== '' || $options['open'] || $options['close'] || $options['status']
+    || $server;
 if ($options['help'] || !$asked) {
-    cli_writeln('Options: --plan="YYYY-MM-DD HH:MM" [--reason="..."] [--hours=1|2|4], --open --reason="..." [--hours=1|2|4], '
+    cli_writeln('Options: --plan="YYYY-MM-DD HH:MM" [--reason="..."] [--hours=1|2|4], '
+        . '--monthly="first|second|third|fourth|last <day> HH:MM" [--reason="..."] [--hours=1|2|4] or --monthly=off, '
+        . '--open --reason="..." [--hours=1|2|4], '
         . '--close, --status; and, from the server, --server-open --ref --at --from --key [--who] [--command] [--queued], '
         . '--server-reason --ref --reason, --server-close --ref --at [--lost] [--queued]');
     exit(0);
@@ -111,6 +121,21 @@ if ($options['plan'] !== '') {
     }
     $id = door::schedule($when, (string) $options['reason'], (int) $options['hours'], 0);
     cli_writeln('Agreed: visit ' . $id . ', ' . userdate($when) . '.');
+} else if ($options['monthly'] !== '') {
+    if ($options['monthly'] === 'off') {
+        door::set_monthly(null);
+        cli_writeln('No monthly visit.');
+    } else {
+        $rule = door::parse_monthly((string) $options['monthly']);
+        if (!$rule) {
+            cli_error('The rule of --monthly is the week (first, second, third, fourth or last), the day in English and the '
+                . 'site\'s time, as "first tuesday 10:00".');
+        }
+        $id = door::set_monthly($rule, (int) $options['hours'], (string) $options['reason']);
+        $next = $id ? $DB->get_record('block_oksigeniaaravo_door', ['id' => $id]) : null;
+        cli_writeln('Every month: ' . implode(' ', $rule) . ', ' . $options['hours'] . ' h.'
+            . ($next ? ' Agreed: visit ' . $next->id . ', ' . userdate($next->scheduledat) . '.' : ''));
+    }
 } else if ($options['open']) {
     $id = door::open('emergency', (string) $options['reason'], (int) $options['hours'], 0);
     cli_writeln('Open: visit ' . $id . '.');
@@ -123,6 +148,10 @@ if ($options['plan'] !== '') {
     }
 } else {
     cli_writeln($current ? 'Open until ' . userdate($current->closesat) . '.' : 'Closed.');
+    $rule = door::monthly();
+    if ($rule) {
+        cli_writeln('Every month: ' . $rule['week'] . ' ' . $rule['weekday'] . ' ' . $rule['time'] . ', ' . $rule['hours'] . ' h.');
+    }
     foreach (door::planned() as $visit) {
         cli_writeln('Agreed: visit ' . $visit->id . ', ' . userdate($visit->scheduledat) . ', ' . $visit->hours . ' h.');
     }

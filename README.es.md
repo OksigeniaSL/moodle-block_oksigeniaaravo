@@ -44,9 +44,14 @@ cliente: la abre el cliente, o se abre sola el día acordado antes.
 - **La abre el cliente** desde la tarjeta o desde la página de las visitas: para qué (algo que ha pedido, la revisión,
   otra cosa, con una nota si quiere) y cuánto rato (1, 2 o 4 horas). Se cierra sola al acabar el tiempo, o cuando la
   cierra él.
-- **Una visita acordada**, como la revisión del mes, se pone desde el servidor
+- **Una visita acordada** se pone desde el servidor
   (`php blocks/oksigeniaaravo/cli/door.php --plan="2026-12-15 09:00" --hours=2`). El cliente la ve venir en la tarjeta y
   puede moverla, y se abre y se cierra sola.
+- **La revisión del mes** se pone una vez, como regla
+  (`php blocks/oksigeniaaravo/cli/door.php --monthly="first tuesday 10:00" --hours=2`): la semana del mes (de la primera
+  a la cuarta, o la última), el día y la hora del sitio. Nadie la planifica mes a mes: la visita siguiente se pone sola,
+  de una en una, y la del mes que viene aparece en cuanto esta se ha abierto. La tarjeta dice que vuelve cada mes; mover
+  una mueve solo esa. Sin `--reason`, cada una dice «Revisión de» y su mes; `--monthly=off` quita la regla.
 - **En una emergencia** la abre el proveedor desde el servidor
   (`php blocks/oksigeniaaravo/cli/door.php --open --reason="..." --hours=2`), y a la gente del cliente se le avisa en el
   momento.
@@ -82,11 +87,20 @@ La abre y la cierra quien tiene `block/oksigeniaaravo:door` (el arquetipo `manag
 Dos mensajes, que cada persona enciende o apaga en sus preferencias: la puerta abierta sola o en una emergencia, o
 alguien que ha entrado en el servidor; y una visita o una entrada al servidor terminada, con su sello.
 
+## Sugerencias y «No entiendo algo»
+
+La tarjeta, el registro y la página de las visitas llevan el botón de «Sugerencias», la pieza común de los plugins de
+Oksigenia: una idea o algo que no funciona, con la captura de la pantalla marcada encima, o una duda sobre una parte que
+no se entiende. Cada parte de estas pantallas tiene su nombre y su ayuda, que sale primero; las dudas le llegan a quien
+lleva la plataforma, y lo que es de la herramienta y no del sitio se puede pasar al proveedor. La página
+`blocks/oksigeniaaravo/proposals.php` las reúne, para los administradores del sitio y quien tenga
+`block/oksigeniaaravo:proposals`.
+
 ## Requisitos
 
-- Moodle 4.1 a 5.3.
-- PHP 7.4 o posterior.
-- Opcional: «Tu trabajo» (Oksigenia Tembiapo), para la puerta (pide Moodle 4.5 o posterior).
+- Moodle 4.5 a 5.3.
+- PHP 8.1 o posterior.
+- Opcional: «Tu trabajo» (Oksigenia Tembiapo), para la puerta en él.
 - Salida HTTPS hacia el registro central.
 
 ## Instalación
@@ -114,8 +128,9 @@ Una tarea programada refresca además la copia local en segundo plano.
 El bloque conserva una copia local de los datos de soporte que guarda el registro central externo y los muestra; esa copia
 no lleva datos personales de los usuarios del sitio. La puerta de acceso, si se configura, guarda sus visitas en el sitio:
 quién abrió la puerta, cuándo, para qué y qué hizo la cuenta del proveedor mientras estuvo abierta; y, de cada entrada al
-servidor, quién del proveedor entró, con qué clave y desde qué dirección. Consulta el proveedor de privacidad para la
-declaración.
+servidor, quién del proveedor entró, con qué clave y desde qué dirección. Las sugerencias guardan lo que cada persona
+propuso o preguntó, con la captura de la pantalla; lo que se pasa al proveedor va sin su nombre ni su correo. Consulta el
+proveedor de privacidad para la declaración.
 
 ## Licencia
 

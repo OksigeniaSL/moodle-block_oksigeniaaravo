@@ -58,7 +58,7 @@
         {{> block_oksigeniaaravo/usage }}
     </div>
     {{#hasmonths}}
-        <section class="aravo-months" aria-labelledby="aravo-months-t">
+        <section data-oks-anchor="hours.months" class="aravo-months" aria-labelledby="aravo-months-t">
             <h2 class="aravo-label" id="aravo-months-t">{{#str}} summarytitle, block_oksigeniaaravo {{/str}}</h2>
             <ul class="aravo-monthlist list-unstyled">
                 {{#months}}
@@ -87,11 +87,11 @@
         </section>
     {{/hasmonths}}
     {{#hasentries}}
-        <section class="aravo-log" aria-labelledby="aravo-log-t">
+        <section data-oks-anchor="hours.register" class="aravo-log" aria-labelledby="aravo-log-t">
             <div class="aravo-log-top">
                 <h2 class="aravo-label" id="aravo-log-t">{{#str}} worktitle, block_oksigeniaaravo {{/str}}</h2>
                 {{#downloads.0}}
-                    <p class="aravo-downloads">
+                    <p data-oks-anchor="hours.download" class="aravo-downloads">
                         <span class="aravo-downloads-label">{{#str}} downloadregister, block_oksigeniaaravo {{/str}}</span>
                         {{#downloads}}<a class="btn aravo-download" href="{{url}}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>{{name}}</a>{{/downloads}}
                     </p>

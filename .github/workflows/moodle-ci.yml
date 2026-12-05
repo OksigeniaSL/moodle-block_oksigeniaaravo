@@ -2,7 +2,7 @@
 # savepoints, mustache, grunt) plus the plugin's own PHPUnit and Behat tests.
 #
 # Only as the final check of a version: on a tag (v*), with the lowest and the highest supported branch and MariaDB,
-# or by hand, with the whole matrix from 4.1 to main. Every push is checked first on the laptop with kit/ci-moodle of
+# or by hand, with the whole matrix from 4.5 to main. Every push is checked first on the laptop with kit/ci-moodle of
 # hq and goes up only in green; Actions minutes are not spent finding what the laptop finds in seconds.
 #
 # Reference template: https://github.com/moodlehq/moodle-plugin-ci
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       matriz:
-        description: 'corta (4.1 y 5.3) o entera (de 4.1 a main)'
+        description: 'corta (4.5 y 5.3) o entera (de 4.5 a main)'
         type: choice
         options: [entera, corta]
         default: entera
@@ -33,8 +33,8 @@ jobs:
         env:
           WHOLE: ${{ github.event_name == 'workflow_dispatch' && inputs.matriz == 'entera' }}
         run: |
-          short='[{"moodle-branch":"MOODLE_401_STABLE","php":"7.4","node":"22"},{"moodle-branch":"MOODLE_503_STABLE","php":"8.3","node":"22","pg":"17"}]'
-          whole='[{"moodle-branch":"MOODLE_401_STABLE","php":"7.4","node":"22"},{"moodle-branch":"MOODLE_402_STABLE","php":"8.2","node":"20"},{"moodle-branch":"MOODLE_403_STABLE","php":"8.2","node":"22"},{"moodle-branch":"MOODLE_404_STABLE","php":"8.3","node":"22"},{"moodle-branch":"MOODLE_405_STABLE","php":"8.1","node":"20"},{"moodle-branch":"MOODLE_500_STABLE","php":"8.2","node":"20"},{"moodle-branch":"MOODLE_503_STABLE","php":"8.3","node":"22","pg":"17"},{"moodle-branch":"main","php":"8.4","node":"22","pg":"17","experimental":true}]'
+          short='[{"moodle-branch":"MOODLE_405_STABLE","php":"8.1","node":"20"},{"moodle-branch":"MOODLE_503_STABLE","php":"8.3","node":"22","pg":"17"}]'
+          whole='[{"moodle-branch":"MOODLE_405_STABLE","php":"8.1","node":"20"},{"moodle-branch":"MOODLE_500_STABLE","php":"8.2","node":"20"},{"moodle-branch":"MOODLE_503_STABLE","php":"8.3","node":"22","pg":"17"},{"moodle-branch":"main","php":"8.4","node":"22","pg":"17","experimental":true}]'
           if [ "$WHOLE" = "true" ]; then echo "include=$whole" >> "$GITHUB_OUTPUT"; else echo "include=$short" >> "$GITHUB_OUTPUT"; fi
 
   test:

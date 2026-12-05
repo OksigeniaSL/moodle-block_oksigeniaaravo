@@ -32,7 +32,7 @@
     }
 }}
 {{#bagsection}}
-    <section class="aravo-bag{{#bag}} aravo-is-{{state}}{{/bag}}{{^bag}} aravo-bag-none{{/bag}}{{#gifts}} aravo-bag-has-gifts{{/gifts}}" aria-label="{{#bag}}{{#str}} bagtitle, block_oksigeniaaravo {{/str}}{{/bag}}{{^bag}}{{#str}} includedplan, block_oksigeniaaravo {{/str}}{{/bag}}">
+    <section data-oks-anchor="hours.bag" class="aravo-bag{{#bag}} aravo-is-{{state}}{{/bag}}{{^bag}} aravo-bag-none{{/bag}}{{#gifts}} aravo-bag-has-gifts{{/gifts}}" aria-label="{{#bag}}{{#str}} bagtitle, block_oksigeniaaravo {{/str}}{{/bag}}{{^bag}}{{#str}} includedplan, block_oksigeniaaravo {{/str}}{{/bag}}">
         {{#bag}}
         <div class="aravo-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
@@ -58,7 +58,7 @@
             <p class="aravo-line">{{line}}</p>
             {{/bag}}
             {{#intervention}}
-                <p class="aravo-intervention">
+                <p data-oks-anchor="hours.interventions" class="aravo-intervention">
                     <span class="aravo-pips" aria-hidden="true">{{#pips}}<span class="aravo-pip{{#used}} is-used{{/used}}"></span>{{/pips}}</span>
                     <span>{{label}}: <strong>{{text}}</strong></span>
                 </p>
@@ -68,7 +68,7 @@
         {{#gifts}}
             <div class="aravo-gifts{{#two}} aravo-gifts-two{{/two}}">
                 {{#courtesy}}
-                    <section class="aravo-gift aravo-courtesy" aria-label="{{#str}} courtesytitle, block_oksigeniaaravo {{/str}}">
+                    <section data-oks-anchor="hours.courtesy" class="aravo-gift aravo-courtesy" aria-label="{{#str}} courtesytitle, block_oksigeniaaravo {{/str}}">
                         <div class="aravo-label">
                             <svg class="aravo-spark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0.8C8.6 5.2 10.8 7.4 15.2 8C10.8 8.6 8.6 10.8 8 15.2C7.4 10.8 5.2 8.6 0.8 8C5.2 7.4 7.4 5.2 8 0.8Z"/></svg>
                             {{#str}} courtesytitle, block_oksigeniaaravo {{/str}}
@@ -81,7 +81,7 @@
                     </section>
                 {{/courtesy}}
                 {{#included}}
-                    <section class="aravo-gift aravo-included-card" aria-label="{{#str}} includedtitle, block_oksigeniaaravo {{/str}}">
+                    <section data-oks-anchor="hours.included" class="aravo-gift aravo-included-card" aria-label="{{#str}} includedtitle, block_oksigeniaaravo {{/str}}">
                         <div class="aravo-label"><span class="aravo-tick" aria-hidden="true"></span>{{#str}} includedtitle, block_oksigeniaaravo {{/str}}</div>
                         <div class="aravo-included-main">
                             <p class="aravo-gift-total">{{total}}</p>

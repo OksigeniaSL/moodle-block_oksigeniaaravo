@@ -21,7 +21,8 @@
     interventions as pips, the plan usage as half-moon gauges, a subtitle and Oksigenia in sight. The SVGs are inline
     (no CDN) and take their colours from the theme variables, so they read in light, in dark and with each client's
     brand. The card folds to a compact summary; that behaviour is added by the block's inline AMD module. The access door
-    (door.mustache), when the site has one, stands above the part that folds.
+    (door.mustache), when the site has one, stands above the part that folds. Beside the link to the register, the button of
+    «Sugerencias» (the common kit), already drawn, or empty for whoever may not propose.
 
     Example context (json):
     {
@@ -48,7 +49,8 @@
         "usage": {"rows": [{"label": "Active users (30 days)", "text": "120 of 200", "percent": 60, "percenttext": "60%", "state": ""}]},
         "hasrecent": true,
         "recent": [{"date": "4 November 2026", "description": "Added 12 users", "minutes": "30 min", "type": "From the bag", "typedot": "text-primary"}],
-        "registerurl": "https://example.com/blocks/oksigeniaaravo/index.php"
+        "registerurl": "https://example.com/blocks/oksigeniaaravo/index.php",
+        "suggest": ""
     }
 }}
 <div class="block-oksigeniaaravo"{{^empty}} data-aravo-summary="{{summaryline}}" data-aravo-intro="{{#str}} cardintro, block_oksigeniaaravo {{/str}}"{{/empty}}>
@@ -77,7 +79,7 @@
         {{> block_oksigeniaaravo/usage }}
         {{#hasrecent}}
             <div class="aravo-label">{{#str}} recenttitle, block_oksigeniaaravo {{/str}}</div>
-            <ul class="aravo-worklist list-unstyled">
+            <ul data-oks-anchor="hours.recent" class="aravo-worklist list-unstyled">
                 {{#recent}}
                     <li class="aravo-work">
                         <div class="aravo-work-main">{{description}}</div>
@@ -86,7 +88,10 @@
                 {{/recent}}
             </ul>
         {{/hasrecent}}
-        <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}}</a>
+        <div class="aravo-actions">
+            <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}}</a>
+            {{{suggest}}}
+        </div>
         <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span>{{/brand}}<span>{{updated}}</span></p>
     </div>
     {{/empty}}

@@ -17,6 +17,7 @@
 use block_oksigeniaaravo\local\door;
 use block_oksigeniaaravo\local\doorview;
 use block_oksigeniaaravo\local\presenter;
+use block_oksigeniaaravo\local\proposals;
 use block_oksigeniaaravo\local\snapshot;
 use block_oksigeniaaravo\local\store;
 
@@ -87,6 +88,8 @@ class block_oksigeniaaravo extends block_base {
             return $this->content;
         }
         $context = presenter::card($snap, $meta) + $door;
+        // «Sugerencias», of the common kit: an idea, something that does not work, or what is not understood.
+        $context['suggest'] = proposals::button('block_oksigeniaaravo', (string) $this->title, 'aravo-suggest');
         $this->content->text = $OUTPUT->render_from_template('block_oksigeniaaravo/content', $context);
         $this->add_card_behaviour();
         return $this->content;

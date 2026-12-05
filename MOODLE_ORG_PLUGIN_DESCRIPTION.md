@@ -8,7 +8,7 @@
 
 <h3>Requirements</h3>
 <ul>
-<li>Moodle 4.1 to 5.3.</li>
+<li>Moodle 4.5 to 5.3.</li>
 <li>PHP 7.4 or later.</li>
 <li>Outbound HTTPS to the central registry.</li>
 </ul>

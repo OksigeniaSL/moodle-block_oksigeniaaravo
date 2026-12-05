@@ -64,18 +64,18 @@
 <div class="block-oksigeniaaravo block-oksigeniaaravo-register aravo-visitspage">
     {{#door}}{{> block_oksigeniaaravo/door }}{{/door}}
     {{#doorbroken}}<p class="aravo-door-warning" role="alert">{{.}}</p>{{/doorbroken}}
-    <section class="aravo-log" aria-labelledby="aravo-visits-t">
+    <section data-oks-anchor="visits.list" class="aravo-log" aria-labelledby="aravo-visits-t">
         <div class="aravo-log-top">
             <h2 class="aravo-label" id="aravo-visits-t">{{#str}} doorvisits, block_oksigeniaaravo {{/str}}</h2>
             {{#downloads.0}}
-                <p class="aravo-downloads">
+                <p data-oks-anchor="visits.download" class="aravo-downloads">
                     <span class="aravo-downloads-label">{{#str}} doordownload, block_oksigeniaaravo {{/str}}</span>
                     {{#downloads}}<a class="btn aravo-download" href="{{url}}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>{{name}}</a>{{/downloads}}
                 </p>
             {{/downloads.0}}
         </div>
         {{#chain}}
-            <p class="aravo-chain{{^whole}} is-broken{{/whole}}"><svg viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 8H10M30 8H38"/>{{#whole}}<path d="M10 8H30"/>{{/whole}}<circle cx="10" cy="8" r="5"/><circle cx="30" cy="8" r="5"/></svg><span>{{text}}</span></p>
+            <p data-oks-anchor="visits.chain" class="aravo-chain{{^whole}} is-broken{{/whole}}"><svg viewBox="0 0 40 16" aria-hidden="true" focusable="false"><path d="M2 8H10M30 8H38"/>{{#whole}}<path d="M10 8H30"/>{{/whole}}<circle cx="10" cy="8" r="5"/><circle cx="30" cy="8" r="5"/></svg><span>{{text}}</span></p>
         {{/chain}}
         {{#empty}}<p class="aravo-visits-empty">{{empty}}</p>{{/empty}}
         {{#months}}
@@ -101,7 +101,7 @@
                                 {{#nothing}}<p class="aravo-visit-did">{{nothing}}</p>{{/nothing}}
                                 {{#work}}<p class="aravo-visit-work"><a class="btn aravo-more" href="{{url}}">{{text}}</a></p>{{/work}}
                                 {{#seal}}
-                                    <details class="aravo-seal">
+                                    <details data-oks-anchor="visits.seal" class="aravo-seal">
                                         <summary class="btn aravo-more">{{#str}} doorseal, block_oksigeniaaravo, {{number}} {{/str}} <code>{{short}}</code></summary>
                                         <p>{{#str}} doorsealhelp, block_oksigeniaaravo {{/str}}</p>
                                         <dl>

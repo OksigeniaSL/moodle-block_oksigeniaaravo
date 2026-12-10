@@ -8,10 +8,10 @@ propio Moodle y solo de lectura:
 - el **registro de trabajos**: fecha, qué se hizo, tiempo y cómo cuenta, con descarga en CSV y Excel.
 
 Los datos no viven en Moodle. Un **registro central** los guarda y hace las cuentas; el bloque lee una instantánea por
-HTTPS, conserva una copia local para seguir funcionando cuando el central no responde («Actualizado a las…») y nunca
+HTTPS, conserva una copia local para seguir funcionando cuando el central no responde (*Actualizado a las…*) y nunca
 escribe. Nadie apunta trabajos desde Moodle.
 
-*Aravo* es «hora» en guaraní.
+*Aravo* es *hora* en guaraní.
 
 ## Quién lo ve
 
@@ -22,9 +22,9 @@ los administradores del sitio.
 El bloque no sale en la app de Moodle: las horas de soporte se consultan en el navegador, también en el móvil, donde la
 tarjeta y el registro se adaptan a la pantalla.
 
-## En «Tu trabajo»
+## En Tu trabajo
 
-Si el sitio tiene [«Tu trabajo» (Oksigenia Tembiapo)](https://github.com/OksigeniaSL/moodle-block_oksigeniatembiapo#readme),
+Si el sitio tiene [Tu trabajo (Oksigenia Tembiapo)](https://github.com/OksigeniaSL/moodle-block_oksigeniatembiapo#readme),
 el bloque del Área personal donde cada servicio del sitio tiene su puerta, las horas de soporte ponen la suya (versión 2
 del contrato), para las mismas personas que ven el bloque:
 
@@ -33,7 +33,7 @@ del contrato), para las mismas personas que ven el bloque:
   en una semana sin ninguno todavía, las intervenciones del mes;
 - un aviso, para hoy, cuando la bolsa se agota o el sitio llega a un límite de su plan (usuarios activos o disco).
 
-Lee solo la copia local, nunca la red, y sin «Tu trabajo» instalado nadie la llama.
+Lee solo la copia local, nunca la red, y sin Tu trabajo instalado nadie la llama.
 
 ## La puerta de acceso
 
@@ -51,7 +51,7 @@ cliente: la abre el cliente, o se abre sola el día acordado antes.
   (`php blocks/oksigeniaaravo/cli/door.php --monthly="first tuesday 10:00" --hours=2`): la semana del mes (de la primera
   a la cuarta, o la última), el día y la hora del sitio. Nadie la planifica mes a mes: la visita siguiente se pone sola,
   de una en una, y la del mes que viene aparece en cuanto esta se ha abierto. La tarjeta dice que vuelve cada mes; mover
-  una mueve solo esa. Sin `--reason`, cada una dice «Revisión de» y su mes; `--monthly=off` quita la regla.
+  una mueve solo esa. Sin `--reason`, cada una dice *Revisión de* y su mes; `--monthly=off` quita la regla.
 - **En una emergencia** la abre el proveedor desde el servidor
   (`php blocks/oksigeniaaravo/cli/door.php --open --reason="..." --hours=2`), y a la gente del cliente se le avisa en el
   momento.
@@ -63,11 +63,11 @@ cliente: la abre el cliente, o se abre sola el día acordado antes.
   tenga la base de datos puede rehacer la cadena entera, pero no los mensajes ya enviados.
 - **Un administrador del sitio nunca es una cuenta de la puerta**, porque la puerta lo suspendería; si el ajuste nombra
   uno, o un nombre que no es de nadie, la tarjeta lo dice. Cuando el administrador principal, con el que corren las
-  órdenes de consola y el cron, tiene la autenticación «nologin», la página de las visitas lo nombra: lo que se hace
+  órdenes de consola y el cron, tiene la autenticación `nologin`, la página de las visitas lo nombra: lo que se hace
   desde el servidor queda a nombre de esa cuenta, que no puede entrar por la web.
 - **Entrar en el servidor** (SSH) no pasa por esta puerta. El servidor puede apuntar aquí cada entrada, eso sí, como una
   visita propia: quién entró, con qué clave, desde dónde, cuándo y para qué. A la gente del cliente se le avisa al
-  empezar, y al acabar se sella en la misma cadena y se manda como cualquier visita. No abre la puerta, y puede coincidir
+  empezar, y al acabar se sella en la misma cadena y se envía como cualquier visita. No abre la puerta, y puede coincidir
   con la puerta abierta. Sin eso, la tarjeta y la página dicen que el servidor va aparte. Lo del servidor (preguntar para
   qué, guardar las entradas mientras el sitio está caído) lo hace el servidor; el bloque recibe tres órdenes:
 
@@ -87,9 +87,9 @@ La abre y la cierra quien tiene `block/oksigeniaaravo:door` (el arquetipo `manag
 Dos mensajes, que cada persona enciende o apaga en sus preferencias: la puerta abierta sola o en una emergencia, o
 alguien que ha entrado en el servidor; y una visita o una entrada al servidor terminada, con su sello.
 
-## Sugerencias y «No entiendo algo»
+## Sugerencias y No entiendo algo
 
-La tarjeta, el registro y la página de las visitas llevan el botón de «Sugerencias», la pieza común de los plugins de
+La tarjeta, el registro y la página de las visitas llevan el botón Sugerencias, la pieza común de los plugins de
 Oksigenia: una idea o algo que no funciona, con la captura de la pantalla marcada encima, o una duda sobre una parte que
 no se entiende. Cada parte de estas pantallas tiene su nombre y su ayuda, que sale primero; las dudas le llegan a quien
 lleva la plataforma, y lo que es de la herramienta y no del sitio se puede pasar al proveedor. La página
@@ -100,7 +100,7 @@ lleva la plataforma, y lo que es de la herramienta y no del sitio se puede pasar
 
 - Moodle 4.5 a 5.3.
 - PHP 8.1 o posterior.
-- Opcional: «Tu trabajo» (Oksigenia Tembiapo), para la puerta en él.
+- Opcional: Tu trabajo (Oksigenia Tembiapo), para la puerta en él.
 - Salida HTTPS hacia el registro central.
 
 ## Instalación

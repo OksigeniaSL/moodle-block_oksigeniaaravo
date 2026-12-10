@@ -8,10 +8,10 @@ read only:
 - the **work log**: date, what was done, time and how it counts, with a CSV and Excel download.
 
 The data is not kept in Moodle. A **central registry** holds it and does the sums; the block reads a snapshot over HTTPS,
-keeps a local copy so it still works when the central does not answer ("Updated at…"), and never writes. Nobody records
+keeps a local copy so it still works when the central does not answer (*Updated at…*), and never writes. Nobody records
 work from Moodle.
 
-*Aravo* means "hour" in Guaraní.
+*Aravo* means *hour* in Guaraní.
 
 ## Who sees it
 

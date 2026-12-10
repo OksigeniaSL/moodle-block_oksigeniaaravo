@@ -5,6 +5,15 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-10
+
+### Changed
+- The common piece of suggestions, copied again from the kit: at most 10 suggestions and questions per person in an
+  hour and 30 in a day, the picture read whole and saved again as an image, one vote per person and piece, and only the
+  notes the page was given. The question balloon stays inside the window when the part it rounds fills it.
+- The button of the door's notices says where it leads («Ver las visitas de…»), since the app shows it as a large
+  button; it said only «Visitas».
+- The Spanish texts say «enviar» instead of «mandar», and use fewer guillemets: the names of screens go without them.
 ## [0.13.0] - 2026-12-05
 
 ### Added

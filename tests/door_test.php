@@ -338,6 +338,11 @@ final class door_test extends \advanced_testcase {
         $this->assertCount(1, $mine);
         $this->assertStringContainsString('Nadie puede entrar', reset($mine)->fullmessage);
         $this->assertEquals(get_string('doornotice_subject', 'block_oksigeniaaravo'), reset($mine)->subject);
+        // Its button says where it leads.
+        $this->assertEquals(
+            get_string('doorvisitslink', 'block_oksigeniaaravo', doorview::provider()),
+            reset($mine)->contexturlname
+        );
         // It is written in the language of whoever receives it, and whoever opens keeps theirs.
         $this->assertEquals('en', current_language());
         $context = doorview::door(false, (int) $this->manager->id);

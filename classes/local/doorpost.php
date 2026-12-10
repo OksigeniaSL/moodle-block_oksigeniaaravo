@@ -177,7 +177,8 @@ class doorpost {
             $message->smallmessage = $message->subject;
             $message->notification = 1;
             $message->contexturl = (new \moodle_url('/blocks/oksigeniaaravo/visits.php'))->out(false);
-            $message->contexturlname = get_string('doorvisits', 'block_oksigeniaaravo');
+            // Shown as a button, also in the app: it says where it leads, and without quotes.
+            $message->contexturlname = get_string('doorvisitslink', 'block_oksigeniaaravo', doorview::provider());
             force_current_language($language);
             message_send($message);
         }

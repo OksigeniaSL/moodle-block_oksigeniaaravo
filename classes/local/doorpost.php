@@ -172,6 +172,8 @@ class doorpost {
             $message->userfrom = \core_user::get_noreply_user();
             $message->userto = $user;
             [$message->subject, $message->fullmessage] = $write($user);
+            // The product's signature, always, as the last line.
+            $message->fullmessage .= "\n\n" . get_string('creditline', 'block_oksigeniaaravo');
             $message->fullmessageformat = FORMAT_PLAIN;
             $message->fullmessagehtml = '';
             $message->smallmessage = $message->subject;

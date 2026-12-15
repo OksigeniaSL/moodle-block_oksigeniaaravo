@@ -5,6 +5,16 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-15
+
+### Added
+- The product's signature, «Aravo, by Oksigenia», small and linked to oksigenia.com: at the foot of the card, the register
+  and the page of the visits, and as the last line of the door's notices.
+
+### Changed
+- Five help and privacy texts listed what is written down as a string of questions (who, with which key, when, what
+  for); they name each thing instead.
+
 ## [0.13.1] - 2026-12-10
 
 ### Changed

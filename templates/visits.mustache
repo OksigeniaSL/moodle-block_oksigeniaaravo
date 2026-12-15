@@ -21,7 +21,8 @@
     then every visit by month, each with its day as a postmark (the date, sealed), who came in, what for, how long of what
     was agreed, what the account did and how the door closed. An entry to the server goes among them, with its own tag: who
     came in with which key and from where, what for, from when to when and how it ended. A thread runs from postmark to postmark: each visit carries
-    the mark of the one before it, so it breaks where something was changed afterwards. No table, no script.
+    the mark of the one before it, so it breaks where something was changed afterwards. No table, no script. The foot ends
+    with the product's signature, linked to its maker's site.
 
     Context variables required for this template:
     * door - as block_oksigeniaaravo/door; doorbroken - what is said when no account of the setting can be closed, or empty
@@ -125,4 +126,5 @@
         {{/months}}
     </section>
     <p class="aravo-visits-scope">{{scope}}{{#registerurl}} <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}}</a>{{/registerurl}}</p>
+    <p class="aravo-sign aravo-sign-alone"><span class="aravo-oks" aria-hidden="true"></span><a class="btn aravo-more aravo-credit" href="https://oksigenia.com">{{#str}} credit, block_oksigeniaaravo {{/str}}</a></p>
 </div>

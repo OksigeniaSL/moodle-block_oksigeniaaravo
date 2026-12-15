@@ -22,7 +22,8 @@
     (no CDN) and take their colours from the theme variables, so they read in light, in dark and with each client's
     brand. The card folds to a compact summary; that behaviour is added by the block's inline AMD module. The access door
     (door.mustache), when the site has one, stands above the part that folds. Beside the link to the register, the button of
-    «Sugerencias» (the common kit), already drawn, or empty for whoever may not propose.
+    «Sugerencias» (the common kit), already drawn, or empty for whoever may not propose. The foot ends with the product's
+    signature, linked to its maker's site.
 
     Example context (json):
     {
@@ -92,7 +93,7 @@
             <a class="btn aravo-more" href="{{registerurl}}">{{#str}} fullregister, block_oksigeniaaravo {{/str}}</a>
             {{{suggest}}}
         </div>
-        <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span>{{/brand}}<span>{{updated}}</span></p>
+        <p class="aravo-sign"><span class="aravo-oks" aria-hidden="true"></span>{{#brand}}<span class="aravo-brand" translate="no">{{brand}}</span>{{/brand}}<span>{{updated}}</span><a class="btn aravo-more aravo-credit" href="https://oksigenia.com">{{#str}} credit, block_oksigeniaaravo {{/str}}</a></p>
     </div>
     {{/empty}}
 </div>

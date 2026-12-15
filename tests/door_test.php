@@ -176,6 +176,26 @@ final class door_test extends \advanced_testcase {
     }
 
     /**
+     * The product signs what it delivers: every notice of the door ends with it, and so does the page of the visits.
+     */
+    public function test_the_signature(): void {
+        global $OUTPUT;
+        $sink = $this->redirectMessages();
+        $id = door::open('requested', 'Instalar un complemento', 2, (int) $this->manager->id);
+        door::close($id, 'client');
+        $mine = array_filter($sink->get_messages(), function ($message): bool {
+            return $message->component === 'block_oksigeniaaravo';
+        });
+        $this->assertNotEmpty($mine);
+        foreach ($mine as $message) {
+            $this->assertStringEndsWith(get_string('creditline', 'block_oksigeniaaravo'), $message->fullmessage);
+        }
+        $html = $OUTPUT->render_from_template('block_oksigeniaaravo/visits', doorview::page((int) $this->manager->id));
+        $this->assertStringContainsString('<a class="btn aravo-more aravo-credit" href="https://oksigenia.com">'
+            . get_string('credit', 'block_oksigeniaaravo') . '</a>', $html);
+    }
+
+    /**
      * Only one door at a time, and only what it accepts; with no reason, the name of the kind.
      */
     public function test_requests(): void {

@@ -133,6 +133,21 @@ final class snapshot_test extends \advanced_testcase {
         $this->assertSame('', trim($OUTPUT->render_from_template('block_oksigeniaaravo/bag', $context)));
     }
 
+    /**
+     * The card and the register end with the product's signature, linked to the maker's site.
+     */
+    public function test_the_signature(): void {
+        global $OUTPUT;
+        $snap = new snapshot($this->example());
+        $meta = (object) ['status' => 'ok', 'fetchedat' => time()];
+        $credit = '<a class="btn aravo-more aravo-credit" href="https://oksigenia.com">'
+            . get_string('credit', 'block_oksigeniaaravo') . '</a>';
+        $card = $OUTPUT->render_from_template('block_oksigeniaaravo/content', presenter::card($snap, $meta));
+        $this->assertStringContainsString($credit, $card);
+        $register = $OUTPUT->render_from_template('block_oksigeniaaravo/register', presenter::page($snap, $meta, false));
+        $this->assertStringContainsString($credit, $register);
+    }
+
     public function test_the_card_shows_the_bag_and_the_intervention(): void {
         $snap = new snapshot($this->example());
         $context = presenter::card($snap, (object) ['status' => 'ok', 'fetchedat' => time()]);

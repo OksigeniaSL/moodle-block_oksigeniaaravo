@@ -454,6 +454,24 @@
     font-size: 0.8rem;
 }
 
+/* The product's signature, «Aravo, by Oksigenia», at the end of the foot: always there, small and quiet, so that it never
+   competes with the client's own brand. On a narrow card it wraps to a line of its own. */
+.block-oksigeniaaravo a.btn.aravo-more.aravo-credit {
+    margin-left: auto;
+    color: var(--aravo-muted);
+    font-weight: 400;
+}
+
+.block-oksigeniaaravo a.btn.aravo-more.aravo-credit:hover,
+.block-oksigeniaaravo a.btn.aravo-more.aravo-credit:focus-visible {
+    color: var(--bs-emphasis-color, #1d2125);
+}
+
+/* Alone at the foot of the page of the visits, the signature sits by the symbol. */
+.block-oksigeniaaravo .aravo-sign-alone a.btn.aravo-more.aravo-credit {
+    margin-left: 0;
+}
+
 /* The symbol sits close to the name; the gap of the line keeps the name and the time apart. */
 .block-oksigeniaaravo .aravo-sign .aravo-oks {
     margin-right: -0.4rem;
